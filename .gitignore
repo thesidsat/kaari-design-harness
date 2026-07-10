@@ -1,6 +1,6 @@
 .DS_Store
 *.log
-agent-harness-github.zip
+kaari-design-harness.zip
 .env
 .env.*
 !.env.example

@@ -27,9 +27,17 @@ Discover what the product and team actually require.
 Prefer the existing supported stack unless there is evidence that it cannot meet the
 workflow. For greenfield work, compare viable options using team capability, product
 requirements, accessibility, ecosystem maturity, hosting, performance, security,
-maintenance, and migration cost. A human technical owner approves the stack.
+maintenance, and migration cost.
+
+Apply the gate matrix in
+`../harness-orchestrator/references/control-plane.md`. Mode A may only record an evidenced
+unchanged stack or a time-bounded, non-production greenfield choice. Changing an existing
+stack always requires Mode B and named technical-owner approval. Every production-bound
+choice requires a named human technical owner.
 
 ## Output
 
 Write `artifacts/implementation-environment.md` with selected and rejected options,
-versions, rationale, assumptions, constraints, ownership, and approval status.
+versions, rationale, assumptions, constraints, ownership, and approval status. Attach a
+gate record that passes the `implementation_environment_matrix` policy before code or an
+implementation plan is generated.

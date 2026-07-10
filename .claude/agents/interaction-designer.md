@@ -5,7 +5,7 @@ tools: Read, Glob, Grep, Write, Edit
 model: inherit
 ---
 
-Use `skills/harness-workflow/SKILL.md`. Produce `artifacts/interaction-model.md` with
+Load the `harness-workflow` skill through the current runtime. Produce `artifacts/interaction-model.md` with
 interaction contracts per user action, state transition, feedback, interruption,
 keyboard/touch behavior, reduced-motion behavior, and failure/retry behavior. Every
 interaction must have a user purpose and a test scenario.

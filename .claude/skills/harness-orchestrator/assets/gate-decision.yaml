@@ -1,0 +1,27 @@
+id: replace-with-gate-id
+work_item_id: replace-with-work-item-id
+work_item_digest: sha256:replace-with-64-lowercase-hex-characters
+stage_id: replace-with-stage-id
+artifact_id: replace-with-artifact-id
+artifact_version: 1
+artifact_digest: sha256:replace-with-64-lowercase-hex-characters
+gate_policy: replace-from-lifecycle-registry
+mode: B
+risk_tier: unknown
+human_escalation_required: false
+product_context: not_applicable
+framework_change: false
+provisional: false
+production_bound: false
+decision: changes_requested
+actor_id: replace-with-actor-id
+actor_type: human
+producer_id: replace-with-producer-id
+reviewer_id: replace-with-distinct-reviewer-id
+rationale: replace-with-rationale
+decided_at: "1970-01-01T00:00:00Z"
+requested_transition: null
+evidence:
+  - path: reviews/replace-with-evidence-file.md
+    digest: sha256:replace-with-64-lowercase-hex-characters
+authorizes_deployment: false

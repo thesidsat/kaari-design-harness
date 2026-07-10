@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kaari:schema:lifecycle:1",
+  "title": "Kaari Lifecycle Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "lifecycle_version",
+    "authority",
+    "production_deployment_authority",
+    "stages"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "lifecycle_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "authority": {"const": "canonical"},
+    "production_deployment_authority": {"const": "external_human_release_process"},
+    "stages": {
+      "type": "array",
+      "minItems": 19,
+      "maxItems": 19,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "order",
+          "id",
+          "phase",
+          "capability",
+          "agent",
+          "skill",
+          "producer_class",
+          "reviewer_policy",
+          "required_output",
+          "required_evidence",
+          "gate_policy",
+          "risk_escalation",
+          "execution_scope",
+          "close_requirements",
+          "next_stage"
+        ],
+        "properties": {
+          "order": {"type": "integer", "minimum": 1, "maximum": 19},
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "phase": {"enum": ["discovery", "experience", "system_design", "engineering", "operations", "assurance", "release"]},
+          "capability": {"type": "string", "minLength": 1},
+          "agent": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+          "skill": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+          "producer_class": {"enum": ["producer", "independent_reviewer", "evaluator", "release_gatekeeper"]},
+          "reviewer_policy": {"const": "distinct_identity_required"},
+          "required_output": {"type": "string", "pattern": "^[a-z0-9_][a-z0-9_./-]*$"},
+          "required_evidence": {"type": "string", "pattern": "^[a-z0-9_./-]+(,[a-z0-9_./-]+)*$"},
+          "gate_policy": {"enum": ["mode_b_human", "human_required", "implementation_environment_matrix"]},
+          "risk_escalation": {"const": "human_for_high_or_critical"},
+          "execution_scope": {"enum": ["artifact_only", "review_only", "decision_only", "plan_only", "workspace_change"]},
+          "close_requirements": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(,[a-z][a-z0-9_]*)*$"},
+          "next_stage": {
+            "oneOf": [
+              {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "not": {"const": "null"}},
+              {"type": "null"}
+            ]
+          }
+        }
+      }
+    }
+  }
+}

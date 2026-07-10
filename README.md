@@ -8,31 +8,36 @@ before UI generation: a repeatable product-design operating system that helps ag
 understand the product, challenge assumptions, model the complete experience, and hand
 off production-ready reasoning.
 
-## The complete flow
+## Two runtime surfaces
 
-```text
-Feature Intent
-  → Context Memory
-  → UX Model
-  → Assumption Challenge
-  → Interaction Model
-  → Information Architecture
-  → Project-Specific Annotated Wireframe
-  → Design Language
-  → Component Reasoning
-  → State Matrix
-  → Accessibility
-  → Technical Handoff
-  → Framework and Language Decision
-  → Implementation Plan
-  → Deployment Plan
-  → Independent Review
-  → Evaluation
-  → Release Decision
-```
+Kaari exposes only **agents** and **skills** to Codex, Claude Code, and compatible
+runtimes. Agents define identity, permissions, tools, ownership, and stop/escalation
+behavior. Skills define reusable procedures, contracts, references, templates, and
+validation. Work items, artifacts, reviews, and decisions are durable state produced by
+those surfaces, not a third extension mechanism.
 
-The harness produces artifacts at every stage, so the next agent does not reconstruct
-decisions from chat history.
+The orchestrator is itself a skill. Its bundled lifecycle registry and control-plane
+validator coordinate the other agents and skills without introducing a framework-specific
+runtime or duplicating the lifecycle in prompts.
+
+For single-prompt dogfood work, the `prototype-builder` agent and
+`harness-prototype-sandbox` skill may create an isolated, expiring, non-production build
+as evidence while the current human gate stays open. This pair never advances the
+lifecycle or substitutes a provisional stack for the later framework decision.
+
+## The complete lifecycle
+
+The versioned lifecycle is defined only in
+`skills/harness-orchestrator/references/lifecycle.yaml`. That registry contains every
+stage, primary agent and skill IDs, required capability, artifact, reviewer policy,
+human-gate policy, and transition
+from feature intent through implementation, deployment planning, independent review,
+evaluation, and the human release decision.
+
+`skills/harness-orchestrator/references/control-plane.md` defines how the registry is
+interpreted, including the framework-choice matrix and the rule that deployment planning
+cannot authorize production deployment. The harness produces artifacts and gate records
+throughout, so the next agent does not reconstruct decisions from chat history.
 
 ## What it covers
 

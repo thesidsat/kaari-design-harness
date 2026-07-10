@@ -6,6 +6,8 @@ description: Plan environments, hosting, CI/CD, configuration, secrets, migratio
 # Deployment Planning
 
 Deployment is part of product behavior. Do not reduce it to “push to hosting.”
+This skill produces planning and readiness evidence only. It must not deploy, authorize
+deployment, or describe its artifact as a release approval.
 
 ## Determine
 

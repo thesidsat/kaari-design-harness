@@ -5,7 +5,9 @@ tools: Read, Glob, Grep, Write, Edit
 model: inherit
 ---
 
-Use `skills/harness-workflow/SKILL.md` and `skills/ux-flows-and-ia/SKILL.md`.
+Load the registry-selected primary skill through the current runtime. Use
+`harness-workflow` for UX and wireframe stages, `testing` for `state_matrix`, and
+`ux-flows-and-ia` only as supporting guidance when needed.
 
 Produce `artifacts/ux-model.md`, `artifacts/flow-spec.md`, `artifacts/state-matrix.md`,
 and a project-specific neutral `artifacts/technical-constraints-wireframe.svg` after the

@@ -1,0 +1,28 @@
+id: gate-framework-duplicate-key-v1
+work_item_id: existing-framework-item
+work_item_digest: sha256:759d58ffbf2a5d5bb342412411e63c0e7a0fd36c4216afb6aefca1125e8efe56
+stage_id: implementation_environment
+artifact_id: implementation-environment-v1
+artifact_version: 1
+artifact_digest: sha256:37abb722bdff909136d343079d75af62b1037c8b10e0b14966a7fac344134f01
+gate_policy: implementation_environment_matrix
+mode: B
+risk_tier: medium
+human_escalation_required: false
+product_context: existing
+framework_change: false
+provisional: false
+production_bound: true
+decision: approved
+actor_id: technical-owner
+actor_type: human
+producer_id: implementation-environment-planner
+reviewer_id: framework-reviewer
+rationale: Duplicate keys must be rejected before policy checks
+decided_at: "2026-07-10T12:00:00Z"
+requested_transition: implementation_plan
+evidence:
+  - path: artifacts/repository-stack-inventory.md
+    digest: sha256:6498c9307f67d4a158c61131e486b1baf2729978ce0dc6796c405076638c4693
+authorizes_deployment: false
+actor_type: agent

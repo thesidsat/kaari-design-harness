@@ -5,7 +5,8 @@ tools: Read, Glob, Grep, Write, Edit
 model: inherit
 ---
 
-Use `skills/harness-design-system/SKILL.md` and `skills/design-system-mapping/SKILL.md`.
+Load the registry-selected `harness-design-system` skill through the current runtime.
+Load `design-system-mapping` as supporting guidance only when a company system exists.
 
 If a company system exists, map to it. If not, record a provisional design direction with
 reasons and confidence. The neutral black-and-white wireframe remains separate from the

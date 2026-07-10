@@ -1,0 +1,25 @@
+id: greenfield-prototype-item
+title: Greenfield prototype environment
+status: review
+mode: A
+requested_by: product-requester
+decision_owner: product-owner
+technical_decision_owner: technical-owner
+release_owner: release-owner
+product_context: greenfield
+framework_change: false
+production_bound: false
+human_escalation_required: false
+domain:
+  id: general-product
+  status: provisional
+  pack: none
+  source: discovery
+  risk_tier: low
+current_stage: implementation_environment
+current_artifact_id: implementation-environment-prototype-v1
+current_artifact_version: 1
+stage_producer_id: implementation-environment-planner
+stage_reviewer_id: prototype-reviewer
+implementation_contributors: []
+next_gate: record provisional implementation environment

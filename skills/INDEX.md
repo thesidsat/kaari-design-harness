@@ -3,26 +3,17 @@
 This is a reusable Markdown skill library, not a Python package. The `skills/` directory
 is canonical for Codex, Claude Code, and other runtimes that can follow `SKILL.md` files.
 
-## End-to-end reasoning flow
+## Authoritative lifecycle
 
-| Stage | Agent | Skill(s) | Required artifact |
-|---|---|---|---|
-| Feature intent | `feature-discovery` | `harness-discovery`, `product-discovery` | `artifacts/feature-intent.md` |
-| Context memory | `harness-orchestrator` | `harness-discovery` | `context/context-record.yaml` |
-| UX model | `ux-modeler` | `harness-workflow`, `ux-flows-and-ia` | `artifacts/ux-model.md` |
-| Assumption challenge | `assumption-challenger` | `harness-product-strategy` | `reviews/assumption-challenge.md` |
-| Interaction model | `interaction-designer` | `harness-workflow` | `artifacts/interaction-model.md` |
-| Information architecture | `information-architect` | `harness-workflow`, `ux-flows-and-ia` | `artifacts/information-architecture.md` |
-| Annotated wireframe | `ux-modeler`, `technical-architect` | `harness-workflow` | project-specific `artifacts/technical-constraints-wireframe.svg` |
-| Design language | `design-language-steward` | `harness-design-system`, `design-system-mapping` | `artifacts/design-language.md` |
-| Component reasoning | `component-reasoner` | `component-architecture` | `artifacts/component-reasoning.md` |
-| States | `ux-modeler` | `testing` | `artifacts/state-matrix.md` |
-| Accessibility | `accessibility-reviewer` | `accessibility-review` | `reviews/accessibility-review.md` |
-| Technical handoff | `technical-architect` | `harness-technical-architecture`, `frontend-implementation` | `artifacts/technical-handoff.md` |
-| Framework/language | `implementation-environment-planner` | `harness-implementation-environment` | `artifacts/implementation-environment.md` |
-| Deployment | `deployment-planner` | `harness-deployment` | `artifacts/deployment-plan.md` and `evaluations/deployment-readiness.md` |
-| Independent review | `evaluator` | `harness-review`, `testing`, `code-review` | `reviews/` and `evaluations/` |
-| Release | `release-gatekeeper` | `harness-release`, `release-readiness` | `evaluations/release-readiness.md` |
+This index is a capability-discovery aid, not a routing contract. The only authoritative
+stage order, required outputs, reviewer policies, gate policies, and transitions are in
+`skills/harness-orchestrator/references/lifecycle.yaml`. The interpretation and human-gate
+rules are in `skills/harness-orchestrator/references/control-plane.md`.
+
+The registry resolves one primary agent and skill for every stage by exact frontmatter
+name. The orchestrator may add supporting capabilities from this library when context
+requires them. Individual skill instructions define how to do work; they do not define
+the next stage.
 
 ## Runtime use
 
@@ -30,9 +21,9 @@ is canonical for Codex, Claude Code, and other runtimes that can follow `SKILL.m
 - Claude Code: use the mirrored `.claude/skills/` and `.claude/agents/` directories.
 - Other runtimes: load the same Markdown files through their own skill/agent mechanism.
 
-The supplied `design-to-code-pack.zip` provides the initial specialist skills. Keep
-these skills atomic because each one produces a different artifact and has a different
-review boundary. The wider harness routes them as follows:
+The initial design-to-code specialist skills are included in this repository. Keep these
+skills atomic because each one produces a different artifact and has a different review
+boundary. The table below describes capabilities only; it does not define lifecycle order.
 
 | Harness area | Supplied skill | Required output |
 |---|---|---|
@@ -42,6 +33,7 @@ review boundary. The wider harness routes them as follows:
 | Visual quality | `design-critique` | severity-ranked visual critique |
 | System mapping | `design-system-mapping` | reuse map and token proposal |
 | Components | `component-architecture` | inventory, API, state model |
+| Prototype evidence | `harness-prototype-sandbox` | isolated working prototype, manifest, and trace |
 | Implementation | `frontend-implementation` | architecture, slices, code, stories |
 | Code quality | `code-review` | maintainability and correctness findings |
 | Inclusion | `accessibility-review` | severity-ranked a11y findings |
@@ -57,6 +49,6 @@ The new harness roles that are not in the original pack are:
 - `evaluation`: runs contract, domain, task, quality, and adversarial checks;
 - `provenance`: records inputs, runtime, model, pack, reviews, and decisions.
 
-The original skill files from the supplied pack are imported alongside the harness skills.
-This index remains the stable routing contract; the skills are capabilities loaded by
+The original skill files are imported alongside the harness skills. The lifecycle registry
+is the stable routing contract; this index describes capabilities that may be loaded for a
 stage, not a fixed agent swarm.

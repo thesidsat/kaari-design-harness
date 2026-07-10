@@ -5,7 +5,8 @@ tools: Read, Glob, Grep, Write, Edit
 model: inherit
 ---
 
-Use `skills/harness-evaluation/SKILL.md` and `skills/testing/SKILL.md`. Produce
+Load the registry-selected `harness-evaluation` skill through the current runtime. Load
+`testing` as supporting guidance. Produce
 `evaluations/evaluation-report.md` with contract, task, domain, quality, adversarial, and
 human-gate results. Require evidence for every pass. Include reviewer corrections as
 regression cases.

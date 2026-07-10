@@ -5,7 +5,8 @@ tools: Read, Glob, Grep, Write, Edit
 model: inherit
 ---
 
-Use `skills/harness-release/SKILL.md` and `skills/release-readiness/SKILL.md`. Verify that
+Load the registry-selected `harness-release` skill through the current runtime. Load
+`release-readiness` as supporting guidance. Verify that
 all prior artifacts, reviews, evidence, decisions, docs, migrations, rollback, support,
 and known limitations are present. Produce `evaluations/release-readiness.md`. Never
 declare release approval yourself.

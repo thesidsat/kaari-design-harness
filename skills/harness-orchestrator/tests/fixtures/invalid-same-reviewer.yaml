@@ -1,0 +1,31 @@
+id: gate-implementation-self-review-v1
+work_item_id: implementation-self-review-item
+work_item_digest: sha256:ca8e07bfeda600a73a842c81fb8d4e99a3bc8a9a592dffbc8beab44cafbace77
+stage_id: implementation
+artifact_id: implementation-verification-v1
+artifact_version: 1
+artifact_digest: sha256:e7c824eeb22ee55c14adde68337009e8e92ab179146df264e4b064ca677ad85f
+gate_policy: mode_b_human
+mode: B
+risk_tier: medium
+human_escalation_required: false
+product_context: existing
+framework_change: false
+provisional: false
+production_bound: true
+decision: approved
+actor_id: product-owner
+actor_type: human
+producer_id: implementation-builder
+reviewer_id: implementation-builder
+rationale: Producer attempted to review the same implementation artifact
+decided_at: "2026-07-10T12:00:00Z"
+requested_transition: deployment_planning
+evidence:
+  - path: artifacts/code-change-manifest.md
+    digest: sha256:ef34e673e6499ed749ce97d2198da8cbac7f15f222b6589afc06e833a68fead8
+  - path: evaluations/test-evidence.md
+    digest: sha256:71e8dda14cacfdd04feffa0199feebb6526a5cac44a36ad33d04359196f4aaa9
+  - path: reviews/unresolved-findings.md
+    digest: sha256:b42ec751a5cc1cafcba6b63af0f908e9c6d03da3ec7651cf0b5e23e42f4e909f
+authorizes_deployment: false

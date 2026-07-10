@@ -1,0 +1,26 @@
+id: deployment-item
+title: Deployment planning boundary
+status: review
+mode: B
+requested_by: product-requester
+decision_owner: product-owner
+technical_decision_owner: technical-owner
+release_owner: release-owner
+product_context: existing
+framework_change: false
+production_bound: true
+human_escalation_required: false
+domain:
+  id: general-product
+  status: confirmed
+  pack: none
+  source: discovery
+  risk_tier: medium
+current_stage: deployment_planning
+current_artifact_id: deployment-plan-v1
+current_artifact_version: 1
+stage_producer_id: deployment-planner
+stage_reviewer_id: operations-reviewer
+implementation_contributors:
+  - implementation-builder
+next_gate: approve deployment plan without deployment authority

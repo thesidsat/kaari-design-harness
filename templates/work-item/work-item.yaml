@@ -1,9 +1,15 @@
-id: replace-with-lowercase-id
+id: unresolved
 title: Replace with product or feature title
 status: discovery
 mode: B
-requested_by: replace
-decision_owner: replace
+requested_by: unresolved
+decision_owner: unresolved
+technical_decision_owner: unresolved
+release_owner: unresolved
+product_context: unknown
+framework_change: false
+production_bound: false
+human_escalation_required: false
 domain:
   id: unknown
   status: unknown
@@ -11,4 +17,9 @@ domain:
   source: discovery
   risk_tier: unknown
 current_stage: feature_intent
-next_gate: approve feature intent and context
+current_artifact_id: feature-intent-v1
+current_artifact_version: 1
+stage_producer_id: unresolved
+stage_reviewer_id: unresolved
+implementation_contributors: []
+next_gate: approve feature intent

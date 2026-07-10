@@ -31,40 +31,21 @@ be promoted into the harness core, or silently override accessibility and API re
 
 ## Pipeline
 
-Run these stages in order. Small work may compress stages, but it must still emit the
-required artifacts.
+Load the `harness-orchestrator` skill through the current runtime. Resolve its
+`references/lifecycle.yaml` and `references/control-plane.md` relative to the loaded
+`SKILL.md`, whether installed in a project, `.claude/skills`, or `$CODEX_HOME/skills`.
+Those resources are the only authoritative stage IDs, order, primary agent/skill routes,
+outputs, reviewer policies, gates, and transitions.
 
-```
-Feature Intent → Context Memory → UX Model → Assumption Challenge → Interaction Model →
-Information Architecture → Project-Specific Annotated Wireframe → Design Language →
-Component Reasoning → State Matrix →
-Accessibility → Technical Handoff → Framework/Language Decision → Implementation Plan →
-Deployment Plan → Review → Evaluation → Release
-```
+Small work may compress the conversation or reuse one qualified person across producer
+stages, but it may not remove registered outputs, use the same identity as producer and
+reviewer, bypass a gate, or invent a transition. Human-readable documentation explains
+capabilities; it does not redefine lifecycle order.
 
-The original design-to-code stages remain available inside the experience and build
-portion of this pipeline. This wider pipeline adds the context and evaluation layers
-needed for banking, finance, healthcare, logistics, public sector, SaaS, and other
-domains without collapsing them into one visual pattern.
-
-| Stage | Required artifact | Primary owner |
-|---|---|---|
-| Feature intent | `artifacts/feature-intent.md` | Feature Discovery |
-| Context memory | `context/context-record.yaml` | Orchestrator + Founder |
-| UX model | `artifacts/ux-model.md` and `flow-spec.md` | UX Modeler |
-| Assumption challenge | `reviews/assumption-challenge.md` | Assumption Challenger |
-| Interaction model | `artifacts/interaction-model.md` | Interaction Designer |
-| Information architecture | `artifacts/information-architecture.md` | Information Architect |
-| Annotated wireframe | `artifacts/technical-constraints-wireframe.svg` plus annotation notes | UX Modeler + Technical Architect |
-| Design language | `artifacts/design-language.md` | Design Language Steward |
-| Component reasoning | `artifacts/component-reasoning.md` | Component Reasoner |
-| State matrix | `artifacts/state-matrix.md` | UX Modeler + Testing |
-| Accessibility | `reviews/accessibility-review.md` | Accessibility Reviewer |
-| Technical handoff | `artifacts/technical-handoff.md` | Technical Architect |
-| Implementation environment | `artifacts/implementation-environment.md` | Implementation Environment Planner + Technical Owner |
-| Deployment planning | `artifacts/deployment-plan.md` | Deployment Planner + Release Owner |
-| Review and evaluation | `reviews/` and `evaluations/` | Independent Reviewer + Evaluator |
-| Release | `evaluations/release-readiness.md` | Release Gatekeeper + Human |
+Framework and language selection closes after technical handoff and before implementation
+planning. Deployment is represented in the lifecycle as planning only. Production
+deployment remains an external action after independent review, evaluation, and a named
+human release decision.
 
 ## Work modes
 
@@ -73,6 +54,11 @@ domains without collapsing them into one visual pattern.
 Use only for reversible prototypes, experiments, or internal work that changes no
 shared foundation, public contract, security-sensitive behavior, or accessibility-
 critical interaction. Agents review agents and all artifacts are still recorded.
+
+Mode A still follows lifecycle gates; it is not permission to implement before a required
+gate. When a user explicitly asks for a working build while a human gate is open, use the
+separate `prototype-builder` agent with the `harness-prototype-sandbox` skill. That pair
+may produce isolated evidence under `prototypes/` but cannot advance the lifecycle.
 
 ### Mode B — Agent + human
 

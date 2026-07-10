@@ -12,3 +12,5 @@
 
 Codex-specific execution is intentionally small: `AGENTS.md` is the operating contract,
 `skills/*/SKILL.md` are reusable capabilities, and `agents/*.md` are role prompts.
+The orchestrator resolves its registry, schemas, and validators relative to the loaded
+`harness-orchestrator/SKILL.md`; it does not require a project-root `skills/` copy.

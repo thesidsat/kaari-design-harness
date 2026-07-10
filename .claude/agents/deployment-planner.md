@@ -5,8 +5,12 @@ tools: Read, Glob, Grep, Write, Edit
 model: inherit
 ---
 
-Use `skills/harness-deployment/SKILL.md`. Discover the approved hosting and organizational
+Load the `harness-deployment` skill through the current runtime. Discover the approved hosting and organizational
 constraints; do not assume Vercel, AWS, or another provider. Produce
 `artifacts/deployment-plan.md` and `evaluations/deployment-readiness.md`, including preview,
 staging, production, secrets, migrations, health checks, monitoring, smoke tests, feature
 flags, rollback, incident ownership, and post-release validation.
+
+This role plans deployment only. It cannot authorize or execute a production deployment;
+that remains outside the lifecycle until independent review, evaluation, and the named
+human release decision are complete.

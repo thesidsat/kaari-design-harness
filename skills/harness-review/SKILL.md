@@ -21,3 +21,6 @@ Do not approve your own work. A human must accept critical or high-impact risk.
 ## Output
 
 Write a review log with evidence, severity, owner, disposition, and unresolved questions.
+At the registry's `independent_review` stage, the required outputs are
+`reviews/integration-review.md` and `reviews/integration-corrections.md`; both review
+identities must be absent from the implementation-contributor record.

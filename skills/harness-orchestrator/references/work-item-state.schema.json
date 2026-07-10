@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kaari:schema:work-item-state:1",
+  "title": "Kaari Authoritative Work-Item State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "status",
+    "mode",
+    "requested_by",
+    "decision_owner",
+    "technical_decision_owner",
+    "release_owner",
+    "product_context",
+    "framework_change",
+    "production_bound",
+    "human_escalation_required",
+    "domain",
+    "current_stage",
+    "current_artifact_id",
+    "current_artifact_version",
+    "stage_producer_id",
+    "stage_reviewer_id",
+    "implementation_contributors",
+    "next_gate"
+  ],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/-]*$"},
+    "title": {"type": "string", "minLength": 1},
+    "status": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+    "mode": {"enum": ["A", "B"]},
+    "requested_by": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/-]*$"},
+    "decision_owner": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/-]*$"},
+    "technical_decision_owner": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/-]*$"},
+    "release_owner": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/-]*$"},
+    "product_context": {"enum": ["unknown", "existing", "greenfield", "not_applicable"]},
+    "framework_change": {"type": "boolean"},
+    "production_bound": {"type": "boolean"},
+    "human_escalation_required": {"type": "boolean"},
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "pack", "source", "risk_tier"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "status": {"type": "string", "minLength": 1},
+        "pack": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "risk_tier": {"enum": ["unknown", "low", "medium", "high", "critical"]},
+        "market": {"type": "string", "minLength": 1},
+        "jurisdiction": {"type": "string", "minLength": 1},
+        "risk_note": {"type": "string", "minLength": 1}
+      }
+    },
+    "current_stage": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "current_artifact_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "current_artifact_version": {"type": "integer", "minimum": 1},
+    "stage_producer_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/-]*$"},
+    "stage_reviewer_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/-]*$"},
+    "implementation_contributors": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._@/-]*$"},
+      "uniqueItems": true
+    },
+    "next_gate": {"type": "string", "minLength": 1},
+    "created_from": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"production_bound": {"const": true}}, "required": ["production_bound"]},
+      "then": {"properties": {"mode": {"const": "B"}}}
+    },
+    {
+      "if": {
+        "properties": {
+          "current_stage": {
+            "enum": ["implementation", "deployment_planning", "independent_review", "evaluation", "release_decision"]
+          }
+        },
+        "required": ["current_stage"]
+      },
+      "then": {"properties": {"implementation_contributors": {"minItems": 1}}}
+    }
+  ]
+}

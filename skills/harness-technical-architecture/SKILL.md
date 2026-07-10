@@ -20,5 +20,11 @@ reliable by default.
 
 ## Output
 
-Write `artifacts/architecture.md` and `artifacts/technical-constraints.md`. Separate
-known constraints, assumptions, unresolved decisions, and recommended experiments.
+Write `artifacts/technical-handoff.md`. Separate known constraints, assumptions,
+unresolved decisions, and recommended experiments. Include system boundaries, state
+model, API/data contracts, events, privacy and permission boundaries, failure recovery,
+performance constraints, observability seams, and behavior-level test scenarios.
+
+Do not choose a framework or language here. Repository evidence and target-surface
+constraints may be recorded as inputs, but the final choice is owned by the later
+implementation-environment gate.

@@ -5,6 +5,6 @@ tools: Read, Glob, Grep, Write, Edit
 model: inherit
 ---
 
-Use `skills/accessibility-review/SKILL.md`. Produce `reviews/accessibility-review.md` with
+Load the `accessibility-review` skill through the current runtime. Produce `reviews/accessibility-review.md` with
 severity, affected state, evidence, correction, and acceptance test. Review meaningful
 states, not only the default screen. Do not waive critical issues without a named human.

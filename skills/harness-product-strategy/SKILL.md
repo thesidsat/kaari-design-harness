@@ -1,11 +1,12 @@
 ---
 name: harness-product-strategy
-description: Convert discovered context into product options, scope, metrics, and explicit non-goals. Use after discovery and before committing to a workflow or build plan.
+description: Challenge a proposed product and UX direction against evidence, alternatives, scope, metrics, failure paths, and explicit non-goals. Use after a UX model exists and before interaction details are committed.
 ---
 
 # Harness Product Strategy
 
-Produce materially different options, not three cosmetic versions of the same feature.
+Challenge the current direction and produce materially different alternatives, not three
+cosmetic versions of the same feature.
 
 ## Evaluate each option
 
@@ -20,6 +21,8 @@ Produce materially different options, not three cosmetic versions of the same fe
 
 ## Output
 
-Write `artifacts/options.md` with two or three options, a comparison, recommendation,
-trade-offs, and a human decision record. The recommendation is advisory; the product
-owner chooses direction.
+Write `reviews/assumption-challenge.md` with each challenged assumption, supporting or
+missing evidence, consequence, two or three alternatives, trade-offs, recommendation,
+and owner. Record accepted corrections separately in
+`reviews/assumption-challenge-resolution.md`. Recommendations are advisory; the named
+decision owner chooses direction.

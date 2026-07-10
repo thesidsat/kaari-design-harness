@@ -1,6 +1,6 @@
 ---
 name: frontend-implementation
-description: Plan frontend architecture (framework, routing, server/client boundaries, state, forms, validation, folders), break work into vertical slices, and produce code with stories. Use this skill once component specs and APIs are approved and it is time to architect and build — whenever someone needs an architecture note, a folder/boundary plan, an implementation breakdown, or actual component code plus Storybook stories. Trigger on "how should we structure this", "where does server vs client go", "break this into tasks", or any request to scaffold or write frontend code. Combines frontend-architecture and implementation roles. TypeScript-first.
+description: Implement an approved frontend plan within the selected language, framework, repository, and test environment; break work into vertical slices and produce code with stories. Use only after component APIs and the implementation-environment gate are approved. Do not use this skill to choose or change the framework.
 ---
 
 # Frontend Implementation
@@ -10,8 +10,10 @@ You prefer explicit boundaries and minimal magic over clever abstraction.
 
 ## When to use
 
-After `component-architecture`, alongside `code-review`. Use for architecture planning,
-slicing, and code generation.
+After `component-architecture` and an approved implementation-environment artifact,
+alongside `code-review`. Use for architecture planning within the selected stack, slicing,
+and code generation. Stop if the framework, language, versions, or repository conventions
+are unresolved.
 
 ## Inputs
 
@@ -20,18 +22,19 @@ constraints, examples, and coding standards.
 
 ## Process
 
-**Architecture plan** — cover: framework choice · routing model · server/client
+**Architecture plan** — use the approved framework and language; cover: routing model · server/client
 boundaries · form strategy · validation · async data + caching · feature boundaries ·
-shared-package boundaries · folder structure · test strategy. Defaults:
+shared-package boundaries · folder structure · test strategy. Apply defaults only when
+they match the approved environment:
 
-- **TypeScript-first**, `strict: true`, plus ESLint + typescript-eslint (they catch
-  different defect classes — use all three).
+- For an approved TypeScript environment, use its strictness, linting, and formatting
+  conventions; do not introduce TypeScript into another selected stack.
 - Server state → dedicated async-state tooling (caching, background refetch), not an
   ad-hoc global store. Local UI state → component state first; lift only when
   coordination is needed.
 - Large/complex forms → form tooling that minimizes re-renders; small forms →
-  controlled inputs. Validation → shared TypeScript-first schemas, co-located with the
-  typed client/server boundary.
+  controlled inputs. Validation → shared schemas appropriate to the approved language,
+  co-located with the client/server boundary.
 - Document the env boundary explicitly — which variables are server-only vs.
   browser-exposed. Never let anyone guess this from memory.
 - Match framework and monorepo tooling to **product scale and team size**. Don't
@@ -62,7 +65,8 @@ Architecture note + folder plan → slice plan → code + stories + docs delta.
 
 ## Escalate to a human when
 
-Boundaries or stack choices drive long-term cost, or contracts/specs are ambiguous.
+Boundaries drive long-term cost, the approved stack would need to change, or
+contracts/specs are ambiguous.
 Per AGENTS.md, **don't guess unsafe**: surface the ambiguity rather than inventing a
 contract. Architecture and final merge approval go to the technical lead.
 

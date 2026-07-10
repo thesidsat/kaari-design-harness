@@ -1,0 +1,10 @@
+id: insurance-internal-ops-v1-decision-001
+type: workflow_direction
+status: approved
+work_item: insurance-internal-ops-v1
+decision: Direction A — Completeness and triage gate
+decided_by: founder
+decided_at: 2026-07-09
+source: "user message: A"
+rationale: Selected the recommended smallest reviewable first wedge for testing document inventory, missing-data reasoning, human confirmation, and next-action suggestion.
+scope: This approves the prototype direction only. It does not approve a product launch, automated claims decision, regulatory interpretation, or visual design.

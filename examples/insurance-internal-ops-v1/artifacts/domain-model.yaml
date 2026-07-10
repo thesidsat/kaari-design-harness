@@ -1,0 +1,74 @@
+id: insurance-internal-ops-v1-domain-model-v1
+status: draft
+confidence: candidate_model
+source: founder_conversation_plus_agent_inference
+note: Candidate objects and states require claims-operations review. They are not policy or regulatory truth.
+objects:
+  claim_case:
+    purpose: Container for an incoming customer claim and its operational review.
+    candidate_states:
+      - received
+      - completeness_review
+      - awaiting_information
+      - ready_for_assessment
+      - referred_for_human_review
+      - action_recommended
+      - closed
+    unresolved:
+      - exact state names
+      - whether assessment and recommendation are separate stages
+      - which transitions are permitted by role
+  claim_submission:
+    purpose: Customer-provided claim request and initial description of the incident.
+    relationships:
+      - belongs_to: claim_case
+      - references: policy
+      - supported_by: evidence_document
+  policy:
+    purpose: Policy information used as context for human review and matching.
+    relationships:
+      - may_be_referenced_by: claim_submission
+    unresolved:
+      - authoritative source system
+      - fields that may be shown to each operations role
+  evidence_document:
+    purpose: Supporting material submitted or requested for the claim.
+    candidate_types:
+      - claim_form
+      - policy_document
+      - invoice
+      - photograph
+      - email
+      - repair_report
+      - medical_report
+      - other_supporting_evidence
+    candidate_states:
+      - received
+      - unreadable_or_unprocessable
+      - extracted_for_review
+      - matched
+      - mismatch_found
+      - missing
+      - accepted_by_reviewer
+    unresolved:
+      - retention and sensitivity rules by document type
+      - extraction confidence threshold
+  review_finding:
+    purpose: Human- or system-generated statement about completeness, mismatch, or uncertainty.
+    candidate_types:
+      - missing_information
+      - policy_match_question
+      - inconsistent_evidence
+      - unreadable_document
+      - suspected_duplicate
+    unresolved:
+      - who may resolve or override each finding
+  next_action:
+    purpose: Suggested or approved next operational step.
+    candidate_states:
+      - suggested
+      - accepted_by_reviewer
+      - edited_by_reviewer
+      - rejected_by_reviewer
+      - executed
+    constraint: The first prototype must not execute customer or policy decisions automatically.

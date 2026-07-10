@@ -1,0 +1,11 @@
+{
+  "synthetic": true,
+  "case_id": "SYN-CLM-00042",
+  "reviewer": "claims-operations-reviewer",
+  "corrections": [
+    {"finding": "missing_information:repair_invoice", "decision": "confirmed"},
+    {"finding": "inconsistent_evidence:incident_date", "decision": "referred_for_human_review"},
+    {"finding": "unreadable_document:email", "decision": "request_replacement"}
+  ],
+  "approved_next_action": "request_information"
+}

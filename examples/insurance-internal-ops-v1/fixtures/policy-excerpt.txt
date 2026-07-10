@@ -1,0 +1,4 @@
+SYNTHETIC POLICY EXCERPT
+Policy reference: SYN-POL-8842
+Insured address: 12 Example Road
+Recorded incident date: 2026-06-15

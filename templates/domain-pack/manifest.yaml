@@ -1,0 +1,24 @@
+id: example.domain
+name: Example Domain Pack
+version: 0.1.0
+status: draft
+description: Replace this with a narrow, reviewed domain scope.
+maintainer: name-or-team
+steward: named-domain-expert
+jurisdictions: []
+risk_tier: medium
+core_contract_version: 0.1
+contents:
+  vocabulary: vocabulary.yaml
+  roles_and_permissions: roles-and-permissions.yaml
+  objects_and_lifecycles: objects-and-lifecycles.yaml
+  workflows: workflows/
+  constraints: constraints/
+  examples: examples/
+  evaluations: evaluations/
+claims:
+  - This pack is guidance, not legal, medical, financial, safety, or compliance advice.
+review:
+  last_reviewed: YYYY-MM-DD
+  reviewers: []
+  unresolved_questions: []

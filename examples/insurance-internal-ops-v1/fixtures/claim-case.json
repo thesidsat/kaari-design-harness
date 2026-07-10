@@ -1,0 +1,30 @@
+{
+  "case_id": "SYN-CLM-00042",
+  "synthetic": true,
+  "line_of_business": "home",
+  "documents": [
+    {"id": "doc-001", "type": "claim_form", "status": "usable", "source": "synthetic/claim-form.txt"},
+    {"id": "doc-002", "type": "policy_document", "status": "usable", "source": "synthetic/policy-excerpt.txt"},
+    {"id": "doc-003", "type": "photograph", "status": "usable", "source": "synthetic/photo-note.txt"},
+    {"id": "doc-004", "type": "email", "status": "unreadable", "source": "synthetic/email.txt"}
+  ],
+  "claim_facts": {
+    "incident_date": "2026-06-14",
+    "incident_address": "12 Example Road",
+    "claimed_item": "water-damaged kitchen flooring"
+  },
+  "policy_facts": {
+    "incident_date": "2026-06-15",
+    "insured_address": "12 Example Road",
+    "policy_reference": "SYN-POL-8842"
+  },
+  "expected_findings": [
+    {"type": "missing_information", "subject": "repair_invoice", "reason": "No usable repair invoice was supplied."},
+    {"type": "inconsistent_evidence", "subject": "incident_date", "reason": "Claim and policy context disagree; human review is required."},
+    {"type": "unreadable_document", "subject": "email", "reason": "The supporting email cannot be processed."}
+  ],
+  "expected_next_action": {
+    "type": "request_information",
+    "draft": "Request a repair invoice and clarify the incident date; reviewer confirmation is required."
+  }
+}

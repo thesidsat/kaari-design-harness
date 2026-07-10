@@ -1,0 +1,17 @@
+id: insurance-internal-ops-v1
+title: Internal insurance operations case and document review
+status: experience_workflow
+mode: B
+requested_by: founder
+decision_owner: founder
+domain:
+  id: insurance
+  status: discovered
+  market: UK
+  pack: none
+  source: conversation
+  risk_tier: unknown
+  risk_note: Regulatory and operational risk must be assessed before product direction is approved.
+current_stage: experience_workflow
+created_from: founder conversation
+next_gate: pending human approval

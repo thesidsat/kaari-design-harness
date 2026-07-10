@@ -1,0 +1,7 @@
+.DS_Store
+*.log
+agent-harness-github.zip
+.env
+.env.*
+!.env.example
+node_modules/

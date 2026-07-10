@@ -1,0 +1,57 @@
+id: insurance-internal-ops-v1-team-v1
+status: proposed
+work_item: insurance-internal-ops-v1
+stage: experience_workflow
+team_generation_reason: Turn the selected completeness-and-triage direction into a human-reviewable workflow and low-fidelity information architecture.
+agents:
+  - id: discovery-lead
+    capability: product-discovery
+    owns: intake brief, facts, assumptions, unknowns, non-goals
+    next_action: ask the three highest-value workflow questions
+  - id: domain-context-analyst
+    capability: domain-analysis
+    owns: insurance vocabulary, actors, lifecycle, risk questions, unsupported claims
+    constraints:
+      - may not invent UK regulatory requirements
+      - must mark domain rules as unknown until evidenced or approved
+  - id: operations-workflow-analyst
+    capability: workflow-analysis
+    owns: current-state workflow, handoffs, missing-information loops, exception paths
+  - id: claims-case-analyst
+    capability: claims-workflow-analysis
+    owns: claim submission, policy match, evidence completeness, and next-action concepts
+    constraints:
+      - must distinguish suggestions from decisions
+      - must keep insurance-line assumptions visible
+  - id: document-review-analyst
+    capability: document-and-evidence-analysis
+    owns: document inventory, extraction needs, matching uncertainty, and review states
+  - id: privacy-security-reviewer
+    capability: privacy-and-security-review
+    owns: access boundaries, sensitive documents, auditability, and external-action risks
+    human_required: true
+  - id: ux-workflow-architect
+    capability: ux-flows-and-information-architecture
+    owns: task flow, screen responsibilities, exception paths, and terminology questions
+  - id: accessibility-reviewer
+    capability: accessibility-review
+    owns: keyboard, focus, content structure, status announcements, and document review access
+    human_required: true
+  - id: human-approval-coordinator
+    capability: human-in-the-loop
+    owns: approval prompts, decision records, unresolved-risk routing
+    human_owner: founder
+reviewers:
+  - id: insurance-domain-reviewer
+    required_when: workflow-specific or regulatory claims are introduced
+    human_required: true
+  - id: security-privacy-reviewer
+    required_when: documents, customer data, permissions, or external actions are specified
+    human_required: true
+not_yet_invoked:
+  - ux-flows-and-ia
+  - design-system-mapping
+  - component-architecture
+  - frontend-implementation
+  - release-readiness
+stop_condition: Founder approves the flow specification, screen responsibilities, and unresolved terminology.

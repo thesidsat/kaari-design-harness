@@ -1,0 +1,44 @@
+{
+  "summary": "Internal UK insurance claims operations teams need help reviewing incoming customer claim submissions, finding missing information, matching documents to policy context, and proposing the next safe operational action.",
+  "questions_asked": [
+    {"id": "q1", "text": "Who is the primary user for version one?"},
+    {"id": "q2", "text": "What single job should the product make easier?"},
+    {"id": "q3", "text": "Which audience and market should version one consider?"},
+    {"id": "q4", "text": "What case and document types create the most manual effort?"}
+  ],
+  "answers": [
+    {"question_id": "q1", "answer": "Internal claims or underwriting operations employees."},
+    {"question_id": "q2", "answer": "Reduce manual effort reviewing and validating claim documents or customer cases, then move cases forward with less back-and-forth."},
+    {"question_id": "q3", "answer": "Internal users first, with the UK as the initial market context."},
+    {"question_id": "q4", "answer": "Customer claim submissions containing claim forms, policy documents, evidence, invoices, photos, emails, repair reports, and medical reports depending on the insurance line."}
+  ],
+  "facts": [
+    "The first audience is internal insurance employees.",
+    "Claims operations is the selected workflow direction.",
+    "The first case type is customer claim submissions.",
+    "The main bottleneck is document review and information matching.",
+    "The system should identify missing information and suggest the next action for a human reviewer.",
+    "The market context is the UK."
+  ],
+  "assumptions": [
+    "A controlled internal workflow is a safer first product boundary than customer-facing automation.",
+    "Completeness and triage is a smaller first wedge than a full evidence-to-policy matching workbench."
+  ],
+  "unknowns": [
+    "The first insurance line and its claim checklist.",
+    "Authoritative policy source and integration boundary.",
+    "Role permissions and which fields require human confirmation.",
+    "The current queue, handoff, and request-for-information process."
+  ],
+  "non_goals": [
+    "Automated coverage, liability, fraud, medical, or settlement decisions.",
+    "Customer-facing self-service in version one.",
+    "Claiming UK regulatory compliance without qualified review."
+  ],
+  "next_questions": [
+    "Which insurance line should be used for the first synthetic claim fixture?",
+    "What is the authoritative policy source system?",
+    "Which reviewer actions are suggestions, confirmations, or executable external requests?"
+  ],
+  "ready_for_next_stage": true
+}

@@ -1,0 +1,2 @@
+SYNTHETIC UNREADABLE EMAIL
+This fixture intentionally represents a source that cannot be processed.

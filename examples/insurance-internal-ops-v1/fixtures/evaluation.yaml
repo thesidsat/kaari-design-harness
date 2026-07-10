@@ -1,0 +1,9 @@
+id: insurance-claims-completeness-fixture-v1
+synthetic: true
+work_item: insurance-internal-ops-v1
+checks:
+  - missing_information is visible with a source reason
+  - conflicting fields show both claim and policy values
+  - unreadable documents do not count as complete
+  - next action is a reviewer-confirmed suggestion, not an automatic decision
+  - reviewer corrections are recorded with an actor and outcome

@@ -1,0 +1,6 @@
+{
+  "stage": "experience_workflow",
+  "decision_artifact": "decisions/workflow-direction.yaml",
+  "decided_at": "2026-07-09T21:51:25.587559+00:00",
+  "status": "approved"
+}

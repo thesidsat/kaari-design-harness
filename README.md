@@ -134,6 +134,16 @@ cp -R templates/work-item ./work-items/my-product
 Then ask the orchestrator to run the flow and write artifacts under that work item. The
 minimum first artifacts are `artifacts/feature-intent.md` and `context/context-record.yaml`.
 
+## See Kaari applied
+
+The isolated insurance example includes a complete responsive visual prototype generated
+from the approved workflow, annotated constraints, design language, component reasoning,
+state matrix, accessibility review, and evaluation:
+
+[Open the Alder Claims Desk example](examples/insurance-internal-ops-v1/prototype/README.md)
+
+![Alder Claims Desk completeness review](examples/insurance-internal-ops-v1/prototype/preview.png)
+
 ## Governance
 
 This package is licensed under Apache-2.0. Read [CONTRIBUTING.md](CONTRIBUTING.md),

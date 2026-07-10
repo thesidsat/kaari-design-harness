@@ -17,4 +17,5 @@ insurance product pack and not regulatory guidance. It demonstrates applying the
 flow to a real domain without contaminating the domain-agnostic core.
 
 It includes synthetic claim fixtures for completeness findings, conflicts, unreadable
-documents, next-action suggestions, and reviewer corrections.
+documents, next-action suggestions, and reviewer corrections. The `prototype/` directory
+contains the resulting responsive visual claims-operations workspace.

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172522">
+  <title>Alder Claims Desk — Completeness review</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+    <symbol id="i-document" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v5h5M10 13h5M10 17h5"></path></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4z"></path><path d="M12 9v5M12 17.5v.5"></path></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-5 4-7 8-7s7 2 8 7"></path></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M14 7l5 5-5 5"></path></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"></path></symbol>
+  </svg>
+
+  <a class="skip-link" href="#case-workspace">Skip to case workspace</a>
+  <div class="prototype-banner" role="note">
+    <strong>Synthetic prototype</strong>
+    <span>No customer data · No coverage or settlement decisions</span>
+  </div>
+
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="Alder Claims Desk home">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span><b>Alder</b><small>Claims Desk</small></span>
+    </a>
+    <form class="global-search" role="search">
+      <svg class="icon"><use href="#i-search"></use></svg>
+      <label class="sr-only" for="global-search">Search cases, policies or customers</label>
+      <input id="global-search" type="search" placeholder="Search case, policy or customer" autocomplete="off">
+      <kbd>⌘ K</kbd>
+    </form>
+    <div class="header-actions">
+      <button class="icon-button" type="button" aria-label="View notifications">
+        <svg class="icon"><use href="#i-alert"></use></svg><span class="notification-dot"></span>
+      </button>
+      <button class="profile-button" type="button" aria-label="Open profile menu">
+        <span class="avatar">AM</span>
+        <span><b>Alex Morgan</b><small>Claims reviewer</small></span>
+        <svg class="icon icon-small"><use href="#i-chevron"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="case-workspace" class="workspace">
+    <aside class="queue-panel" aria-labelledby="queue-heading">
+      <div class="queue-header">
+        <div>
+          <p class="eyebrow">My work</p>
+          <h1 id="queue-heading">Claims queue</h1>
+        </div>
+        <span class="queue-count" aria-label="8 open cases">8</span>
+      </div>
+      <div class="queue-tools">
+        <label class="queue-search">
+          <span class="sr-only">Filter cases</span>
+          <svg class="icon"><use href="#i-search"></use></svg>
+          <input id="case-search" type="search" placeholder="Filter cases" autocomplete="off">
+        </label>
+        <div class="segmented" aria-label="Filter claims queue">
+          <button type="button" class="is-active" data-filter="all">All</button>
+          <button type="button" data-filter="blocked">Blocked</button>
+          <button type="button" data-filter="ready">Ready</button>
+        </div>
+      </div>
+      <div class="queue-list" id="case-list" aria-live="polite">
+        <button class="case-item is-selected" type="button" data-case="SYN-CLM-00042" data-state="blocked" aria-current="true">
+          <span class="case-item-top"><b>SYN-CLM-00042</b><span class="status status-warning">Needs input</span></span>
+          <span class="case-title">Escape of water · Kitchen flooring</span>
+          <span class="case-meta"><span>Home</span><span>3 findings</span><span>12 min ago</span></span>
+        </button>
+        <button class="case-item" type="button" data-case="SYN-CLM-00051" data-state="ready">
+          <span class="case-item-top"><b>SYN-CLM-00051</b><span class="status status-success">Ready</span></span>
+          <span class="case-title">Storm damage · Garden wall</span>
+          <span class="case-meta"><span>Home</span><span>All clear</span><span>34 min ago</span></span>
+        </button>
+        <button class="case-item" type="button" data-case="SYN-CLM-00038" data-state="blocked">
+          <span class="case-item-top"><b>SYN-CLM-00038</b><span class="status status-danger">Conflict</span></span>
+          <span class="case-title">Vehicle impact · Front elevation</span>
+          <span class="case-meta"><span>Home</span><span>2 findings</span><span>1 hr ago</span></span>
+        </button>
+        <button class="case-item" type="button" data-case="SYN-CLM-00029" data-state="processing">
+          <span class="case-item-top"><b>SYN-CLM-00029</b><span class="status status-info">Processing</span></span>
+          <span class="case-title">Theft · Personal belongings</span>
+          <span class="case-meta"><span>Contents</span><span>4 of 6 files</span><span>2 hrs ago</span></span>
+        </button>
+      </div>
+      <div class="queue-empty" id="queue-empty" hidden>
+        <span class="empty-symbol" aria-hidden="true">○</span>
+        <b>No matching cases</b>
+        <p>Try another search or clear the current filter.</p>
+        <button type="button" class="text-button" id="clear-filters">Clear filters</button>
+      </div>
+      <button class="queue-footer" type="button">View all claims <svg class="icon icon-small"><use href="#i-arrow"></use></svg></button>
+    </aside>
+
+    <section class="case-area" aria-labelledby="case-heading">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="#">Claims</a><span>/</span><span aria-current="page">SYN-CLM-00042</span>
+      </nav>
+
+      <header class="case-header">
+        <div>
+          <div class="case-kicker"><span class="status status-warning">Needs information</span><span>Home claim</span></div>
+          <h2 id="case-heading">Escape of water</h2>
+          <p>Kitchen flooring · Reported 16 June 2026</p>
+        </div>
+        <div class="case-owner">
+          <span class="avatar avatar-light">AM</span>
+          <span><small>Case owner</small><b>Alex Morgan</b></span>
+          <button class="quiet-button" type="button">Change</button>
+        </div>
+      </header>
+
+      <ol class="review-trail" aria-label="Claim review progress">
+        <li class="is-complete"><span><svg class="icon"><use href="#i-check"></use></svg></span><div><b>Received</b><small>16 Jun, 09:42</small></div></li>
+        <li class="is-complete"><span><svg class="icon"><use href="#i-check"></use></svg></span><div><b>Processed</b><small>4 documents</small></div></li>
+        <li class="is-current"><span>3</span><div><b>Completeness</b><small>In review</small></div></li>
+        <li><span>4</span><div><b>Assessment</b><small>Not started</small></div></li>
+      </ol>
+
+      <div class="case-tabs" role="tablist" aria-label="Case sections">
+        <button id="tab-review" role="tab" aria-selected="true" aria-controls="panel-review" tabindex="0">Review <span>3</span></button>
+        <button id="tab-documents" role="tab" aria-selected="false" aria-controls="panel-documents" tabindex="-1">Documents <span>4</span></button>
+        <button id="tab-activity" role="tab" aria-selected="false" aria-controls="panel-activity" tabindex="-1">Activity</button>
+      </div>
+
+      <div id="panel-review" class="tab-panel" role="tabpanel" aria-labelledby="tab-review">
+        <section class="context-strip" aria-labelledby="context-heading">
+          <div class="section-heading">
+            <div><p class="eyebrow">Case context</p><h3 id="context-heading">Claim and policy</h3></div>
+            <button class="text-button" type="button">View full details</button>
+          </div>
+          <dl class="context-grid">
+            <div><dt>Policy</dt><dd>SYN-POL-8842</dd></div>
+            <div><dt>Insured address</dt><dd>12 Example Road</dd></div>
+            <div><dt>Claimed item</dt><dd>Kitchen flooring</dd></div>
+            <div class="has-conflict"><dt>Incident date</dt><dd>14 Jun <span>Conflict</span></dd></div>
+          </dl>
+        </section>
+
+        <section class="review-section" aria-labelledby="findings-heading">
+          <div class="section-heading">
+            <div><p class="eyebrow">Completeness check</p><h3 id="findings-heading">Three items need attention</h3></div>
+            <span class="checklist-version"><svg class="icon"><use href="#i-lock"></use></svg> Home checklist v1.4</span>
+          </div>
+
+          <div class="findings-list">
+            <article class="finding finding-warning" data-finding="invoice">
+              <div class="finding-icon"><svg class="icon"><use href="#i-document"></use></svg></div>
+              <div class="finding-body">
+                <div class="finding-title"><div><span class="finding-type">Missing information</span><h4>Repair invoice not supplied</h4></div><span class="finding-number">01</span></div>
+                <p>No usable repair invoice was found in the four submitted documents.</p>
+                <div class="finding-evidence"><span>Expected by</span><b>Home water damage checklist</b></div>
+                <div class="finding-actions">
+                  <button type="button" class="secondary-button resolve-button" data-finding="invoice">Resolve finding</button>
+                  <button type="button" class="text-button source-button" data-source="checklist">View checklist source</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="finding finding-danger" data-finding="date">
+              <div class="finding-icon"><svg class="icon"><use href="#i-alert"></use></svg></div>
+              <div class="finding-body">
+                <div class="finding-title"><div><span class="finding-type">Conflicting evidence</span><h4>Incident dates do not match</h4></div><span class="finding-number">02</span></div>
+                <p>The claim form states 14 June; the policy context contains 15 June.</p>
+                <div class="source-comparison">
+                  <button type="button" class="source-card source-button" data-source="claim"><small>Claim form · page 1</small><b>14 June 2026</b><span>Open source</span></button>
+                  <span class="versus" aria-hidden="true">≠</span>
+                  <button type="button" class="source-card source-button" data-source="policy"><small>Policy context</small><b>15 June 2026</b><span>Open source</span></button>
+                </div>
+                <div class="finding-actions">
+                  <button type="button" class="secondary-button resolve-button" data-finding="date">Resolve finding</button>
+                  <button type="button" class="text-button">Refer to specialist</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="finding finding-info" data-finding="email">
+              <div class="finding-icon"><svg class="icon"><use href="#i-document"></use></svg></div>
+              <div class="finding-body">
+                <div class="finding-title"><div><span class="finding-type">Unreadable evidence</span><h4>Supporting email could not be processed</h4></div><span class="finding-number">03</span></div>
+                <p>The file is preserved, but its contents cannot be used in this review.</p>
+                <div class="finding-evidence"><span>Processing result</span><b>Unsupported encoding · Manual review available</b></div>
+                <div class="finding-actions">
+                  <button type="button" class="secondary-button resolve-button" data-finding="email">Review manually</button>
+                  <button type="button" class="text-button">Retry processing</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <div id="panel-documents" class="tab-panel" role="tabpanel" aria-labelledby="tab-documents" hidden>
+        <section class="documents-section">
+          <div class="section-heading"><div><p class="eyebrow">Evidence ledger</p><h3>Submitted documents</h3></div><button class="primary-button" type="button">Add document</button></div>
+          <div class="document-list">
+            <button class="document-row source-button" type="button" data-source="claim"><svg class="icon"><use href="#i-document"></use></svg><span><b>Claim form</b><small>PDF · 2 pages · received 16 Jun</small></span><span class="status status-success">Usable</span><svg class="icon icon-small"><use href="#i-chevron"></use></svg></button>
+            <button class="document-row source-button" type="button" data-source="policy"><svg class="icon"><use href="#i-document"></use></svg><span><b>Policy document</b><small>System record · refreshed 18 Jun</small></span><span class="status status-success">Usable</span><svg class="icon icon-small"><use href="#i-chevron"></use></svg></button>
+            <button class="document-row source-button" type="button" data-source="photo"><svg class="icon"><use href="#i-document"></use></svg><span><b>Kitchen photograph</b><small>JPG · received 16 Jun</small></span><span class="status status-success">Usable</span><svg class="icon icon-small"><use href="#i-chevron"></use></svg></button>
+            <button class="document-row source-button" type="button" data-source="email"><svg class="icon"><use href="#i-document"></use></svg><span><b>Supporting email</b><small>EML · received 16 Jun</small></span><span class="status status-danger">Unreadable</span><svg class="icon icon-small"><use href="#i-chevron"></use></svg></button>
+          </div>
+        </section>
+      </div>
+
+      <div id="panel-activity" class="tab-panel" role="tabpanel" aria-labelledby="tab-activity" hidden>
+        <section class="activity-section">
+          <div class="section-heading"><div><p class="eyebrow">Audit history</p><h3>Case activity</h3></div></div>
+          <ol class="timeline">
+            <li><span class="timeline-mark"></span><div><b>Completeness review opened</b><p>Alex Morgan began review.</p><small>Today, 10:18</small></div></li>
+            <li><span class="timeline-mark"></span><div><b>Three findings identified</b><p>Missing invoice, conflicting date and unreadable email.</p><small>Today, 10:16</small></div></li>
+            <li><span class="timeline-mark"></span><div><b>Document processing completed</b><p>Three usable documents; one requires manual review.</p><small>Today, 10:14</small></div></li>
+            <li><span class="timeline-mark"></span><div><b>Claim received</b><p>Submission grouped under SYN-CLM-00042.</p><small>16 Jun, 09:42</small></div></li>
+          </ol>
+        </section>
+      </div>
+    </section>
+
+    <aside class="action-panel" aria-labelledby="action-heading">
+      <div class="action-header">
+        <p class="eyebrow">Human decision</p>
+        <h2 id="action-heading">Next action</h2>
+        <span class="advisory-label">Suggested · not sent</span>
+      </div>
+      <div class="action-reason">
+        <svg class="icon"><use href="#i-alert"></use></svg>
+        <p><b>Why this is suggested</b><span>Two required details need clarification before assessment can begin.</span></p>
+      </div>
+      <div class="action-draft">
+        <small>Proposed request</small>
+        <p>Request a repair invoice and ask the customer to clarify the incident date.</p>
+        <button class="text-button" type="button" id="edit-action">Edit request</button>
+      </div>
+      <dl class="action-meta">
+        <div><dt>Recipient</dt><dd>Policyholder</dd></div>
+        <div><dt>Channel</dt><dd>Email</dd></div>
+        <div><dt>Case state after send</dt><dd>Awaiting information</dd></div>
+      </dl>
+      <div class="action-guardrail">
+        <svg class="icon"><use href="#i-lock"></use></svg>
+        <p><b>You remain in control</b><span>Nothing is sent and no case state changes until you confirm.</span></p>
+      </div>
+      <button class="primary-button primary-button-wide" type="button" id="confirm-action">Review and confirm</button>
+      <button class="secondary-button secondary-button-wide" type="button">Refer instead</button>
+      <p class="action-footer">Last analysis: today at 10:16 · <button type="button">Refresh</button></p>
+    </aside>
+  </main>
+
+  <dialog id="source-dialog" class="source-dialog" aria-labelledby="source-title">
+    <form method="dialog" class="dialog-shell">
+      <header class="dialog-header">
+        <div><p class="eyebrow">Evidence source</p><h2 id="source-title">Claim form</h2></div>
+        <button class="icon-button close-dialog" value="cancel" aria-label="Close source preview"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </header>
+      <div class="document-preview" id="source-content"></div>
+      <footer class="dialog-footer"><span><svg class="icon"><use href="#i-lock"></use></svg> Synthetic source · read only</span><button class="secondary-button" value="cancel">Close preview</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="resolve-dialog" class="resolve-dialog" aria-labelledby="resolve-title">
+    <form method="dialog" class="dialog-shell" id="resolve-form">
+      <header class="dialog-header">
+        <div><p class="eyebrow">Reviewer decision</p><h2 id="resolve-title">Resolve finding</h2></div>
+        <button class="icon-button close-dialog" value="cancel" aria-label="Close finding resolution"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </header>
+      <div class="dialog-content">
+        <p id="resolve-description">Record what should happen to this finding.</p>
+        <fieldset class="decision-options">
+          <legend>Reviewer disposition</legend>
+          <label><input type="radio" name="disposition" value="confirm" required><span><b>Confirm finding</b><small>Keep it as an item requiring action</small></span></label>
+          <label><input type="radio" name="disposition" value="edit"><span><b>Edit finding</b><small>Correct the wording or supporting reason</small></span></label>
+          <label><input type="radio" name="disposition" value="dismiss"><span><b>Dismiss finding</b><small>Record why it does not apply</small></span></label>
+          <label><input type="radio" name="disposition" value="refer"><span><b>Refer for specialist review</b><small>Keep the case unchanged and route it</small></span></label>
+        </fieldset>
+        <label class="field-label" for="review-note">Decision note <span>Required for dismiss or refer</span></label>
+        <textarea id="review-note" rows="3" placeholder="Add evidence or rationale"></textarea>
+      </div>
+      <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="save-resolution" value="default">Save decision</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog" class="dialog-shell" id="confirm-form">
+      <header class="dialog-header">
+        <div><p class="eyebrow">External request</p><h2 id="confirm-title">Review before sending</h2></div>
+        <button class="icon-button close-dialog" value="cancel" aria-label="Close request confirmation"><svg class="icon"><use href="#i-close"></use></svg></button>
+      </header>
+      <div class="dialog-content">
+        <div class="confirm-recipient"><span class="avatar avatar-light">JR</span><p><small>To</small><b>Jordan Reed · Policyholder</b><span>jordan.reed@example.test</span></p></div>
+        <label class="field-label" for="request-message">Request message</label>
+        <textarea id="request-message" rows="7">Hello Jordan,
+
+To continue reviewing your claim, please provide a copy of the repair invoice and confirm whether the incident occurred on 14 or 15 June 2026.
+
+Thank you,
+Alder Claims Team</textarea>
+        <label class="confirm-check"><input type="checkbox" id="confirm-check"><span>I have reviewed the evidence and confirm this request is appropriate.</span></label>
+        <p class="confirmation-warning"><svg class="icon"><use href="#i-alert"></use></svg>Sending will move this case to <b>Awaiting information</b>.</p>
+      </div>
+      <footer class="dialog-footer"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="send-request" value="default" disabled>Confirm and send request</button></footer>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <svg class="icon"><use href="#i-check"></use></svg><span></span>
+  </div>
+  <div class="sr-only" id="live-region" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

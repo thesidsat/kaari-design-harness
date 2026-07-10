@@ -1,6 +1,6 @@
-# Product Design Reasoning Harness
+# Kaari: Design Harness
 
-An open-source, reusable skills-and-agents harness for Codex, Claude Code, and other
+Kaari is an open-source, reusable skills-and-agents harness for Codex, Claude Code, and other
 Markdown-based agent runtimes.
 
 This is not a Python library and it is not another UI generator. It is the thinking layer

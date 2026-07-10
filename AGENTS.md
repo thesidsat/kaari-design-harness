@@ -1,4 +1,4 @@
-# Agent Harness Operating Contract
+# Kaari: Design Harness Operating Contract
 
 This repository is the source of truth for a reusable product-design reasoning harness
 made of Markdown skills, Markdown agents, contracts, templates, and examples. It is

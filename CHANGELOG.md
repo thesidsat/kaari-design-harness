@@ -1,5 +1,7 @@
 # Changelog
 
+The project is published as **Kaari: Design Harness** (`kaari-design-harness` on GitHub).
+
 ## 0.2.0 — 2026-07-09
 
 - Reframed the repository as a reusable Markdown skills-and-agents harness.

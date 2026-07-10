@@ -1,6 +1,6 @@
 ---
 name: harness-orchestrator
-description: Coordinate the reusable Agent Harness workflow from intake through release. Use this skill whenever a user asks to build, redesign, improve, or ship a product and multiple decisions, artifacts, skills, or agents are involved.
+description: Coordinate the reusable Kaari Design Harness workflow from intake through release. Use this skill whenever a user asks to build, redesign, improve, or ship a product and multiple decisions, artifacts, skills, or agents are involved.
 ---
 
 # Harness Orchestrator

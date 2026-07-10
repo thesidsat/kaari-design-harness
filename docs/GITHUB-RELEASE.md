@@ -8,7 +8,7 @@ git init
 git add .
 git commit -m "Initial product design reasoning harness"
 git branch -M main
-git remote add origin https://github.com/YOUR-ORG/agent-harness.git
+git remote add origin https://github.com/YOUR-ORG/kaari-design-harness.git
 git push -u origin main
 ```
 

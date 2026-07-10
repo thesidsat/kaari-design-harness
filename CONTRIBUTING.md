@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for contributing to Agent Harness.
+Thank you for contributing to Kaari: Design Harness.
 
 ## Before opening a change
 
@@ -28,4 +28,3 @@ from a maintainer. A polished output is not a substitute for a reviewable artifa
 Contributors must state whether content is synthetic, consented, or public. Domain packs
 need a named steward, sources, confidence labels, unsupported cases, and adversarial
 examples. Examples must not be loaded as default context.
-

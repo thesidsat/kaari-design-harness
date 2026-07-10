@@ -14,7 +14,7 @@ sources:
     url_or_path: ""
     publication_or_version_date: ""
     accessed_at: ""
-    track: "user | sector | competitor | product_flow | visual"
+    track: "user | sector | competitor | product_flow | visual | interface_system"
     jurisdiction: ""
     audience_and_context: ""
     applicability: ""
@@ -38,7 +38,7 @@ observations:
     source_id: "SRC-001"
     research_question_or_decision_ids: []
     visible_context: "screen, step, state, viewport, artifact, or service moment"
-    lens: "workflow | structure_content | visual_language | accessibility_resilience"
+    lens: "workflow | structure_content | visual_language | accessibility_resilience | interface_system"
     observation: ""
     interpretation: ""
     product_relevance: ""

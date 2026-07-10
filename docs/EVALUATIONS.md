@@ -9,7 +9,7 @@ The initial way to train agents is to make the harness teachable and measurable:
 3. good and bad examples;
 4. independent review rubrics;
 5. deterministic no-skip validation;
-6. traceable human decisions;
+6. traceable mode-specific decisions;
 7. regression suites.
 
 Fine-tuning can be considered later, after the project has enough consented, reviewed,
@@ -35,13 +35,15 @@ decisions in preceding artifacts? Are non-goals respected?
 
 ### Quality checks
 
-Accessibility, test completeness, responsiveness, maintainability, clarity, and the
-domain-specific rubric.
+Accessibility, test completeness, responsiveness, product-specific wireframes, concrete
+interface-system quality, maintainability, clarity, and the domain-specific rubric.
 
 ### Adversarial checks
 
-Intentionally ambiguous, incomplete, high-risk, and misleading requests that should
-cause the agent to ask questions, escalate, or refuse to invent a rule.
+Intentionally ambiguous, incomplete, high-risk, generic-design, and misleading requests
+that should cause the agent to ask, research, escalate, or refuse to invent a rule. Include
+relabelable wireframes, superficial design-system prose, absent mobile/form/error evidence,
+maker self-review, and state-only mode switches.
 
 ## Golden set design
 

@@ -1,6 +1,6 @@
 ---
 name: product-review
-description: Independently review and evaluate a Kaari product from intent and research through the running implementation, then prepare evidence for a named human release decision. Use for mandatory steps 18-19; never use it to implement fixes or approve release.
+description: Independently evaluate a Kaari product from intent and research through the running implementation, then resolve step 19 through a named-human release decision or the autonomous non-production terminal policy. Use for mandatory steps 18-19; never use it to implement fixes or authorize autonomous production release.
 ---
 
 # Product review
@@ -13,5 +13,7 @@ available checks, and walk the complete evidence chain. Return findings to the m
 correction, then rerun affected checks. A document-only review of an interactive product
 is insufficient.
 
-For step 19, read `references/release.md` and prepare the decision packet. The named human
-records ready, hold, or partial rollout. The critic may recommend but may not decide.
+For step 19, read `references/release.md`. In human-gated mode, prepare the packet for the
+named owner's ready, hold, or partial-rollout decision. In autonomous mode, record the
+policy-forced `non_production_only` result after evaluation passes; this is not production
+approval and never authorizes deployment.

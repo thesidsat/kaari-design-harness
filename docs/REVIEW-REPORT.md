@@ -4,17 +4,17 @@
 
 The package exposes two agents, five composite skills, and one canonical 19-step flow.
 Research is mandatory and precedes design. Implementation and verification are explicit
-inside step 16. Three fixed human gates replace per-stage approval ceremony.
+inside step 16. Four mode-aware decision checkpoints replace per-stage approval ceremony.
 
 ## Covered end to end
 
 - adaptive problem and context discovery;
 - user, sector, competitor, complete-flow, and visual research;
-- claim/source provenance, contradiction handling, and human-selected direction;
+- six-track claim/source provenance, contradiction handling, and mode-selected direction;
 - UX, assumption challenge, interaction, IA, annotated wireframes, and design language;
 - components, states, accessibility, engineering contracts, and stack choice;
 - working implementation, behavior tests, responsive/browser evidence, and operations;
-- independent running-product evaluation and named-human release decision.
+- independent running-product evaluation and mode-specific terminal decision.
 
 ## Runtime coverage
 

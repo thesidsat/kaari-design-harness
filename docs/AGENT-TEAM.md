@@ -7,20 +7,24 @@ loads specialist procedure through the skill for the current step.
 
 The maker owns questions, research collection, synthesis options, UX/design production,
 engineering handoff, implementation, verification, and deployment planning. It retains
-continuity across phases but cannot approve its own product direction, stack, findings,
-or release.
+continuity across phases. Under explicit autonomous authority it may make bounded
+non-production direction and environment selections, but cannot self-review design
+readiness, accept serious risk, or release.
 
 ## Product critic
 
 The critic is a distinct identity with no implementation contribution. It challenges the
-research before step 5, owns assumption challenge at step 7, accessibility review at step
-14, full product evaluation at step 18, and release evidence at step 19. It reports
+research before step 5, adversarially gates design readiness at step 11 in autonomous mode,
+owns assumption challenge at step 7, accessibility at step 14, full evaluation at step 18,
+and terminal evidence at step 19. It reports
 findings; the maker corrects them; the critic rechecks.
 
-## Human owners
+## Decision authority
 
-Humans choose product direction, production implementation environment, serious risk
-acceptance, and release. They are authorities in the workflow, not simulated agents.
+Human-gated mode uses named human owners. Explicit autonomous mode delegates only bounded
+low/medium-risk non-production selection: maker at steps 5/16, critic at step 11, and a
+fixed `non_production_only` terminal policy at step 19. Serious risk and production release
+remain human. Authority is workflow state, not a simulated third agent.
 
 ## Runtime mapping
 

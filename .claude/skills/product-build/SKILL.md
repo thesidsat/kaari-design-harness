@@ -1,6 +1,6 @@
 ---
 name: product-build
-description: Turn an approved Kaari product design into an engineering handoff, an explicitly approved implementation environment, a verified implementation, and a deployment plan. Use only for ordered steps 15-17 after research, design, states, and accessibility evidence are complete.
+description: Turn a mode-resolved Kaari design into an engineering handoff, a mode-specific implementation environment decision, verified implementation, and deployment plan. Use only for ordered steps 15-17 after research, wireframes, interface-system readiness, states, and accessibility evidence are complete.
 ---
 
 # Product build
@@ -18,10 +18,10 @@ Work only on the current step in `KAARI-RUN.yaml` and update the matching sectio
 `PRODUCT.md`. If a required design decision or state is missing, return to that unresolved
 step instead of encoding an assumption in code.
 
-Step 16 is intentionally split: compare and record the environment at 16a, stop for the
-named technical owner, then implement and verify at 16b. No production-bound workspace
-change may precede that decision, and step 17 cannot begin on environment documentation
-alone.
+Step 16 is intentionally split: compare and record the environment at 16a, resolve it by
+the active execution mode, then implement and verify at 16b. Autonomous selection remains
+non-production. No workspace change may precede the valid decision, and step 17 cannot
+begin on environment documentation alone.
 
 Ask `product-critic` for independent step-18 review after deployment planning; do not
 self-review or mark release ready.

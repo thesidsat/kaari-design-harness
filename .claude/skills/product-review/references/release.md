@@ -1,6 +1,6 @@
-# Step 19 — Human release decision
+# Step 19 — Terminal decision
 
-Prepare, but do not make, the release decision.
+Prepare the evidence packet before resolving the terminal decision by mode.
 
 The packet in `REVIEW.md` must summarize:
 
@@ -13,11 +13,15 @@ The packet in `REVIEW.md` must summarize:
 - open findings, known limitations, user impact, and expiry of any accepted risk;
 - documentation and changelog alignment with the public contract.
 
-The named release owner records one of:
+In `human_gated`, the named release owner records one of:
 
 - `ready`: approved for the recorded scope;
-- `hold`: not approved; step 19 remains blocked with required corrections;
+- `hold`: release is not approved; the decision is complete and the run terminates held;
 - `partial_rollout`: approved only for the named cohort/environment with stop conditions.
 
-Record owner, scope, rationale, evidence version, and date. Kaari never interprets a plan,
-test pass, critic recommendation, or earlier build request as release authorization.
+In `autonomous`, the critic records only `non_production_only` after step 18 passes. This
+completes step 19 but is not ready, rollout authority, or deployment permission.
+
+Record authority, actor, accountable owner, scope, rationale, evidence version, and date.
+Kaari never interprets a plan, test pass, critic recommendation, autonomous completion, or
+earlier build request as production release authorization.

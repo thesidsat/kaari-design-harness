@@ -1,7 +1,7 @@
 # Experience Structure
 
-Use this reference for steps 6, 8, 9, and 10. Treat the approved research as input, not
-decoration: every major structure decision needs a finding, constraint, or human decision
+Use this reference for steps 6, 8, 9, and 10. Treat the selected research as input, not
+decoration: every major structure decision needs a finding, constraint, or recorded decision
 behind it.
 
 ## Step 6 — UX model
@@ -15,9 +15,9 @@ Describe the product before describing screens:
 - the organizing idea users should be able to explain in one sentence; and
 - conflicts between user goals, business goals, policy, and operational reality.
 
-Show the smallest end-to-end model that serves the approved direction. Where the evidence
+Show the smallest end-to-end model that serves the selected direction. Where the evidence
 supports more than one materially different model, compare two or three models against the
-research and ask the named human to decide. Do not silently collapse the options.
+research and route the choice through the active decision authority. Do not silently collapse the options.
 
 Completion evidence: a model of actors, objects, lifecycles, and end-to-end workflows;
 trace links to research; rejected alternatives with reasons; and visible unknowns.
@@ -81,5 +81,7 @@ annotations to connect interface regions to:
 The layout must be specific to the product's work. Reject a wireframe that could be
 relabelled for an unrelated product without structural change.
 
-Completion evidence: linked critical-flow frames, numbered constraint annotations,
-wide/narrow behavior, meaningful states, and questions the wireframe exposed.
+Completion evidence: separate non-empty wide and narrow wireframe artifacts, linked
+critical-flow frames, numbered constraint annotations, meaningful default/failure/recovery
+states, responsive continuity, and questions the wireframe exposed. A prose description,
+single viewport, polished hero, or generic page skeleton does not complete step 10.

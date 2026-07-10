@@ -3,6 +3,63 @@
 This is the living product, design, and engineering record. Label facts, assumptions,
 unknowns, constraints, non-goals, evidence, owner, and status wherever they matter.
 
+## Run execution mode
+
+<!-- kaari-anchor:execution-mode -->
+<!-- kaari-mode status:pending -->
+
+- Execution mode:
+- Mode revision:
+- Previous mode:
+- Effective from step:
+- Mode authorized by:
+- Authorization source:
+- Run scope:
+- Production ceiling:
+- Mode rationale:
+- Mode timestamp:
+
+Use `human_gated` unless the user explicitly delegates an autonomous run. Autonomous
+authority is scoped to reversible non-production work and does not authorize risk
+acceptance, compliance claims, production release, or skipped steps.
+
+Append every switch; never edit an earlier row. A switch applies from the first incomplete
+step and cannot reclassify a completed decision.
+
+| Revision | Effective from step | From | To | Authorized by / source | Scope / ceiling | Rationale | Timestamp |
+|---|---:|---|---|---|---|---|---|
+| | | | | | | | |
+
+### Autonomous authorization
+
+<!-- kaari-anchor:autonomy-authorization -->
+<!-- kaari-authorization:autonomous status:pending -->
+
+- Autonomous authorized by:
+- Autonomous authorization source:
+- Autonomous scope:
+- Autonomous constraints:
+- Autonomous rationale:
+- Autonomous timestamp:
+
+Complete this durable record the first time autonomous mode is enabled and retain it after
+later mode switches. The authorizer must be external to both agent identities.
+
+### Ratification after autonomous work
+
+<!-- kaari-anchor:autonomous-decision-ratification -->
+<!-- kaari-ratification status:pending -->
+
+- Ratification owner:
+- Ratified decision references:
+- Ratification scope:
+- Ratification rationale:
+- Ratification timestamp:
+
+When a run switches from autonomous work to a production-bound human-gated decision,
+named humans must ratify the earlier autonomous direction, design-readiness, and technical selections that
+the release depends on. A hold decision does not require ratification.
+
 ## 1. Feature intent
 
 <!-- kaari-step:feature_intent status:pending -->
@@ -24,6 +81,13 @@ non-goals · domain, jurisdiction, risk tier, decision owner.
 Product and domain context · source material · roles and permissions · terminology ·
 critical objects and lifecycle states · existing/greenfield · repository and design-system
 evidence · policies and data sensitivity · disputed rules and owners.
+
+- Repository baseline:
+- Pre-gate implementation guard:
+- Pre-gate guard evidence:
+
+For `existing_repository`, the baseline is an exact Git commit. Guard evidence must name
+that commit; the implementation scope must remain unchanged until the step-16 decision.
 <!-- kaari-content:context_memory:end -->
 
 ## 3. Research plan
@@ -37,13 +101,16 @@ See `RESEARCH.md`.
 ## 5. Research synthesis and direction decision
 
 See `RESEARCH.md`. Record the chosen direction, success measure, scope, accepted
-uncertainty, named decision owner, decision, rationale, and date here after approval.
+uncertainty, decision authority and actor, rationale, and date after the mode-specific
+decision checkpoint resolves.
 
 ## 6. UX model
 
 <!-- kaari-step:ux_model status:pending -->
 <!-- kaari-content:ux_model:start -->
 <!-- kaari-placeholder:ux_model -->
+
+- Critical flow IDs:
 
 Actors · jobs · entry conditions · end-to-end path · alternatives · permissions · errors ·
 recovery · service or human handoffs.
@@ -58,6 +125,8 @@ See `REVIEW.md`; record resulting corrections here.
 <!-- kaari-step:interaction_model status:pending -->
 <!-- kaari-content:interaction_model:start -->
 <!-- kaari-placeholder:interaction_model -->
+
+- Required state IDs:
 
 Actions · feedback · validation · focus/keyboard/touch · interruption · latency · retry ·
 undo · reduced motion · behavioral acceptance checks.
@@ -79,9 +148,22 @@ progressive disclosure · permission-aware visibility.
 <!-- kaari-content:annotated_wireframe:start -->
 <!-- kaari-placeholder:annotated_wireframe -->
 
+- Wide wireframe artifact:
+- Wide wireframe viewport:
+- Wide wireframe render artifact:
+- Wide wireframe render binding:
+- Narrow wireframe artifact:
+- Narrow wireframe viewport:
+- Narrow wireframe render artifact:
+- Narrow wireframe render binding:
+- Wireframed critical flows:
+- Wireframed meaningful states:
+- Constraint annotation coverage:
+
 Link or embed the neutral wireframe. Annotate data, API, permission, latency, validation,
 accessibility, privacy, failure, recovery, and human-decision constraints at the affected
-regions. Do not use a generic dashboard placeholder.
+regions. Do not use a generic dashboard placeholder. Render each SVG to a raster capture and
+bind its exact source SHA-256, capture SHA-256, viewport, and tool so stale previews fail.
 <!-- kaari-content:annotated_wireframe:end -->
 
 ## 11. Design language
@@ -90,8 +172,31 @@ regions. Do not use a generic dashboard placeholder.
 <!-- kaari-content:design_language:start -->
 <!-- kaari-placeholder:design_language -->
 
-Approved research territory · visual principles · hierarchy · typography · color · spacing ·
-density · shape · imagery · iconography · motion · responsive behavior · system mapping.
+- Interface system artifact:
+- Interface system specimen artifact:
+- Interface system render artifact:
+- Interface system render binding:
+- Interface system research source IDs:
+- Core interface benchmark:
+
+Selected research territory · evidence-backed visual principles · hierarchy · typography ·
+layout/grid · color · spacing/density · shape · imagery/iconography · motion · responsive
+behavior · form/error/disclosure/trust patterns · states · tokens and implementation mapping.
+Render the specimen at the recorded viewports and bind source/capture SHA-256 values and tool.
+
+### Design readiness decision
+
+<!-- kaari-anchor:11-design-readiness-decision -->
+<!-- kaari-decision:design_readiness authority:pending status:pending by:unresolved -->
+
+- Design readiness authority:
+- Design readiness actor:
+- Design readiness owner:
+- Design readiness artifact scope:
+- Design readiness source scope:
+- Design readiness rationale:
+- Design readiness timestamp:
+
 <!-- kaari-content:design_language:end -->
 
 ## 12. Component reasoning
@@ -110,8 +215,11 @@ boundaries · responsive behavior · reuse decision and evidence.
 <!-- kaari-content:state_generation:start -->
 <!-- kaari-placeholder:state_generation -->
 
+- Generated state IDs:
+
 For each meaningful surface: default · loading · empty · error · permission denied ·
 success · recovery · offline/timeout/conflict where relevant · stories or fixtures · tests.
+
 <!-- kaari-content:state_generation:end -->
 
 ## 14. Accessibility
@@ -138,8 +246,10 @@ events/analytics/audit · performance · failures and fallback · flags · test 
 
 <!-- kaari-anchor:16a-technical-environment-decision -->
 
-<!-- kaari-decision:technical status:pending -->
+<!-- kaari-decision:technical authority:pending status:pending by:unresolved -->
 
+- Technical gate authority:
+- Technical gate actor:
 - Technical gate owner:
 - Technical gate scope:
 - Technical gate rationale:
@@ -147,8 +257,8 @@ events/analytics/audit · performance · failures and fallback · flags · test 
 
 Existing versus greenfield evidence · options and trade-offs · language/framework/versions ·
 rendering · styling/system implementation · state/data · package/repository · tests ·
-browser/device/localization/performance constraints · named technical owner, decision,
-rationale, and date.
+browser/device/localization/performance constraints · accountable owner · authority ·
+decision actor · rationale · date.
 
 ### 16b. Implementation and verification
 
@@ -157,7 +267,18 @@ rationale, and date.
 <!-- kaari-content:implementation_verification:start -->
 <!-- kaari-placeholder:implementation_verification -->
 
-Only after 16a approval: bounded slices · implementation paths · synthetic fixtures ·
+- Implementation diff base:
+- Implementation changed paths:
+- Implementation diff evidence:
+- Implementation entry artifact:
+- Verification commands and results:
+- Verified behavior and state IDs:
+- Responsive verification evidence:
+- Accessibility verification evidence:
+- Build and static-analysis result:
+- Open implementation findings:
+
+Only after the valid mode-specific 16a decision: bounded slices · implementation paths ·
 commands and results for build/typecheck/lint/tests · browser/device checks · responsive
 screenshots · accessibility checks · known findings and correction evidence.
 <!-- kaari-content:implementation_verification:end -->
@@ -180,4 +301,5 @@ See `REVIEW.md`; record correction evidence here.
 
 ## 19. Release decision
 
-See `REVIEW.md`. Record only the named human's ready, hold, or partial-rollout decision.
+See `REVIEW.md`. Human-gated runs record the named human's scoped release decision.
+Autonomous runs record the policy-forced non-production terminal outcome.

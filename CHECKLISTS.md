@@ -10,6 +10,8 @@ checks; they cannot remove these baselines.
 - [ ] The evidence file for every completed step has its matching completed section marker
   and `completed_by` is the canonical maker/critic identity.
 - [ ] `product-maker` and `product-critic` are distinct identities.
+- [ ] Execution mode, revision, authority source, scope, ceiling, and effective step are recorded.
+- [ ] A mode switch is prospective and preserves completed decision authority.
 - [ ] `skills/kaari/scripts/check-flow.sh <work-root>` passes.
 
 ## Intake gate
@@ -42,7 +44,7 @@ checks; they cannot remove these baselines.
 
 - [ ] Discovery unknowns are converted into research questions tied to decisions.
 - [ ] Research depth, jurisdiction, date horizon, methods, owners, and stop conditions are set.
-- [ ] User, sector, competitor/product-flow, and visual tracks ran or have a recorded reason.
+- [ ] User, sector, competitor, product-flow, visual, and interface-system tracks ran.
 - [ ] Every claim traces to a source register with date, class, applicability, confidence,
   limitations, and access/copyright notes.
 - [ ] Primary evidence, validated research, observed product references, visual inspiration,
@@ -53,12 +55,23 @@ checks; they cannot remove these baselines.
   flows include errors, recovery, support, permissions, and offline/service handoffs.
 - [ ] Visual references span multiple independent sources and yield at least three distinct
   territories instead of one copied or generic-AI composition.
+- [ ] Interface-system research uses at least three independent sources and records concrete
+  wide/narrow/state evidence for typography, grid, spacing/density, mobile IA, forms/errors,
+  disclosure/FAQ, trust/proof, accessibility, and token relationships.
 - [ ] Contradictions, negative evidence, stale sources, and inaccessible areas are visible.
-- [ ] A named human approves the synthesis or explicitly accepts safe, reversible uncertainty.
+- [ ] The step-5 decision has valid mode-specific authority, actor, scope, rationale, and evidence.
 
 ## Quality gate
 
 - [ ] At least one independent specialist review ran.
+- [ ] Distinct inspectable wide and narrow SVG wireframes visibly cover shared flow/state IDs
+  and numbered constraints; descriptions, comments, hidden groups, and zero-size geometry do not count.
+- [ ] Wide and narrow raster captures bind the exact SVG digest, viewport, and render tool.
+- [ ] A sourced interface-system specification has the required concrete sections, stable
+  rule/pattern/decision IDs, and a visible responsive HTML specimen plus source-bound raster
+  capture covering the core patterns.
+- [ ] Human-gated design readiness names the exact package, or autonomous mode has an
+  adversarial critic render/relabel/core-pattern pass with no open critical/major findings.
 - [ ] Critical and major findings are resolved or escalated.
 - [ ] User-critical paths have behavior-level tests.
 - [ ] Meaningful states have stories or fixtures: default, loading, empty, error,
@@ -69,11 +82,15 @@ checks; they cannot remove these baselines.
 ## Release gate
 
 - [ ] Build, typecheck, lint, tests, and evaluation suite pass.
+- [ ] The implementation entry is visible working UI, and verification/evaluation bind the
+  required behavior/state IDs, viewports, accessibility evidence, commands, and finding recheck.
 - [ ] Environment variables and data boundaries are documented.
 - [ ] Observability, audit events, and analytics are mapped to user actions.
 - [ ] Rollback, migration, feature-flag, and incident paths are documented.
 - [ ] Documentation and changelog match the public contract.
-- [ ] Named human owner records ready / hold / partial rollout with rationale.
+- [ ] Human-gated mode records ready / hold / partial rollout, or autonomous mode records
+  only `non_production_only`.
+- [ ] Production release after autonomous work ratifies its research, design, and technical decisions.
 
 ## Open-source gate
 

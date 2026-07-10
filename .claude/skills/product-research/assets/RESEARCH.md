@@ -25,6 +25,7 @@
 | Competitor / alternatives | | | | | | |
 | Complete product flow | | | | | | |
 | Visual references | | | | | | |
+| Interface system / core patterns | | | | | | |
 
 Disconfirming evidence to seek · triangulation rule · primary authority or qualified
 review needed · inaccessible areas · contradiction/staleness handling · non-conclusions.
@@ -40,6 +41,7 @@ review needed · inaccessible areas · contradiction/staleness handling · non-c
 <!-- kaari-track:competitor status:pending -->
 <!-- kaari-track:product_flow status:pending -->
 <!-- kaari-track:visual status:pending -->
+<!-- kaari-track:interface_system status:pending -->
 
 - User track source IDs:
 - User track rationale:
@@ -51,6 +53,15 @@ review needed · inaccessible areas · contradiction/staleness handling · non-c
 - Product flow track rationale:
 - Visual track source IDs:
 - Visual track rationale:
+- Interface system track source IDs:
+- Interface system track rationale:
+
+- Typography and hierarchy benchmark:
+- Layout, spacing, density, and editorial benchmark:
+- Responsive and mobile IA benchmark:
+- Forms, validation, and errors benchmark:
+- Disclosure and FAQ benchmark:
+- Trust, proof, and constraints benchmark:
 
 Keep claim/source/observation details in `SOURCES.yaml` while working.
 
@@ -61,10 +72,12 @@ Keep claim/source/observation details in `SOURCES.yaml` while working.
 | Competitor / alternatives | | | | |
 | Complete product flow | | | | |
 | Visual references | | | | |
+| Interface system / core patterns | | | | |
 
 Record direct, indirect, substitute, and analogous approaches; complete observed flows;
-negative evidence; contradictions; inaccessible segments; and current primary-authority
-or qualified-review status.
+negative evidence; contradictions; inaccessible segments; concrete typography/layout/
+spacing/form/error/disclosure/trust/mobile patterns; and current primary-authority or
+qualified-review status.
 <!-- kaari-content:research_execution:end -->
 
 ## Step 5 — Synthesis and decision
@@ -110,11 +123,11 @@ authority/review · safely reversible uncertainty proposed for explicit acceptan
 smallest unblock action.
 <!-- kaari-content:research_synthesis:end -->
 
-### Named human decision
+### Direction decision
 
-<!-- kaari-decision:research status:pending -->
+<!-- kaari-decision:research authority:pending status:pending by:unresolved -->
 <!-- kaari-risk:domain status:pending -->
-<!-- kaari-anchor:named-human-decision -->
+<!-- kaari-anchor:direction-decision -->
 <!-- kaari-anchor:domain-risk-decision -->
 
 - Domain risk owner:
@@ -123,12 +136,15 @@ smallest unblock action.
 - Domain risk rationale:
 - Domain risk timestamp:
 
+- Gate decision authority:
+- Gate decision actor:
 - Gate decision owner:
 - Gate scope:
 - Gate rationale:
 - Gate timestamp:
 
-- Decision: `approved | changes_requested | hold`
+- Decision: human-gated `approved | approved_with_uncertainty | changes_requested | hold`;
+  autonomous `selected_for_run | selected_for_run_with_uncertainty`
 - Selected/rejected approach and territory IDs, and scope:
 - Rationale and decisive claim IDs:
 - Accepted uncertainty, owner, expiry, and validation date:

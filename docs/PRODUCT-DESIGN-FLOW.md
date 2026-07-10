@@ -22,20 +22,22 @@ Turn unknowns into research questions tied to decisions. Set depth, methods, tra
 jurisdiction, date horizon, owners, evidence standards, stop conditions, and inaccessible
 areas before collecting sources.
 
-## 4. User, sector, competitive, product-flow, and visual research
+## 4. User, sector, competitive, product-flow, visual, and interface-system research
 
-Run all five tracks or record an evidence-backed reason one does not apply. Register every
-claim and observation while researching. Competitor work covers direct, indirect,
+Run all six tracks. Interface-system research is mandatory and benchmarks typography,
+layout/grid, spacing/density, responsive/mobile IA, forms/errors, disclosure/FAQ, trust,
+states, accessibility, and token relationships. Register every claim and observation.
+Competitor work covers direct, indirect,
 substitute, and analogous approaches. Product-flow observation covers errors, permissions,
 recovery, support, offline, and service handoffs—not only marketing screens. Visual work
 uses multiple sources and the local design-reference lenses.
 
-## 5. Research synthesis and human gate
+## 5. Research synthesis and direction decision
 
 Separate facts, interpretations, implications, recommendations, contradictions, and
 unknowns. Produce materially different product approaches and at least three distinct
-visual territories. The named human selects direction, scope, success measure, and any
-safe reversible uncertainty; the agent cannot self-select to keep moving.
+visual territories. Human-gated mode uses the named owner. Explicit autonomous mode lets
+the maker make a bounded non-production selection after the critic review.
 
 ## 6. UX model
 
@@ -60,15 +62,18 @@ role-aware visibility from user priorities and object lifecycles—not from a ge
 
 ## 10. Project-specific annotated wireframe
 
-Produce neutral wide/narrow wireframes for critical workflows and states. Numbered
+Produce separate inspectable wide/narrow artifacts carrying the same stable flow and state
+IDs. Numbered
 annotations connect UI regions to data, API, permission, latency, validation,
 accessibility, privacy, failure, recovery, and human-decision constraints.
 
-## 11. Design language
+## 11. Product-specific interface system and design readiness
 
-Translate the human-selected research territory into coherent hierarchy, typography,
-color, spacing, density, imagery, iconography, motion, content tone, responsive behavior,
-and accessibility rules without copying reference products.
+Translate the selected territory and interface benchmark into a sourced specification and
+rendered specimen covering hierarchy, typography, grid, spacing/density, semantic color,
+imagery, CTA/trust, forms/errors/disclosure, mobile IA, states, accessibility, tokens, and
+rejected alternatives. Human-gated mode approves the exact package; autonomous mode
+requires an adversarial critic pass before step 12.
 
 ## 12. Component reasoning
 
@@ -86,8 +91,9 @@ stale, long-content, localization, and constrained-viewport states.
 
 The critic independently reviews semantics, keyboard/focus, announcements, labels,
 contrast, non-color cues, motion, zoom/reflow, touch, cognitive load, responsive changes,
-and later runtime checks. Serious findings block handoff unless an allowed human accepts
-the exact risk.
+and later runtime checks. Serious findings block handoff unless an allowed human-gated
+decision accepts the exact risk. Autonomous mode must resolve or descope them. Material
+design divergence reopens step 11.
 
 ## 15. Engineering handoff
 
@@ -97,8 +103,8 @@ behavior-level acceptance scenarios without choosing a framework.
 
 ## 16. Framework, language, implementation environment, and build
 
-16a inspects existing versus greenfield context, compares viable environments, and stops
-for the named technical-owner decision. 16b then implements bounded vertical slices and
+16a inspects existing versus greenfield context, compares viable environments, and resolves
+the mode-specific technical decision. 16b then implements bounded vertical slices and
 records build, static, behavior, state, browser/device, responsive, accessibility, and
 performance verification. Environment documentation alone does not complete the step.
 
@@ -114,7 +120,7 @@ The independent critic traces intent through sources, decisions, design, code, t
 operations; runs the product; inspects complete states and viewports; reruns relevant
 checks; and verifies corrections to severity-ranked findings.
 
-## 19. Release decision
+## 19. Terminal decision
 
-The critic prepares the evidence. A named human records ready, hold, or partial rollout,
-with scope and rationale. Actual production deployment remains outside the harness.
+The critic prepares the evidence. Human-gated mode records ready, hold, or partial rollout.
+Autonomous mode records only `non_production_only`. Actual deployment remains outside.

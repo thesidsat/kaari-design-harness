@@ -4,7 +4,7 @@ set -eu
 ROOT=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
-required='AGENTS.md README.md LICENSE CHECKLISTS.md skills/INDEX.md agents/product-maker.md agents/product-critic.md skills/kaari/SKILL.md skills/product-research/SKILL.md skills/product-design/SKILL.md skills/product-build/SKILL.md skills/product-review/SKILL.md runtimes/codex/README.md runtimes/claude/README.md runtimes/claude/managed-names.txt .claude/.kaari-managed-names .claude/.kaari-managed-files scripts/test-runtime-sync.sh'
+required='AGENTS.md README.md LICENSE CHECKLISTS.md docs/MIGRATION-v2-to-v3.md skills/INDEX.md agents/product-maker.md agents/product-critic.md skills/kaari/SKILL.md skills/product-research/SKILL.md skills/product-design/SKILL.md skills/product-build/SKILL.md skills/product-review/SKILL.md runtimes/codex/README.md runtimes/claude/README.md runtimes/claude/managed-names.txt .claude/.kaari-managed-names .claude/.kaari-managed-files scripts/test-runtime-sync.sh'
 for path in $required; do
   test -f "$path" || { echo "missing required file: $path" >&2; exit 1; }
 done
@@ -38,7 +38,7 @@ for file in agents/product-maker.md agents/product-critic.md; do
   grep -q '^description: .' "$file" || { echo "agent missing description: $file" >&2; exit 1; }
 done
 
-research_files='skills/product-research/references/research-plan.md skills/product-research/references/research-tracks.md skills/product-research/references/browser-source-protocol.md skills/product-research/references/design-reference-browser.md skills/product-research/references/design-lens-workflow.md skills/product-research/references/design-lens-structure-content.md skills/product-research/references/design-lens-visual-language.md skills/product-research/references/design-lens-accessibility-resilience.md skills/product-research/references/synthesis-and-human-gate.md skills/product-research/assets/RESEARCH.md skills/product-research/assets/SOURCES.yaml skills/product-research/scripts/check-sources.sh'
+research_files='skills/product-research/references/research-plan.md skills/product-research/references/research-tracks.md skills/product-research/references/browser-source-protocol.md skills/product-research/references/design-reference-browser.md skills/product-research/references/design-lens-workflow.md skills/product-research/references/design-lens-structure-content.md skills/product-research/references/design-lens-visual-language.md skills/product-research/references/design-lens-accessibility-resilience.md skills/product-research/references/design-lens-interface-system.md skills/product-research/references/synthesis-and-human-gate.md skills/product-research/assets/RESEARCH.md skills/product-research/assets/SOURCES.yaml skills/product-research/scripts/check-sources.sh'
 for path in $research_files; do
   test -s "$path" || { echo "research suite missing substantive file: $path" >&2; exit 1; }
 done
@@ -81,9 +81,9 @@ cmp -s "$EXPECTED_MANAGED_FILES" .claude/.kaari-managed-files || {
   echo "Claude managed-file manifest is stale" >&2; exit 1;
 }
 while IFS= read -r path; do
-  test -f ".claude/$path" && cmp -s "$path" ".claude/$path" || {
+  if test ! -f ".claude/$path" || ! cmp -s "$path" ".claude/$path"; then
     echo "Claude mirror differs: $path" >&2; exit 1;
-  }
+  fi
 done <"$EXPECTED_MANAGED_FILES"
 
 if find . -path './.git' -prune -o -path './.claude' -prune -o -type f \
@@ -97,4 +97,4 @@ sh scripts/check-lifecycle-routing.sh
 sh scripts/check-lifecycle-docs.sh
 sh scripts/test-runtime-sync.sh
 
-echo "package check passed: 5 skills, 2 agents, 19 ordered steps, research suite, no Python"
+echo "package check passed: 5 skills, 2 agents, 19 ordered steps, six-track research and design-substance suite, no Python"

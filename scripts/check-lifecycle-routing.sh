@@ -10,6 +10,24 @@ trap 'rm -f "$ROUTES" "$IDS" "$EXPECTED"' EXIT HUP INT TERM
 
 test -f "$FLOW" || { echo "missing canonical flow: $FLOW" >&2; exit 1; }
 
+test "$(grep -c '^  - id: human_gated$' "$FLOW")" -eq 1 && \
+test "$(grep -c '^  - id: autonomous$' "$FLOW")" -eq 1 || {
+  echo "canonical flow must declare human_gated and autonomous exactly once" >&2
+  exit 1
+}
+test "$(grep -c '^    decision_checkpoint:' "$FLOW")" -eq 19 || {
+  echo "every canonical step must declare one decision_checkpoint" >&2
+  exit 1
+}
+! grep -q '^    human_gate:' "$FLOW" || {
+  echo "canonical flow still contains legacy human_gate fields" >&2
+  exit 1
+}
+grep -A9 '^  - order: 11$' "$FLOW" | grep -Fq '    checkpoint: design_readiness_critique' || {
+  echo "step 11 must include the design-readiness critique" >&2
+  exit 1
+}
+
 awk '
 function emit() { if (id != "") print id "|" agent "|" skill "|" next_id }
 /^  - order:/ { emit(); id=agent=skill=next_id=""; next }

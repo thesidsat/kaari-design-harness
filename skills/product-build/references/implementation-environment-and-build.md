@@ -1,4 +1,4 @@
-# Step 16 — Environment approval, implementation, and verification
+# Step 16 — Environment decision, implementation, and verification
 
 The supplied product-design flow names the environment but not execution. Kaari preserves
 the 19 steps by making step 16 two mandatory ordered checkpoints.
@@ -13,8 +13,9 @@ tooling, test stack, CI assumptions, devices/browsers, localization, and perform
 constraints. Retain the evidenced stack unless a researched constraint justifies change.
 Record the repository baseline and its Product-record reference at context closure. If
 pre-gate mutation must be mechanically prevented, configure host permissions, a VCS guard,
-or a lifecycle hook; the portable flow validator later requires the implementation-diff
-reference but cannot intercept unrelated editors.
+or a lifecycle hook. At every validation before step 16, the flow validator requires the
+implementation scope to remain unchanged from that exact Git commit; at completion it binds
+the recorded changed paths to the actual scoped diff.
 
 For greenfield work, compare at least two viable environments against the handoff:
 interaction needs, accessibility, team capability, ecosystem maturity, longevity, runtime
@@ -22,12 +23,13 @@ and hosting constraints, performance, testing, maintainability, and cost. Do not
 to a fashionable framework or infer the team's skills.
 
 Record the options, evidence, trade-offs, recommended choice, versions, and unresolved
-risks in `PRODUCT.md`. The named technical owner must approve before production-bound code.
-Set `technical_gate` only from that human decision.
+risks in `PRODUCT.md`. Resolve the checkpoint by mode: named technical-owner approval for
+human-gated work, or a maker-recorded bounded selection for autonomous non-production
+work. Set authority, actor, and gate outcome from that decision record.
 
 ## 16b. Implementation
 
-After 16a approval:
+After a valid mode-specific 16a decision:
 
 1. Write only under the `implementation_path` registered in `KAARI-RUN.yaml` for an
    isolated run; existing repositories use their recorded baseline and approved paths.
@@ -57,8 +59,11 @@ Run the checks supported by the approved environment and record exact commands a
 
 Replace the `implementation_verification` placeholder inside the registered Product record
 with these rerunnable results and set `implementation_verification_ref` to its canonical
-anchor. Dotfiles, empty placeholders, and an environment choice are not implementation.
+anchor. Name the visible implementation entry, covered state IDs, responsive and accessibility
+evidence, build/static result, and unresolved findings. Dotfiles, comments, hidden or empty
+placeholders, and an environment choice are not implementation.
 
-Do not mark step 16 complete because files exist. It closes only when 16a is approved,
+Do not mark step 16 complete because files exist. It closes only when 16a is resolved,
 16b is implemented, the recorded checks pass or honestly expose findings, and critical or
-major defects are corrected or routed to a permitted named-human risk decision.
+major defects are corrected. Autonomous mode cannot waive them; human-gated work may route
+only policy-permitted exact risk decisions to a named human.

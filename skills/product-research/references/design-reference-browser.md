@@ -17,6 +17,9 @@ Load only the lenses needed for the question, but link every observation to at l
 - [design-lens-accessibility-resilience.md](design-lens-accessibility-resilience.md) —
   keyboard, assistive technology, contrast, zoom/reflow, reduced motion, responsive,
   loading, error, and constrained conditions.
+- [design-lens-interface-system.md](design-lens-interface-system.md) — typography systems,
+  layout/grid, spacing/density, CTA and trust patterns, forms/errors, disclosure, mobile
+  IA, states, and token relationships.
 
 ## Build a reference set
 
@@ -29,6 +32,10 @@ Load only the lenses needed for the question, but link every observation to at l
 4. Capture the relevant state and context, not just the polished default state.
 5. Register each source as `observed_product_reference` or `visual_inspiration`; use
    another class only when its evidential role genuinely differs.
+
+For the interface-system track, observe at least three independent references and record
+the concrete core pattern at wide and narrow viewports. Do not infer primitives, form
+errors, disclosures, or mobile behavior from a brand page or visual gallery.
 
 ## Record an observation
 
@@ -57,4 +64,4 @@ content voice, imagery/material logic, and emotional consequence. Each territory
 - combine several independent references without reproducing any one source;
 - define principles, rules, tensions, risks, and explicit anti-patterns;
 - show how default, failure, recovery, and accessible states retain the character;
-- be a hypothesis for human selection, not a finished brand decision.
+- be a hypothesis for the mode-specific direction decision, not a finished brand decision.

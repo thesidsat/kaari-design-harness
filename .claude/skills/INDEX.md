@@ -5,11 +5,11 @@ and routes are in `skills/kaari/references/flow.yaml`.
 
 | Skill | Owns | Primary output |
 |---|---|---|
-| `kaari` | steps 1–2, run state, assumptions, gates, routing | `KAARI-RUN.yaml`, `PRODUCT.md` |
-| `product-research` | steps 3–5: plan, five research tracks, synthesis, direction gate | `RESEARCH.md` |
-| `product-design` | steps 6–14: UX model through accessibility | `PRODUCT.md`, `REVIEW.md` |
-| `product-build` | steps 15–17: handoff, stack approval, build, verification, deployment plan | product code, `PRODUCT.md` |
-| `product-review` | steps 18–19: independent evaluation and release decision preparation | `REVIEW.md` |
+| `kaari` | steps 1–2, run state, modes, assumptions, decisions, routing | `KAARI-RUN.yaml`, `PRODUCT.md` |
+| `product-research` | steps 3–5: plan, six tracks, synthesis, direction decision | `RESEARCH.md`, `SOURCES.yaml` |
+| `product-design` | steps 6–14: UX, wireframes, interface system/specimen, states, accessibility | `PRODUCT.md`, `REVIEW.md`, `design/` |
+| `product-build` | steps 15–17: handoff, environment decision, build, verification, deployment plan | product code, `PRODUCT.md` |
+| `product-review` | steps 18–19: independent evaluation and terminal decision | `REVIEW.md` |
 
 Skills are deliberately broader than a single artifact. Stage order belongs to the Kaari
 flow; detailed methods live in each skill's `references/` and are loaded only when needed.

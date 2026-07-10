@@ -1,4 +1,4 @@
-# Synthesis and Human Gate
+# Synthesis and Direction Decision
 
 Synthesis turns evidence into a decision surface. It does not turn uncertainty into
 confidence through polished prose.
@@ -24,7 +24,7 @@ Link claims and decisions by stable IDs. Do not use citation quantity as confide
 Include:
 
 - executive decision summary and research scope;
-- status of each research question and all five tracks;
+- status of each research question and all six tracks;
 - user needs and affected non-user considerations;
 - sector constraints, primary-authority findings, and steward questions;
 - direct, indirect, substitute, and analogous approach comparison;
@@ -38,9 +38,9 @@ Include:
 A visual territory is not a product direction. Show their relationship without using
 surface polish to resolve a product question.
 
-## Gate readiness
+## Decision readiness
 
-Set readiness to `ready_for_human_decision` only when pivotal claims are appropriately
+Set readiness to `ready_for_decision` only when pivotal claims are appropriately
 triangulated, current primary authority and qualified review cover high-impact claims,
 all tracks have valid dispositions, and options expose meaningful trade-offs.
 
@@ -48,14 +48,15 @@ Set it to `blocked` when a critical question remains unsupported, evidence is to
 or inapplicable, a required track is `not_run`, a pivotal contradiction is unresolved,
 or qualified review is missing. State the smallest action needed to unblock it.
 
-Before asking the human, `product-critic` independently checks the source/claim chain,
+Before resolving the checkpoint, `product-critic` independently checks the source/claim chain,
 track dispositions, pivotal triangulation, negative evidence, full-flow observation, and
-whether the three visual territories are genuinely distinct. Record that checkpoint in
+whether the three visual territories are genuinely distinct. It also checks the mandatory
+interface-system track and six concrete core-pattern benchmarks. Record that checkpoint in
 `REVIEW.md`; the maker resolves findings and cannot self-pass it.
 
-## Human decision
+## Mode-specific decision
 
-Ask the named decision owner to record:
+In `human_gated`, ask the named decision owner to record:
 
 - decision: `approved`, `changes_requested`, or `hold`;
 - selected or rejected scope and option IDs;
@@ -64,6 +65,10 @@ Ask the named decision owner to record:
 - conditions and next permitted lifecycle step;
 - name, role, and timestamp.
 
-Approval is scoped. It does not approve later UX, visual, technical, implementation, or
-release decisions. Agents prepare and revise the evidence; they never self-approve the
-research synthesis.
+In `autonomous`, the maker may record `selected_for_run` or
+`selected_for_run_with_uncertainty` only under explicit non-production authorization and
+after the critic pass. Record the same scope, option IDs, evidence, uncertainty, and
+timestamp; authority is `delegated_autonomy`, never human approval.
+
+Either decision is scoped. It does not approve later UX, design readiness, technical,
+implementation, or release decisions.

@@ -13,7 +13,7 @@ acceptance check.
 Independently check research questions, track dispositions, source classes, pivotal-claim
 triangulation, contradictory/negative evidence, complete-flow observations, visual-source
 independence, three-territory distinctness, and the boundary between evidence and inference.
-The critic reports; the maker revises before the human direction decision.
+The critic reports; the maker revises before the mode-specific direction decision.
 <!-- kaari-content:research_synthesis_critique:end -->
 
 ## 7. Assumption challenge
@@ -33,6 +33,48 @@ The critic reports; the maker revises before the human direction decision.
 Challenge product necessity, target user, evidence, scope, risky defaults, permissions,
 friction, recovery, and simpler alternatives. Record corrections in `PRODUCT.md`.
 <!-- kaari-content:assumption_challenge:end -->
+
+## 11. Design readiness critique
+
+<!-- kaari-anchor:design-readiness-critique -->
+<!-- kaari-checkpoint:design_readiness_critique status:pending by:unresolved -->
+<!-- kaari-content:design_readiness_critique:start -->
+<!-- kaari-placeholder:design_readiness_critique -->
+
+- Reviewed wireframe artifacts:
+- Reviewed wireframe render artifacts:
+- Reviewed interface system artifact:
+- Reviewed interface system specimen:
+- Reviewed interface system render:
+- Independent wide render artifact:
+- Independent wide render binding:
+- Independent narrow render artifact:
+- Independent narrow render binding:
+- Independent interface render artifact:
+- Independent interface render binding:
+- Independent render tool/command:
+- Independent render comparison:
+- Research source coverage:
+- Research observation coverage:
+- Generic relabel challenge:
+- Wide/narrow structural comparison:
+- Wireframe render inspection:
+- Core-pattern coverage:
+- Rendered specimen inspection:
+- Finding recheck evidence:
+- Critical and major finding IDs:
+- Review outcome:
+- Review timestamp:
+
+Adversarially test product specificity, wide/narrow workflow continuity, meaningful states,
+constraint annotations, hierarchy, typography, grid, spacing/density, semantic color,
+imagery, CTA hierarchy, trust modules, forms, errors, disclosure, mobile IA, accessibility,
+tokens, implementation mapping, and evidence-backed rejection of generic alternatives.
+In autonomous mode, render both exact wireframe paths at their recorded viewports and inspect
+the visible HTML specimen yourself. Save fresh critic-owned captures and bind their source
+and capture SHA-256 values, viewports, and rendering command. Do not reuse or trust the
+maker's preview; source text or self-reported completeness is not render evidence.
+<!-- kaari-content:design_readiness_critique:end -->
 
 ## 14. Accessibility review
 
@@ -66,6 +108,14 @@ meaningful states.
 - Evaluation risk scope:
 - Evaluation risk rationale:
 - Evaluation risk timestamp:
+- Running product artifact:
+- Evaluation commands and results:
+- Evaluated behavior and state IDs:
+- Evaluated viewports:
+- Responsive evaluation result:
+- Accessibility evaluation result:
+- Evaluation finding IDs:
+- Evaluation recheck evidence:
 
 Trace intent → research → direction → UX/design → implementation → tests → operations.
 Evaluate complete user paths, visual quality, responsiveness, accessibility, privacy,
@@ -76,17 +126,20 @@ fidelity using observed evidence rather than assertions.
 ## 19. Release decision
 
 <!-- kaari-step:release_decision status:pending -->
-<!-- kaari-decision:release status:pending -->
+<!-- kaari-decision:release authority:pending status:pending by:unresolved -->
 <!-- kaari-anchor:19-release-decision -->
 <!-- kaari-content:release_decision:start -->
 <!-- kaari-placeholder:release_decision -->
 
+- Release gate authority:
+- Release gate actor:
 - Release gate owner:
 - Release gate scope:
 - Release gate rationale:
 - Release gate timestamp:
 
 Summarize build and evaluation evidence, open findings, migrations, rollout/rollback,
-support/incident ownership, and known limits. Record the named human owner, ready / hold /
-partial rollout, rationale, scope, and date. The critic prepares; the human decides.
+support/incident ownership, and known limits. In `human_gated` mode the critic prepares
+and the human decides ready, hold, or partial rollout. In `autonomous` mode the critic
+records the policy-forced `non_production_only` terminal outcome after evaluation passes.
 <!-- kaari-content:release_decision:end -->

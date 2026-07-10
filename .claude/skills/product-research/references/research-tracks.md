@@ -1,6 +1,6 @@
 # Research Tracks
 
-Run all five tracks against the same questions and source register. Tracks complement
+Run all six tracks against the same questions and source register. Tracks complement
 one another; a competitor screenshot cannot establish a user need, and a user quote
 cannot establish a regulation.
 
@@ -73,8 +73,22 @@ Synthesize at least three distinct visual territories. Each must combine multipl
 sources around a product rationale; changing only color, typeface, or imagery does not
 make a distinct territory.
 
+## 6. Interface system and core patterns
+
+Run a targeted benchmark of concrete interface primitives and patterns before design:
+typography, layout/grid, spacing and density, responsive editorial structure, semantic
+color, imagery, CTA hierarchy, trust/proof, forms and errors, disclosure/FAQ, mobile IA,
+meaningful states, accessibility, and token relationships. Read
+[design-lens-interface-system.md](design-lens-interface-system.md).
+
+Inspect real wide and narrow behavior plus failure/recovery states where access permits.
+A visual moodboard, territory, design-system homepage, or single polished screenshot does
+not complete this track. Register at least three independent source IDs, the concrete
+pattern observed, limitations, what not to copy, and the product decision it informs.
+
 ## Required track disposition
 
 For every track record `complete`, `insufficient`, `not_applicable`, or `not_run`, plus
 methods, source IDs, findings, limitations, contradictions, and unanswered questions.
-`insufficient` or `not_run` blocks approval when it affects a pivotal decision.
+The interface-system track must be `complete`; it cannot be wholly `not_applicable`.
+`insufficient` or `not_run` blocks the step-5 decision when it affects a pivotal decision.

@@ -1,13 +1,13 @@
 # Visual and Component Reasoning
 
-Use this reference for steps 11–13. Begin only after approved research contains at least
-three materially distinct visual territories sourced from multiple independent references
-and a named human has selected the direction. If no selection exists, present the
-territories with their evidence, trade-offs, and product fit, then stop for a decision.
+Use this reference for steps 11–13. Begin only after resolved research contains at least
+three materially distinct visual territories, the complete interface-system benchmark,
+and a valid mode-specific direction selection. If no selection exists, return to step 5.
 
-## Step 11 — Design language
+## Step 11 — Product-specific interface system
 
-Turn the selected territory into product rules rather than a collage:
+Turn the selected territory and interface-system benchmark into a concrete product system
+rather than a collage or list of adjectives:
 
 - state the experience qualities and the research evidence behind them;
 - map reference characteristics without copying a source's composition, trade dress, or assets;
@@ -15,14 +15,29 @@ Turn the selected territory into product rules rather than a collage:
   motion, tone, and data presentation as a coherent system;
 - explain how the language handles urgency, trust, focus, comprehension, and brand meaning;
 - define wide, narrow, zoomed, reduced-motion, high-contrast, and long-content behavior; and
+- specify CTA hierarchy, trust/proof, forms, validation/errors, disclosure/FAQ, mobile IA,
+  meaningful states, tokens, and implementation mapping; and
 - distinguish semantic rules from provisional values and from an imported design system.
 
 Avoid generic claims such as "clean", "modern", or "premium" unless each becomes an
 observable rule and is justified by the selected territory. Generated imagery and visual
 references remain inspiration evidence, not licensed production assets.
 
-Completion evidence: selected-territory decision, evidence-to-rule mapping, visual and
-behavioral rules, responsive rules, and explicit departures from the references.
+Create a non-empty interface-system artifact with explicit sections for evidence and
+benchmark, typography, responsive layout/grid, spacing/density, color and semantics,
+imagery/iconography, components/patterns, forms/errors/disclosure, states/feedback,
+accessibility, tokens/implementation mapping, and rejected alternatives.
+
+Completion evidence: the specification, rendered specimen, and raster capture bound to its
+source digest, exact viewports, and render tool; at least three registered interface-system source IDs;
+selected-territory decision; evidence-to-rule mapping; concrete primitives and core
+patterns; responsive/state rules; and explicit departures from references. In autonomous
+mode the independent critic must render both wireframes at their recorded viewports, inspect
+the visible responsive HTML specimen, save fresh critic-owned digest-bound captures rather
+than trusting maker previews, run a generic-relabel challenge, audit the core form,
+error, disclosure, trust, CTA, and state patterns, and pass the exact source-bound package.
+In human-gated mode a named human must approve the exact package before step 12. Material
+changes in steps 12–14 reopen this decision.
 
 ## Step 12 — Component reasoning
 

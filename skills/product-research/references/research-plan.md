@@ -24,7 +24,7 @@ Choose depth from consequence and uncertainty:
 | Depth | Use when | Expected approach |
 |---|---|---|
 | Rapid | Reversible, low-risk choice | Focused desk research and observed precedents |
-| Standard | Product direction or meaningful workflow | All five tracks with triangulation |
+| Standard | Product direction or meaningful workflow | All six tracks with triangulation |
 | Extended | Regulated, safety-sensitive, costly, or hard to reverse | Current primary authority, qualified specialists, and direct user evidence |
 
 Depth never authorizes omitting a track. A track may be `not_applicable` only under the
@@ -56,6 +56,8 @@ is a constraint, not proof that the question is answered.
   clinical, policy, or similarly consequential claims.
 - Predetermine how contradictions, negative evidence, and stale sources will be retained.
 - Mark questions that cannot safely be answered by secondary research as blocked.
+- Plan explicit source locators, ISO access dates, publication dates or concrete versions,
+  applicability, limitations, and claim/observation links; placeholders are not provenance.
 
 The plan is ready when every research question changes a named decision and every track
 has an owner, method, evidence target, and stop condition.

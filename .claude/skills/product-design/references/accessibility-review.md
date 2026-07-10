@@ -32,8 +32,9 @@ carry those items forward as explicit implementation tests.
 For each finding, record severity, affected user and flow, evidence, applicable criterion,
 recommended outcome, owner, status, and whether it is design-blocking or requires later
 runtime verification. Critical and major findings block engineering handoff unless a named
-human explicitly accepts the risk with rationale; legal or policy obligations cannot be
-waived by the harness.
+human explicitly accepts the risk with rationale; autonomous mode must resolve or descope
+it. Legal or policy obligations cannot be waived by the harness. If the correction
+materially changes the step-11 wireframes or interface system, reopen design readiness.
 
 The critic must not silently repair findings, review its own design, or substitute a
 checklist pass for task-level testing. The maker revises the design and links each change

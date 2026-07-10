@@ -1,6 +1,6 @@
 ---
 name: product-design
-description: Turn approved product research and a human-selected direction into an evidence-led experience model, interaction model, information architecture, annotated wireframes, design language, component reasoning, state coverage, and accessibility evidence. Use after research synthesis is approved and before engineering handoff for new products, features, redesigns, or prototypes; also use when an existing design lacks traceability, meaningful states, responsive behavior, or independent design review.
+description: Turn mode-selected product research into an evidence-led experience model, interaction model, information architecture, inspectable wide/narrow wireframes, product-specific interface system and specimen, component reasoning, states, and accessibility evidence. Use after step-5 research selection and before engineering handoff.
 ---
 
 # Product Design
@@ -13,13 +13,14 @@ happened.
 
 - Approved research synthesis and source register
 - At least three materially distinct design territories derived from independent references
-- Named human decision selecting the product direction and territory
+- Valid mode-specific decision selecting the product direction and territory
+- Completed interface-system research track and concrete core-pattern benchmarks
 - Product context, constraints, success measure, roles, permissions, and critical workflows
 - Existing product and design-system context, when applicable
 
-If research is unapproved, the direction is unselected, or a critical product rule is
-unknown, stop and return to the owning step. Never let an agent choose product direction
-or turn an assumption into a fact.
+If research is unresolved, the direction is unselected, or a critical product rule is
+unknown, return to the owning step. Autonomous selection is allowed only under the run's
+explicit non-production authority; neither mode may turn an assumption into a fact.
 
 ## Ownership
 
@@ -42,11 +43,17 @@ own review.
 4. **Step 9 — Information architecture.** Organize content and navigation around the
    approved user model and real object lifecycles, not a familiar app shell. Continue with
    [experience-structure.md](references/experience-structure.md).
-5. **Step 10 — Annotated wireframe.** Produce a project-specific neutral wireframe for
-   critical workflows and states. Continue with
+5. **Step 10 — Annotated wireframe.** Produce distinct inspectable wide and narrow
+   SVG artifacts covering the same critical flows, meaningful states, and visibly attached
+   constraint IDs, then capture each render with its source digest, viewport, and tool.
+   Descriptions, comments, hidden groups, or generic relabels do not count. Continue with
    [experience-structure.md](references/experience-structure.md).
-6. **Step 11 — Design language.** Translate the selected territory into a coherent,
-   accessible visual and behavioral system. Read
+6. **Step 11 — Interface system and design readiness.** Translate the selected territory
+   and concrete benchmarks into a sourced specification plus rendered specimen and bound
+   raster capture. Human-gated
+   runs require named-human approval of the exact package; autonomous runs require the
+   independent critic to render the exact viewports, inspect the specimen, challenge generic
+   relabelling and core patterns, and recheck findings. Read
    [visual-and-component-reasoning.md](references/visual-and-component-reasoning.md).
 7. **Step 12 — Component reasoning.** Derive component boundaries and variants from tasks,
    data, semantics, and states rather than assembling a generic kit. Continue with
@@ -58,26 +65,27 @@ own review.
    experience and responsive behavior. Read
    [accessibility-review.md](references/accessibility-review.md). Resolve blocking findings.
 
-Do not combine, reorder, or mark a step complete from prose alone. A step closes only when
-its required evidence is inspectable and linked to the approved research, constraint, or
-human decision that supports it.
+Do not combine, reorder, or mark a step complete from prose alone. Step 10 requires actual
+artifacts; step 11 requires the specification, rendered specimen, and decision evidence. A step closes only when
+its required evidence is inspectable and linked to the selected research, constraint, or
+recorded decision that supports it.
 
 ## Working rules
 
 - Separate observed evidence, decisions, assumptions, and open questions.
 - Cite the finding or constraint behind every consequential design decision.
-- Ask the human when multiple choices materially change scope, risk, or product direction.
+- Route material choices through the authority active for that decision checkpoint.
 - Never default to a dashboard, sidebar, card grid, CRUD table, or fashionable visual style.
 - Design the complete critical flow, including failure, recovery, permissions, support,
   loading, empty, success, and constrained-device behavior.
 - Use existing design systems only after the workflow and information architecture are
   understood. Map them to the product; do not let them dictate the product model.
-- Revise after each critic pass. Critical and major findings block engineering handoff
-  unless a named human explicitly accepts the risk with rationale.
+- Revise after each critic pass. Autonomous runs cannot waive critical/major findings;
+  human-gated risk acceptance must be exact, scoped, and allowed by policy.
 
 ## Exit evidence
 
-Engineering handoff may begin only when the product record contains the completed UX,
-interaction, IA, wireframe, design-language, component, and state decisions; both critic
-reviews; responsive and accessibility evidence; resolved or accepted findings; and trace
-links from research through design decisions.
+Engineering handoff may begin only when the record contains completed UX, interaction,
+IA, two wireframes, interface-system specification and specimen, component and state
+decisions, mode-specific design readiness, accessibility evidence, resolved findings, and
+trace links. Material step-12–14 divergence from the approved/passed package reopens step 11.

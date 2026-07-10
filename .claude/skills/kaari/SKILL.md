@@ -1,6 +1,6 @@
 ---
 name: kaari
-description: Run Kaari's complete product-design-to-build flow from an initial prompt through research, design, implementation, evaluation, and a human release decision. Use whenever a user asks to ideate, design, prototype, build, redesign, or ship a product and no later Kaari step is already validly active.
+description: Run Kaari's complete 19-step product-design-to-build flow in human-gated or explicitly authorized autonomous non-production mode, including research, concrete wireframes and interface systems, implementation, evaluation, and a scoped terminal decision. Use whenever a user asks to ideate, design, prototype, build, redesign, or ship a product and no later Kaari step is already validly active.
 ---
 
 # Kaari
@@ -36,23 +36,38 @@ When starting a run, copy `assets/KAARI-RUN.yaml`, `assets/PRODUCT.md`, and
 Conversation may compress several steps, but evidence and order may not. A blocked step
 stays current with `status: blocked`; later steps remain pending.
 
-## Decisions
+## Execution modes and decisions
 
-There are three fixed human gates, not nineteen ceremonial approvals:
+Default to `human_gated`. Use `autonomous` only after an explicit external authorization
+record exists. Autonomous mode is low/medium-risk, reversible, and non-production; it
+delegates bounded selection, not facts, risk acceptance, compliance, release, or skipped
+evidence.
 
-- step 5: the named decision owner approves the research synthesis, success measure,
-  scope, and product/design direction, including any explicitly accepted uncertainty;
-- step 16a: the named technical owner approves the production implementation environment
-  before any production-bound code is written;
-- step 19: the named release owner records ready, hold, or partial rollout with rationale.
+Both modes keep the same 19 steps and four decision checkpoints:
 
-Also stop for a named human on regulated or high-impact domain truth, destructive or
-permission-changing behavior, shared contracts or foundations, and any proposed waiver
-of a critical/major accessibility, privacy, safety, or security finding.
+- step 5: human selects direction, or the maker makes a sourced autonomous selection after
+  the independent research critique;
+- step 11: human approves the exact wireframe/interface-system package, or the critic
+  adversarially passes it in autonomous mode;
+- step 16a: human selects the technical environment, or the maker selects the bounded
+  non-production environment in autonomous mode;
+- step 19: human records ready, hold, or partial rollout; autonomous mode terminates as
+  `non_production_only` after the critic's evaluation.
+
+Switch modes only from the first incomplete step. Increment the mode revision, append the
+transition record, and preserve every completed decision's original authority. Switching
+to production-bound human mode requires explicit ratification of earlier autonomous
+direction, design-readiness, and technical decisions. A switch never completes, removes,
+or silently reinterprets a lifecycle step.
+
+Autonomous mode cannot accept a critical/major accessibility, privacy, safety, security,
+or assumption risk. Resolve or descope it, or switch to a named human. High/critical domain
+work, destructive/permission-changing behavior, shared foundations, and authoritative
+domain truth remain human-gated.
 
 ## Handoffs and completion
 
-Step 16 includes two ordered checkpoints: 16a environment approval, then 16b implementation
+Step 16 includes two ordered checkpoints: 16a mode-specific environment decision, then 16b implementation
 and verification. Step 17 cannot start until both are complete. Deployment is planning;
 actual production deployment remains outside the harness after step 19.
 

@@ -5,8 +5,8 @@ authority; skills define reusable workflows and references; one small state file
 where the work actually is.
 
 ```text
-                         named humans
-                 direction · technical · release
+                      decision authority
+          human-gated or delegated non-production
                               │
                               ▼
 initial prompt ──▶ product-maker ──▶ product/code evidence
@@ -23,13 +23,13 @@ initial prompt ──▶ product-maker ──▶ product/code evidence
 
 | Surface | Responsibility | Must not own |
 |---|---|---|
-| `product-maker` | questions, research, product/design reasoning, engineering, implementation, verification | self-review, product/technical/release approval |
-| `product-critic` | research challenge, assumption review, accessibility, running-product evaluation, release evidence | implementation, silent fixes, release approval |
+| `product-maker` | questions, research, product/design reasoning, autonomous direction/environment selection, implementation, verification | self-review, serious-risk waiver, release |
+| `product-critic` | research challenge, autonomous design-readiness gate, accessibility, running-product evaluation, terminal evidence | implementation, silent fixes, production release |
 | `kaari` | ordered flow, intake/context, assumption policy, gates, validator | specialist methods or product direction |
-| `product-research` | steps 3–5 and browser/reference suite | UX or implementation before direction approval |
-| `product-design` | steps 6–14 | stack choice or code |
+| `product-research` | steps 3–5, six tracks, browser/reference suite | UX or implementation before direction decision |
+| `product-design` | steps 6–14, wireframes, interface system/specimen | stack choice or code |
 | `product-build` | steps 15–17, including step 16b implementation | direction choice or deployment execution |
-| `product-review` | steps 18–19 | implementation or human release decision |
+| `product-review` | steps 18–19 | implementation or autonomous production release |
 
 This follows the common runtime boundary: reusable workflows and supporting references
 belong in skills, while agents are isolated workers with role/tool boundaries. Codex
@@ -60,7 +60,7 @@ Markdown and load only for the current step.
 ## Canonical state and evidence
 
 `skills/kaari/references/flow.yaml` is the only source of step IDs, order, role, phase
-skill, evidence file, human gate, and transition. It preserves all 19 product-design steps.
+skill, evidence file, decision checkpoint, and transition. It preserves all 19 steps.
 
 `KAARI-RUN.yaml` contains all 19 step records. Statuses are:
 
@@ -72,8 +72,9 @@ skill, evidence file, human gate, and transition. It preserves all 19 product-de
 The state must be a contiguous prefix of complete steps, followed by exactly one active
 step, followed by pending steps. Every completed step also names the resolved maker or
 critic identity and has a matching completed marker in its exact evidence section.
-`check-flow.sh` rejects untouched templates, wrong-role completion, self-approved human
-gates, missing research/critic evidence, and environment-only “implementation.”
+`check-flow.sh` rejects untouched templates, wrong-role completion, invalid authority,
+missing six-track research, generic paper-only design evidence, early code, and
+environment-only “implementation.”
 
 The persistent evidence is deliberately small:
 
@@ -83,26 +84,33 @@ The persistent evidence is deliberately small:
 | `PRODUCT.md` | living product, UX, design, engineering, build, and operations record |
 | `RESEARCH.md` + `SOURCES.yaml` | research plan, claim/source register, observations, synthesis, territories |
 | `REVIEW.md` | independent assumption, accessibility, integration, and release review |
+| `design/` | inspectable wide/narrow wireframes, interface-system specification, rendered specimen |
 | product code | working experience and rerunnable verification |
 
 One stage does not require one file. Evidence is reviewable when another person can inspect
 the claim, source, decision, implementation, or test without reconstructing chat.
 
-## Authority and gates
+## Authority, modes, and switching
 
-Kaari uses three fixed human gates:
+`human_gated` is the default. `autonomous` requires explicit external authorization and is
+limited to low/medium-risk reversible non-production work. Both modes use one flow and the
+same evidence. The four mode-aware checkpoints are direction (5), design readiness (11),
+technical environment (16a), and terminal disposition (19).
 
-1. Step 5: product/design direction, scope, success measure, accepted uncertainty.
-2. Step 16a: production implementation environment before workspace changes.
-3. Step 19: release decision.
+At step 11, human-gated mode approves the exact wide wireframe, narrow wireframe,
+their source-digest-bound raster captures, interface-system specification, rendered specimen
+and capture, and source set. Autonomous mode instead
+requires `product-critic` to render both wireframes at their recorded viewports, inspect the
+HTML specimen, try a generic relabel, cover core patterns, and adversarially pass that exact
+package. At step 19 autonomous
+mode can record only `non_production_only`.
 
-Risk-triggered gates cover regulated/high-impact domain truth, destructive or permission
-changes, shared contracts, and serious risk waivers. Other steps receive independent
-critique but not ceremonial approval records.
+Switches are prospective from the first incomplete step. A transition increments the mode
+revision and preserves previous decision authority. Human production release must ratify
+every earlier autonomous direction, design-readiness, and technical decision it uses.
 
-Each fixed decision points into the living artifact where owner, scope, rationale, and
-timestamp are recorded. Human owners must differ from maker and critic identities. Risk
-acceptance uses step-scoped references rather than one reusable global approval.
+Autonomous mode cannot accept serious risk. Regulated/high-impact domain truth,
+destructive or permission changes, shared contracts, and risk waivers remain human-gated.
 
 ## Implementation inside the 19-step flow
 
@@ -111,19 +119,19 @@ planning (17) without naming execution. Kaari does not pretend a build occurred.
 therefore has two mandatory internal checkpoints:
 
 ```text
-16a compare environment → named technical approval → 16b build + verify → 17 plan deploy
+16a compare environment → mode-specific decision → 16b build + verify → 17 plan deploy
 ```
 
 This preserves the exact top-level numbering while making working code and verification
 evidence prerequisites for deployment planning.
 
 For a clean run, `work_root_mode: isolated` reserves a single `implementation_path` and
-rejects product files before step 16 or before technical approval. Existing repositories
-use `work_root_mode: existing_repository`, record a baseline at step 2, and carry the
-implementation diff into step-16 verification; filesystem write prevention there belongs
-to the host runtime or VCS hook and is required when pre-gate mutation must be mechanically
-prevented. The portable validator requires baseline and diff evidence but cannot intercept
-every editor or tool outside its process.
+rejects product files before step 16 or before the technical decision. Existing repositories
+use `work_root_mode: existing_repository`, record an exact Git commit baseline at step 2,
+and carry the implementation diff into step-16 verification. Validation rejects scoped
+implementation changes before step 16 and requires the recorded changed paths to equal the
+actual diff afterward. Host permissions or VCS hooks can additionally prevent writes
+between validator runs.
 
 ## Runtime mapping
 

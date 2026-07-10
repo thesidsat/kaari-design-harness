@@ -41,5 +41,6 @@ The canonical sources are Markdown and YAML:
 
 ## Package check
 
-The GitHub package check is content-based: required Markdown, YAML, skill, agent, template,
-runtime, and license files must exist; Python setup is not part of this repository.
+The GitHub package check is content-based and dependency-free:
+`scripts/check-package.sh` verifies that required Markdown, YAML, skill, agent, template,
+runtime, and license files exist and that no Python implementation layer is present.

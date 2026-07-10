@@ -13,7 +13,7 @@ Code, and inspect every decision.
 - stable artifact templates and domain-pack guidance;
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and support expectations;
 - Apache-2.0 license and changelog;
-- CI for content integrity and required files.
+- a dependency-free package checker for content integrity and required files.
 
 ## Contribution boundaries
 

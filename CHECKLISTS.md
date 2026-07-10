@@ -55,4 +55,5 @@ they cannot remove these baseline gates.
 - [ ] Domain pack claims distinguish guidance from legal, medical, financial, or safety advice.
 - [ ] No customer data, secrets, private prompts, or proprietary evaluation fixtures are committed.
 - [ ] Changes to core schemas and pack contracts have migration notes.
-- [ ] CI validates schemas, examples, links, and evaluation fixtures.
+- [ ] `scripts/check-package.sh` validates required skills, agents, runtime mirrors,
+      examples, and the no-Python package boundary before release.

@@ -1,162 +1,134 @@
-# Architecture
+# Substance-first architecture
 
-## Design goals
+Kaari separates **who acts** from **how work is done**. Agent files define identity and
+authority; skills define reusable workflows and references; one small state file records
+where the work actually is.
 
-1. **Runtime-neutral:** contracts can be used from Codex, Claude Code, Cursor, a custom
-   API agent, or a future local model.
-2. **Domain-aware:** sector context is explicit, versioned, and testable.
-3. **Artifact-first:** chat is transient; files and trace records are durable.
-4. **Human-legible:** a founder can understand why a result was produced.
-5. **Composable:** small teams can run six combined roles; large teams can split them.
-6. **Safe by default:** no hidden authority, no silent compliance claims, no secret data
-   in traces, and no automatic ship decision.
+```text
+                         named humans
+                 direction · technical · release
+                              │
+                              ▼
+initial prompt ──▶ product-maker ──▶ product/code evidence
+                         │                    │
+                         │ loads current      │ independently inspected
+                         ▼                    ▼
+                  five phase skills ◀── product-critic
+                         │                    │
+                         └──── KAARI-RUN ─────┘
+                              19 ordered steps
+```
 
-## Runtime surface boundary
+## Public surfaces
 
-The harness has two executable extension surfaces:
-
-| Surface | Owns | Must not own |
+| Surface | Responsibility | Must not own |
 |---|---|---|
-| Agents | identity, tool and permission scope, artifact ownership, review role, stop and escalation behavior | lifecycle order or reusable procedure details |
-| Skills | procedures, contracts, references, templates, validators, and acceptance criteria | resolved identities or unilateral human decisions |
+| `product-maker` | questions, research, product/design reasoning, engineering, implementation, verification | self-review, product/technical/release approval |
+| `product-critic` | research challenge, assumption review, accessibility, running-product evaluation, release evidence | implementation, silent fixes, release approval |
+| `kaari` | ordered flow, intake/context, assumption policy, gates, validator | specialist methods or product direction |
+| `product-research` | steps 3–5 and browser/reference suite | UX or implementation before direction approval |
+| `product-design` | steps 6–14 | stack choice or code |
+| `product-build` | steps 15–17, including step 16b implementation | direction choice or deployment execution |
+| `product-review` | steps 18–19 | implementation or human release decision |
 
-The lifecycle registry, gate schemas, and portable validators are bundled resources of
-the orchestrator skill. Work-item records and artifacts are data exchanged by agents and
-skills, not additional runtime surfaces. Provider adapters may discover or mirror the two
-surfaces, but they do not get a separate routing contract.
+This follows the common runtime boundary: reusable workflows and supporting references
+belong in skills, while agents are isolated workers with role/tool boundaries. Codex
+documents skills as `SKILL.md` plus optional `references/`, `scripts/`, and `assets/` loaded
+progressively; Claude Code similarly distinguishes reusable skill content from subagents'
+isolated execution contexts. See the current
+[Codex customization guide](https://learn.chatgpt.com/docs/customization/overview#skills)
+and [Claude Code extension guide](https://code.claude.com/docs/en/features-overview).
 
-## Responsibilities implemented by agents and skills
+## Why five skills
 
-The sections below are behaviors and file conventions owned by agents and skills. They
-are not standalone services, frameworks, or additional extension surfaces.
+The former architecture equated stage, artifact, agent, and skill. That produced many
+handoffs without improving evidence. The replacement groups steps by the context that must
+stay coherent:
 
-### Adaptive discovery
+- intake/context remains with orchestration because it decides what research is needed;
+- research stays separate because browsing, source discipline, and synthesis are a deep
+  method with their own references;
+- design keeps UX, interaction, IA, visual language, components, states, and accessibility
+  traceable as one reasoning chain;
+- build keeps technical contracts, stack choice, code, tests, and operations aligned;
+- review stays independent from production and implementation.
 
-The first runtime is not a form that asks every possible question. It is a bounded,
-adaptive interview. The discovery agent identifies the product, user, problem, domain,
-constraints, risk, and missing evidence; it asks the next highest-value question and
-updates a structured context record after each answer. The conversation ends when the
-record meets the minimum contract for the next stage, not when a fixed questionnaire is
-exhausted. The feature-discovery agent performs this work through discovery skills.
+Four skills would mix either research or independent review into an overly broad prompt.
+More than five recreates the specialist swarm. Detailed procedures remain in referenced
+Markdown and load only for the current step.
 
-### Work-item and artifact convention
+## Canonical state and evidence
 
-Each request gets a stable work-item ID and a directory containing inputs, artifacts,
-reviews, evaluations, and decisions. A minimal layout:
+`skills/kaari/references/flow.yaml` is the only source of step IDs, order, role, phase
+skill, evidence file, human gate, and transition. It preserves all 19 product-design steps.
 
-```text
-work-items/<id>/
-  work-item.yaml
-  inputs/
-  context/
-  artifacts/
-  reviews/
-  evaluations/
-  decisions/
-  traces/
-```
+`KAARI-RUN.yaml` contains all 19 step records. Statuses are:
 
-These are ordinary files produced and consumed by skills. They do not require a store
-service. A product may later add a database for search, concurrency, permissions, or
-hosted collaboration without changing the harness surfaces.
+- `pending` — not started;
+- `in_progress` — the first incomplete step being worked;
+- `blocked` — the same step waiting on evidence or a decision;
+- `complete` — substantive evidence exists and the step's exit condition is met.
 
-`work-item.yaml` is authoritative for mode, risk, owners, current stage, current artifact
-version, resolved producer/reviewer identities, production intent, and implementation
-contributors. Gate records repeat those fields for auditability but cannot override them.
+The state must be a contiguous prefix of complete steps, followed by exactly one active
+step, followed by pending steps. Every completed step also names the resolved maker or
+critic identity and has a matching completed marker in its exact evidence section.
+`check-flow.sh` rejects untouched templates, wrong-role completion, self-approved human
+gates, missing research/critic evidence, and environment-only “implementation.”
 
-### Domain context loading
+The persistent evidence is deliberately small:
 
-The domain-context skill resolves a pack by ID and version, verifies its manifest, exposes
-its vocabulary and rules to agents, and records the exact version in every artifact.
-Packs must be additive: they specialize the core contracts and cannot weaken safety gates.
+| File | Purpose |
+|---|---|
+| `KAARI-RUN.yaml` | machine-readable progress and decision owners |
+| `PRODUCT.md` | living product, UX, design, engineering, build, and operations record |
+| `RESEARCH.md` + `SOURCES.yaml` | research plan, claim/source register, observations, synthesis, territories |
+| `REVIEW.md` | independent assumption, accessibility, integration, and release review |
+| product code | working experience and rerunnable verification |
 
-### Lifecycle orchestration
+One stage does not require one file. Evidence is reviewable when another person can inspect
+the claim, source, decision, implementation, or test without reconstructing chat.
 
-The orchestrator agent and skill resolve stage order, primary agent and skill, output,
-reviewer policy, gate, and transition only from the bundled lifecycle registry. They load
-relevant artifacts and context, call a producer and distinct reviewer, then validate the
-artifact and gate against work-item state. A stage closes only when the registered gate
-has a valid decision for that artifact version.
+## Authority and gates
 
-### Prototype evidence
+Kaari uses three fixed human gates:
 
-When a user explicitly requests a working build while a human gate remains open, the
-orchestrator may combine the `prototype-builder` agent with the
-`harness-prototype-sandbox` skill. They write only to `prototypes/<run-id>/`, use a
-provisional stack, expire the output, and keep the lifecycle stage unchanged. Prototype
-evidence is never a registered lifecycle output and cannot authorize implementation or
-deployment. Its manifest records decision owner, authorization scope and rationale,
-production intent, low sandbox-action risk, and the unchanged lifecycle product risk.
+1. Step 5: product/design direction, scope, success measure, accepted uncertainty.
+2. Step 16a: production implementation environment before workspace changes.
+3. Step 19: release decision.
 
-### Team selection
+Risk-triggered gates cover regulated/high-impact domain truth, destructive or permission
+changes, shared contracts, and serious risk waivers. Other steps receive independent
+critique but not ceremonial approval records.
 
-The team is generated from the work item's stage, risk, missing expertise, and selected
-runtime. A low-risk idea may need discovery plus implementation; a high-risk workflow
-may add domain, security, accessibility, and release reviewers. The generator must
-explain why each agent exists, what artifact it owns, and when it can stop. It should
-avoid running a fixed swarm when one agent and one reviewer are enough.
+Each fixed decision points into the living artifact where owner, scope, rationale, and
+timestamp are recorded. Human owners must differ from maker and critic identities. Risk
+acceptance uses step-scoped references rather than one reusable global approval.
 
-### Trace and provenance artifacts
+## Implementation inside the 19-step flow
 
-Every output records model/runtime, prompt or skill version, input artifact IDs, pack
-version, tools used, timestamps, reviewer findings, and human decisions. Redact secrets
-and customer data before persistence. A trace makes regressions diagnosable without
-pretending that model output is deterministic.
-
-### Evaluation
-
-The evaluator agent and evaluation skills judge artifacts against schema validity,
-domain rules, acceptance criteria,
-state coverage, safety constraints, and task-specific gold/adversarial cases. Scores
-are evidence; thresholds and ship decisions remain owned by humans.
-
-## Artifact lifecycle
+The supplied reasoning flow moves from implementation environment (16) to deployment
+planning (17) without naming execution. Kaari does not pretend a build occurred. Step 16
+therefore has two mandatory internal checkpoints:
 
 ```text
-draft → in_review → changes_requested → approved → superseded
-                              ↘ rejected
+16a compare environment → named technical approval → 16b build + verify → 17 plan deploy
 ```
 
-`approved` means the artifact passed its stage gate, not that the product is safe to
-ship. Artifacts and evidence are integrity-bound and immutable after approval; revisions
-create a new version and link to the superseded artifact.
+This preserves the exact top-level numbering while making working code and verification
+evidence prerequisites for deployment planning.
 
-## Role model
+For a clean run, `work_root_mode: isolated` reserves a single `implementation_path` and
+rejects product files before step 16 or before technical approval. Existing repositories
+use `work_root_mode: existing_repository`, record a baseline at step 2, and carry the
+implementation diff into step-16 verification; filesystem write prevention there belongs
+to the host runtime or VCS hook and is required when pre-gate mutation must be mechanically
+prevented. The portable validator requires baseline and diff evidence but cannot intercept
+every editor or tool outside its process.
 
-The original design-to-code pack's specialists map into this wider system:
+## Runtime mapping
 
-- Product Discovery and Research
-- Domain Steward
-- UX / Workflow and Information Architecture
-- Design Systems and Component Architecture
-- Technical Architecture and Implementation
-- Code, Accessibility, Security, and Testing Reviewers
-- Evaluation Owner
-- Documentation and Release Owner
-
-On a small team, one person may fill several roles, but the artifact and approval
-records still name the role being performed. The producer must not silently approve its
-own high-risk output.
-
-## Minimal runtime contract
-
-An adapter only needs to implement:
-
-```text
-run(stage, context) -> candidate artifact
-review(stage, artifact, context) -> findings
-evaluate(artifact, checks, context) -> evaluation report
-```
-
-The adapter must return structured output, not only prose. Human review can be a CLI
-prompt, a pull request, or a web UI as long as the decision is written back to the
-work-item store.
-
-## Security and privacy baseline
-
-- Keep secrets outside artifacts and prompts whenever possible.
-- Classify data before sending it to a model or external tool.
-- Support redaction hooks and a no-persistence mode.
-- Record tool calls and permission scope in traces.
-- Treat generated code and domain advice as untrusted until reviewed.
-- Add threat modeling and incident response to high-risk domain packs.
+Canonical files live in `agents/` and `skills/`. The sync helper mirrors them under
+`.claude/` for Claude Code. Codex can use the same Markdown content as project or user
+skills and can delegate the two roles through its available agent mechanism. Provider
+tool names may differ; product evidence, authority boundaries, flow state, and acceptance
+criteria do not.

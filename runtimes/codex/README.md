@@ -1,16 +1,11 @@
-# Codex Runtime
+# Codex runtime
 
-## Use in an existing project
+1. Put `AGENTS.md` at the project root or have Codex read it.
+2. Make the five canonical `skills/*` directories available as project or user skills.
+3. Keep `agents/product-maker.md` and `agents/product-critic.md` available for delegation.
+4. Start with the `kaari` skill and a run copied from its assets.
 
-1. Copy `AGENTS.md` into the project root or tell Codex to read it.
-2. Copy the canonical `skills/*` directories into `$CODEX_HOME/skills/` when you want
-   them available across projects.
-3. Keep `agents/` in the repository. The orchestrator selects the role files and asks
-   Codex to follow them for the current stage.
-4. Keep the work item, context, decisions, reviews, and evaluations in the project so
-   the reasoning is inspectable.
-
-Codex-specific execution is intentionally small: `AGENTS.md` is the operating contract,
-`skills/*/SKILL.md` are reusable capabilities, and `agents/*.md` are role prompts.
-The orchestrator resolves its registry, schemas, and validators relative to the loaded
-`harness-orchestrator/SKILL.md`; it does not require a project-root `skills/` copy.
+`AGENTS.md` contains durable invariants. Skills contain task-specific workflow and
+references. Agent files contain only role and authority. The canonical flow and validator
+resolve relative to the loaded `kaari/SKILL.md`, so the package works when installed
+globally or retained in a repository.

@@ -2,31 +2,28 @@
 set -eu
 
 ROOT=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
+CANONICAL='skills/kaari/references/flow.yaml'
 
-for file in README.md skills/INDEX.md docs/PRODUCT-DESIGN-FLOW.md; do
-  test -f "$ROOT/$file" || { echo "missing lifecycle documentation: $file" >&2; exit 1; }
-  grep -q 'skills/harness-orchestrator/references/lifecycle.yaml' "$ROOT/$file" || {
-    echo "$file does not identify the canonical lifecycle registry" >&2
+for file in AGENTS.md README.md skills/INDEX.md docs/ARCHITECTURE.md docs/PRODUCT-DESIGN-FLOW.md; do
+  test -f "$ROOT/$file" || { echo "missing architecture documentation: $file" >&2; exit 1; }
+  grep -Fq "$CANONICAL" "$ROOT/$file" || {
+    echo "$file does not identify the canonical Kaari flow" >&2
     exit 1
   }
 done
 
-for file in AGENTS.md agents/harness-orchestrator.md; do
-  test -f "$ROOT/$file" || { echo "missing lifecycle documentation: $file" >&2; exit 1; }
-  grep -q 'references/lifecycle.yaml' "$ROOT/$file" || {
-    echo "$file does not resolve the lifecycle registry from the orchestrator skill" >&2
+for removed in harness-orchestrator prototype-builder harness-prototype-sandbox; do
+  if grep -Fq "$removed" "$ROOT/AGENTS.md" "$ROOT/README.md" "$ROOT/skills/INDEX.md" \
+    "$ROOT/docs/ARCHITECTURE.md" "$ROOT/docs/PRODUCT-DESIGN-FLOW.md"; then
+    echo "core documentation still exposes retired surface: $removed" >&2
     exit 1
-  }
+  fi
 done
 
-if grep -q 'transitions are in `skills/harness-orchestrator' "$ROOT/agents/harness-orchestrator.md"; then
-  echo "orchestrator agent assumes a project-root skill installation" >&2
+grep -Fq '16a' "$ROOT/docs/PRODUCT-DESIGN-FLOW.md" && \
+grep -Fq '16b' "$ROOT/docs/PRODUCT-DESIGN-FLOW.md" || {
+  echo "product flow must make implementation inside step 16 explicit" >&2
   exit 1
-fi
+}
 
-if grep -q 'The complete flow is:' "$ROOT/agents/harness-orchestrator.md"; then
-  echo "orchestrator agent must not duplicate lifecycle ordering" >&2
-  exit 1
-fi
-
-echo "lifecycle documentation check passed: routing points to the canonical registry"
+echo "lifecycle documentation passed: one flow, no retired surfaces, implementation explicit"

@@ -4,19 +4,19 @@ The project is published as **Kaari: Design Harness** (`kaari-design-harness` on
 
 ## Unreleased
 
-- Added one canonical, versioned 19-stage lifecycle registry under the orchestrator skill.
-- Added machine-checkable gate records, framework-choice rules, reviewer separation, and
-  production-deployment boundaries.
-- Bound gates to authoritative work-item state, recomputed artifact digests, and existing
-  registry-declared evidence paths and digests.
-- Added deterministic primary agent/skill routes, work-item snapshot digests, append-only
-  implementation-contributor guards, symlink containment, and ownership-aware Claude sync.
-- Added a two-surface dogfood path: the `prototype-builder` agent and
-  `harness-prototype-sandbox` skill create reversible evidence without advancing gates.
-- Added control-plane fixtures covering human framework and release gates, provisional
-  greenfield choices, implementation evidence, independent-review identity, state downgrade,
-  duplicate-key, expiry, and deployment-planning limits.
-- Removed lifecycle ordering authority from agent prompts and capability indexes.
+- Reduced the public architecture from 17 agents and 25 skills to `product-maker`,
+  `product-critic`, and five composite skills.
+- Restored the complete 19-step product-design flow with mandatory research planning,
+  five research tracks, synthesis, and a named-human direction gate.
+- Added a browser/source research suite, claim provenance, complete-flow observation, four
+  local design-reference lenses, and three distinct visual-territory requirements.
+- Replaced per-stage gate/digest ceremony with living `PRODUCT.md`, `RESEARCH.md`,
+  `SOURCES.yaml`, and `REVIEW.md` evidence plus one ordered `KAARI-RUN.yaml`.
+- Added deterministic no-skip validation and three fixed human gates: direction, technical
+  environment, and release.
+- Made actual implementation and verification mandatory as step 16b and removed the
+  prototype path that allowed an agent to select an unseen direction provisionally.
+- Preserved ownership-aware Claude runtime sync and the dependency-free/no-Python boundary.
 
 ## 0.2.0 — 2026-07-09
 

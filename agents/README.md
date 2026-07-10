@@ -1,8 +1,9 @@
-# Reusable Agents
+# Agent surfaces
 
-These Markdown files are the canonical agent roles. They are deliberately provider-neutral:
-Codex can use them through `AGENTS.md` and skills, while Claude Code can load the mirrored
-copies under `.claude/agents/`.
+Kaari exposes two roles only:
 
-Agents produce artifacts and reviews. They do not silently make product, regulated, shared
-design-system, or release decisions.
+- `product-maker` discovers, researches, designs, builds, and verifies the product;
+- `product-critic` independently challenges the evidence and evaluates the result.
+
+Humans are decision owners, not a third agent. Skills contain the reusable procedures;
+these agent files contain only role, authority, and separation boundaries.

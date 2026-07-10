@@ -12,9 +12,11 @@ Each example should document:
 - expected artifacts and evaluation criteria;
 - known limitations.
 
-The insurance example is a workflow trial for the skills-and-agents harness, not an
-insurance product pack and not regulatory guidance. It demonstrates applying the full
-flow to a real domain without contaminating the domain-agnostic core.
+The insurance example is a pre-v2 workflow trial, not an insurance product pack or
+regulatory guidance. It does **not** demonstrate completion of the current research-first
+19-step flow: it lacks the new research plan, source register, five-track synthesis, and
+step-5 human direction evidence. Keep it as a runnable visual/behavior fixture and a
+regression case for what must be migrated, not as proof that the harness passed.
 
 It includes synthetic claim fixtures for completeness findings, conflicts, unreadable
 documents, next-action suggestions, and reviewer corrections. The `prototype/` directory

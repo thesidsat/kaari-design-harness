@@ -3,6 +3,9 @@
 This is a visual, interactive application of Kaari: Design Harness to the isolated
 synthetic insurance claims-operations example.
 
+It predates the current research-first architecture and is not evidence that all 19
+current steps passed. Use it as a runnable product-quality fixture only.
+
 ![Alder Claims Desk completeness review](preview.png)
 
 ## Run locally

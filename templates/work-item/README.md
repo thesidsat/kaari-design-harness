@@ -1,7 +1,22 @@
-# Work-Item Template
+# Start a Kaari run
 
-Copy this directory for a new product or feature. Keep every material decision and
-handoff under the work item; do not rely on chat history.
+Create a clean work root, then copy:
 
-The orchestrator may compress stages for small work, but it must preserve the artifact
-and approval boundaries.
+```sh
+cp skills/kaari/assets/KAARI-RUN.yaml <work-root>/KAARI-RUN.yaml
+cp skills/kaari/assets/PRODUCT.md <work-root>/PRODUCT.md
+cp skills/kaari/assets/REVIEW.md <work-root>/REVIEW.md
+cp skills/product-research/assets/RESEARCH.md <work-root>/RESEARCH.md
+cp skills/product-research/assets/SOURCES.yaml <work-root>/SOURCES.yaml
+```
+
+Start with the `kaari` skill. Work only on the first incomplete step and validate every
+transition:
+
+```sh
+sh skills/kaari/scripts/check-flow.sh <work-root>
+```
+
+Product code may live in the same repository or at the implementation path recorded in
+`PRODUCT.md`. Do not duplicate these templates under `templates/work-item/`; the skill
+assets are the canonical copies.

@@ -1,112 +1,120 @@
-# Product Design Reasoning Reference
+# Product design reasoning flow
 
-This document explains selected lifecycle capabilities. It is intentionally
-non-authoritative and does not define completeness, ordering, gates, or transitions. The
-only executable lifecycle contract is
-`skills/harness-orchestrator/references/lifecycle.yaml`; its interpretation is defined in
-`skills/harness-orchestrator/references/control-plane.md`.
+This is Kaari's complete reusable flow. The executable source is
+`skills/kaari/references/flow.yaml`; this document explains the substance expected at each
+step. Every step remains mandatory even when several are completed in one conversation.
 
-## Feature intent
+## 1. Feature intent
 
-Understand the problem before the solution: primary goal, user jobs, pain points,
-business goals, constraints, success metrics, product/domain, and non-goals.
+Understand the problem before the requested solution: user and business goals, users and
+affected non-users, pain, constraints, candidate success measures, non-goals, domain,
+jurisdiction, risk, owners, facts, assumptions, and unknowns.
 
-## Prototype evidence outside the lifecycle
+## 2. Context memory
 
-When the user explicitly requests a working dogfood build before a human gate closes,
-the prototype-builder agent and prototype-sandbox skill may create an isolated,
-non-production experience under `prototypes/`. This produces learning evidence only: the
-current stage stays unchanged, the stack remains provisional, the build expires, and the
-normal framework, implementation, review, evaluation, and release gates still apply.
+Build the living context: product, roles, permissions, terminology, objects/lifecycles,
+current workflow, design system, brand, repository/stack evidence, policy, sensitive data,
+feedback, analytics, accessibility, and disputed rules.
 
-## Context memory
+## 3. Research plan
 
-Maintain a living record of product vision, users/JTBD, current navigation and IA, domain
-vocabulary, design system, brand language, technical constraints, APIs/data models,
-previous decisions, analytics, user feedback, and accessibility expectations.
+Turn unknowns into research questions tied to decisions. Set depth, methods, tracks,
+jurisdiction, date horizon, owners, evidence standards, stop conditions, and inaccessible
+areas before collecting sources.
 
-## UX model
+## 4. User, sector, competitive, product-flow, and visual research
 
-Model the happy path and every meaningful alternate path: loading, empty, error, success,
-validation, offline, permission denied, timeout, conflict, recovery, undo, and manual
-fallback.
+Run all five tracks or record an evidence-backed reason one does not apply. Register every
+claim and observation while researching. Competitor work covers direct, indirect,
+substitute, and analogous approaches. Product-flow observation covers errors, permissions,
+recovery, support, offline, and service handoffs—not only marketing screens. Visual work
+uses multiple sources and the local design-reference lenses.
 
-## Assumption challenge
+## 5. Research synthesis and human gate
 
-Ask whether the feature needs to exist, whether steps can be removed, whether login is
-necessary, whether a modal is appropriate, whether the user can recover, and what evidence
-supports the decision. Produce real alternatives.
+Separate facts, interpretations, implications, recommendations, contradictions, and
+unknowns. Produce materially different product approaches and at least three distinct
+visual territories. The named human selects direction, scope, success measure, and any
+safe reversible uncertainty; the agent cannot self-select to keep moving.
 
-## Interaction model
+## 6. UX model
 
-Specify hover, focus, keyboard, touch, long press, animation, reduced motion, optimistic
-updates, validation, undo, retry, interruption, and feedback. Define behavior before pixels.
+Define actors, jobs, canonical objects, relationships, lifecycle states, workflows,
+handoffs, and the product's organizing idea before defining screens.
 
-## Information architecture
+## 7. Assumption challenge
 
-Define hierarchy, importance, grouping, navigation, entry points, search/filtering,
-progressive disclosure, and permission-aware visibility. Explain why each choice matches
-the user's mental model.
+An independent critic tests evidence, counter-hypotheses, exclusions, risky defaults,
+permissions, simpler alternatives, and failure conditions. Critical and major findings
+must be resolved before step 8.
 
-## Project-specific annotated wireframe
+## 8. Interaction model
 
-Generate a neutral black-and-white wireframe from the approved workflow and information
-architecture. Use arrows or numbered callouts to connect technical questions—data source,
-permissions, latency, validation, failure, accessibility, privacy, and human approval—to
-the exact UI region they affect. Do not start from a reusable generic dashboard template.
-The work item owns its wireframe because its constraints determine the structure.
+Define user verbs, state transitions, validation, feedback, input modes, latency,
+permissions, destructive actions, undo, retry, interruption, and recovery.
 
-## Design language
+## 9. Information architecture
 
-Choose or map mood, typography, spacing, density, radius, motion, iconography, and tone.
-If a company system exists, map to it. If not, label the direction provisional. Never
-confuse the neutral black-and-white wireframe with the design system.
+Organize content, actions, navigation, search, hierarchy, progressive disclosure, and
+role-aware visibility from user priorities and object lifecycles—not from a generic shell.
 
-## Component reasoning
+## 10. Project-specific annotated wireframe
 
-Explain why a card, table, accordion, tabs, wizard, search, or another pattern supports
-the job. Define component API, ownership, composition, responsive behavior, and states.
+Produce neutral wide/narrow wireframes for critical workflows and states. Numbered
+annotations connect UI regions to data, API, permission, latency, validation,
+accessibility, privacy, failure, recovery, and human-decision constraints.
 
-## State generation
+## 11. Design language
 
-For each important component and flow, cover default, hover, focus, disabled, loading,
-empty, success, failure, validation, offline, permission denied, and recovery.
+Translate the human-selected research territory into coherent hierarchy, typography,
+color, spacing, density, imagery, iconography, motion, content tone, responsive behavior,
+and accessibility rules without copying reference products.
 
-## Accessibility
+## 12. Component reasoning
 
-Specify semantics, ARIA, keyboard order, focus management, contrast, screen-reader copy,
-reduced motion, touch target size, zoom/reflow, and cognitive load.
+Derive boundaries, variants, composition, semantics, state/API contracts, and reuse from
+actual tasks and data. Explain why each component exists and why rejected patterns do not
+fit. Shared foundations require evidence and a named human decision.
 
-## Engineering handoff
+## 13. State generation
 
-Produce structure, state machine, API contracts, events, analytics, feature flags,
-performance notes, privacy boundaries, integration assumptions, and behavior-level tests.
+Create realistic fixtures and transitions for default, loading, empty, error,
+permission-denied, success, recovery, and relevant offline, timeout, conflict, partial,
+stale, long-content, localization, and constrained-viewport states.
 
-## Framework, language, and implementation environment
+## 14. Accessibility
 
-Ask whether the product is existing or greenfield. Record the selected language,
-framework and versions—such as React/Next.js, Angular, Vue/Nuxt, Svelte/SvelteKit,
-Flutter, React Native, or native mobile—plus rendering, routing, styling, state/data,
-package, repository, testing, browser/device, localization, and performance choices.
-Compare options when necessary; do not default to React. Follow the control-plane matrix:
-production choices and changes to an existing stack require the named technical owner;
-Mode A can only record an evidenced unchanged stack or a time-bounded prototype choice.
+The critic independently reviews semantics, keyboard/focus, announcements, labels,
+contrast, non-color cues, motion, zoom/reflow, touch, cognitive load, responsive changes,
+and later runtime checks. Serious findings block handoff unless an allowed human accepts
+the exact risk.
 
-## Deployment planning
+## 15. Engineering handoff
 
-Record the hosting/runtime provider, environments, CI/CD, secrets, domains, TLS, storage,
-data migrations, backups, health checks, observability, smoke tests, feature flags,
-phased rollout, rollback, incident response, support, and post-release validation. Keep
-the plan provider-neutral until company constraints are understood. This capability plans;
-it does not deploy or authorize production deployment.
+Define system/data boundaries, state machine, APIs, permissions, privacy, events,
+analytics/audit, performance, failures, fallbacks, flags, observability seams, and
+behavior-level acceptance scenarios without choosing a framework.
 
-## Review and evaluation
+## 16. Framework, language, implementation environment, and build
 
-Critique cognitive load, unnecessary steps, design-system fit, missing edge cases,
-accessibility, domain leakage, false certainty, and implementation risk. Use synthetic or
-consented fixtures and record reviewer corrections as regression cases.
+16a inspects existing versus greenfield context, compares viable environments, and stops
+for the named technical-owner decision. 16b then implements bounded vertical slices and
+records build, static, behavior, state, browser/device, responsive, accessibility, and
+performance verification. Environment documentation alone does not complete the step.
 
-## Release decision
+## 17. Deployment planning
 
-A named human records ready, hold, or partial rollout with rationale. Agents prepare
-evidence; they do not approve product direction, high-impact behavior, or release.
+Plan hosting/runtime, environments, CI/CD, secrets/configuration, domains, migrations,
+backups, observability, smoke tests, flags, rollout, rollback, incident response, support,
+and owners. Planning is not production deployment authority.
+
+## 18. Review and evaluation
+
+The independent critic traces intent through sources, decisions, design, code, tests, and
+operations; runs the product; inspects complete states and viewports; reruns relevant
+checks; and verifies corrections to severity-ranked findings.
+
+## 19. Release decision
+
+The critic prepares the evidence. A named human records ready, hold, or partial rollout,
+with scope and rationale. Actual production deployment remains outside the harness.

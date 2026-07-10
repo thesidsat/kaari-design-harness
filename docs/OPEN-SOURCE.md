@@ -10,16 +10,18 @@ Code, and inspect every decision.
 - canonical `skills/` and `agents/`;
 - runtime loading instructions and mirrors;
 - examples that contain synthetic or public content only;
-- stable artifact templates and domain-pack guidance;
+- canonical living-record templates and optional domain-pack guidance;
 - `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, and support expectations;
 - Apache-2.0 license and changelog;
 - a dependency-free package checker for content integrity and required files.
 
 ## Contribution boundaries
 
-Good contributions include new skills, agents, templates, examples, runtime adapters,
-documentation, and carefully reviewed domain packs. Contributions must state sources,
-confidence, limitations, and whether data is synthetic or consented.
+Good contributions improve the five skills, their references, validators, examples,
+runtime adapters, documentation, and carefully reviewed domain packs. Adding a public
+agent or skill requires evidence that the existing two-role/five-skill boundary cannot
+represent the work. Contributions must state sources, confidence, limitations, and
+whether data is synthetic or consented.
 
 Do not accept a pack that claims compliance, encodes private customer information, or
 turns a disputed practice into universal guidance without a steward and evidence.

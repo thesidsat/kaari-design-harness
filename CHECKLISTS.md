@@ -1,7 +1,16 @@
-# Harness Checklists
+# Harness checklists
 
-These gates apply across all domains and runtimes. Domain packs add stricter checks;
-they cannot remove these baseline gates.
+These gates apply across all domains and runtimes. Domain-specific references add stricter
+checks; they cannot remove these baselines.
+
+## Flow integrity gate
+
+- [ ] `KAARI-RUN.yaml` contains all 19 canonical steps in order.
+- [ ] Exactly the first incomplete step is active; no later step is complete.
+- [ ] The evidence file for every completed step has its matching completed section marker
+  and `completed_by` is the canonical maker/critic identity.
+- [ ] `product-maker` and `product-critic` are distinct identities.
+- [ ] `skills/kaari/scripts/check-flow.sh <work-root>` passes.
 
 ## Intake gate
 
@@ -15,8 +24,6 @@ they cannot remove these baseline gates.
 ## Context gate
 
 - [ ] A context record captures what is known about the product and domain.
-- [ ] Target surface, existing-versus-greenfield status, repository evidence, and hard
-      implementation constraints are recorded before technical handoff.
 - [ ] A domain pack is selected and versioned only when one is needed or explicitly requested.
 - [ ] User roles, permissions, terminology, lifecycle states, and critical objects are known.
 - [ ] Applicable regulations, policies, safety constraints, and data sensitivity are listed.
@@ -30,13 +37,24 @@ they cannot remove these baseline gates.
 - [ ] Trace links connect requirements → decisions → implementation → tests.
 - [ ] Open questions are explicit and assigned.
 - [ ] Version and provenance are recorded.
-- [ ] A gate record binds the decision to the artifact ID, version, and digest.
-- [ ] Artifact, work-item snapshot, and evidence digests are recomputed; every registered
-      path exists under the work-item root and contains no symlink component.
-- [ ] Producer and reviewer identities are different, and the requested transition matches
-      the canonical lifecycle registry.
-- [ ] Gate mode, risk, owner, identities, current stage, and production intent match the
-      authoritative work-item record.
+
+## Research gate
+
+- [ ] Discovery unknowns are converted into research questions tied to decisions.
+- [ ] Research depth, jurisdiction, date horizon, methods, owners, and stop conditions are set.
+- [ ] User, sector, competitor/product-flow, and visual tracks ran or have a recorded reason.
+- [ ] Every claim traces to a source register with date, class, applicability, confidence,
+  limitations, and access/copyright notes.
+- [ ] Primary evidence, validated research, observed product references, visual inspiration,
+  and AI-generated material remain separate.
+- [ ] Pivotal claims are triangulated; regulatory, safety, clinical, and policy claims use
+  current primary authority and qualified human review.
+- [ ] Competitors include direct, indirect, substitute, and analogous approaches; complete
+  flows include errors, recovery, support, permissions, and offline/service handoffs.
+- [ ] Visual references span multiple independent sources and yield at least three distinct
+  territories instead of one copied or generic-AI composition.
+- [ ] Contradictions, negative evidence, stale sources, and inaccessible areas are visible.
+- [ ] A named human approves the synthesis or explicitly accepts safe, reversible uncertainty.
 
 ## Quality gate
 
@@ -44,23 +62,9 @@ they cannot remove these baseline gates.
 - [ ] Critical and major findings are resolved or escalated.
 - [ ] User-critical paths have behavior-level tests.
 - [ ] Meaningful states have stories or fixtures: default, loading, empty, error,
-      permission-denied, success, and recovery where applicable.
+  permission-denied, success, and recovery where applicable.
 - [ ] Accessibility, responsive behavior, privacy, and security implications were reviewed.
 - [ ] Evaluation results meet the domain pack thresholds.
-
-## Prototype evidence boundary
-
-- [ ] The user explicitly requested a working prototype or dogfood build.
-- [ ] All output is under `prototypes/<run-id>/` with `BOOTSTRAP.md`, `PROTOTYPE.md`, and
-      `HARNESS-TRACE.md`.
-- [ ] The manifest says lifecycle-approved, may-advance, production-bound, and
-      deployment-authority are all false, and it expires within fourteen days.
-- [ ] The manifest records decision owner, approval scope and rationale, low prototype
-      risk, and the unchanged lifecycle risk tier.
-- [ ] The lifecycle stage and human gate remain unchanged.
-- [ ] The stack is provisional; no shared contract, secret, real customer data,
-      infrastructure, publication, or deployment is used.
-- [ ] Local verification and the still-required named human decision are recorded.
 
 ## Release gate
 
@@ -70,10 +74,6 @@ they cannot remove these baseline gates.
 - [ ] Rollback, migration, feature-flag, and incident paths are documented.
 - [ ] Documentation and changelog match the public contract.
 - [ ] Named human owner records ready / hold / partial rollout with rationale.
-- [ ] Independent review identities are absent from the implementation-contributor record.
-- [ ] The contributor record is non-empty from implementation onward, contains the
-      implementation producer, and remains append-only through release.
-- [ ] Deployment planning is not treated as deployment authorization or execution.
 
 ## Open-source gate
 
@@ -83,4 +83,4 @@ they cannot remove these baseline gates.
 - [ ] No customer data, secrets, private prompts, or proprietary evaluation fixtures are committed.
 - [ ] Changes to core schemas and pack contracts have migration notes.
 - [ ] `scripts/check-package.sh` validates required skills, agents, runtime mirrors,
-      examples, and the no-Python package boundary before release.
+  examples, and the no-Python package boundary before release.

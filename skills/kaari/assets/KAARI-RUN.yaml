@@ -1,0 +1,131 @@
+schema_version: 2
+flow_version: 2.0.0
+current_step: 1
+work_root_mode: isolated
+implementation_path: product
+repository_baseline: not_applicable
+repository_baseline_ref: unresolved
+maker_identity: unresolved
+critic_identity: unresolved
+decision_owner: unresolved
+technical_owner: unresolved
+release_owner: unresolved
+risk_owner: unresolved
+domain: unknown
+jurisdiction: unknown
+risk_tier: unknown
+production_intent: unknown
+research_gate: pending
+research_decision_ref: unresolved
+research_critic_review: pending
+technical_gate: pending
+technical_decision_ref: unresolved
+implementation_verification: pending
+implementation_verification_ref: unresolved
+implementation_diff_ref: unresolved
+release_gate: pending
+release_decision_ref: unresolved
+domain_risk_gate: pending
+domain_risk_decision_ref: unresolved
+assumption_review: pending
+assumption_risk_ref: unresolved
+accessibility_review: pending
+accessibility_risk_ref: unresolved
+independent_evaluation: pending
+evaluation_risk_ref: unresolved
+steps:
+  - order: 1
+    id: feature_intent
+    status: in_progress
+    completed_by: unresolved
+    evidence: PRODUCT.md#feature_intent
+  - order: 2
+    id: context_memory
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#context_memory
+  - order: 3
+    id: research_plan
+    status: pending
+    completed_by: unresolved
+    evidence: RESEARCH.md#research_plan
+  - order: 4
+    id: research_execution
+    status: pending
+    completed_by: unresolved
+    evidence: RESEARCH.md#research_execution
+  - order: 5
+    id: research_synthesis
+    status: pending
+    completed_by: unresolved
+    evidence: RESEARCH.md#research_synthesis
+  - order: 6
+    id: ux_model
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#ux_model
+  - order: 7
+    id: assumption_challenge
+    status: pending
+    completed_by: unresolved
+    evidence: REVIEW.md#assumption_challenge
+  - order: 8
+    id: interaction_model
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#interaction_model
+  - order: 9
+    id: information_architecture
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#information_architecture
+  - order: 10
+    id: annotated_wireframe
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#annotated_wireframe
+  - order: 11
+    id: design_language
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#design_language
+  - order: 12
+    id: component_reasoning
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#component_reasoning
+  - order: 13
+    id: state_generation
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#state_generation
+  - order: 14
+    id: accessibility
+    status: pending
+    completed_by: unresolved
+    evidence: REVIEW.md#accessibility
+  - order: 15
+    id: engineering_handoff
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#engineering_handoff
+  - order: 16
+    id: implementation_environment
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#implementation_environment
+  - order: 17
+    id: deployment_planning
+    status: pending
+    completed_by: unresolved
+    evidence: PRODUCT.md#deployment_planning
+  - order: 18
+    id: review_and_evaluation
+    status: pending
+    completed_by: unresolved
+    evidence: REVIEW.md#review_and_evaluation
+  - order: 19
+    id: release_decision
+    status: pending
+    completed_by: unresolved
+    evidence: REVIEW.md#release_decision

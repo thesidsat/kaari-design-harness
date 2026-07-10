@@ -12,23 +12,23 @@ cp -R "$ROOT/skills" "$TEST_ROOT/skills"
 cp -R "$ROOT/runtimes/claude" "$TEST_ROOT/runtimes/claude"
 
 sh "$TEST_ROOT/scripts/sync-runtimes.sh" >/dev/null
-test -f "$TEST_ROOT/.claude/agents/prototype-builder.md" || {
-  echo "runtime sync test did not establish the managed prototype agent" >&2
+test -f "$TEST_ROOT/.claude/agents/product-maker.md" || {
+  echo "runtime sync test did not establish the managed product-maker agent" >&2
   exit 1
 }
 
-user_file="$TEST_ROOT/.claude/skills/harness-orchestrator/user-notes.md"
+user_file="$TEST_ROOT/.claude/skills/kaari/user-notes.md"
 printf '%s\n' 'This file belongs to the user.' >"$user_file"
 
-rm "$TEST_ROOT/agents/prototype-builder.md"
-awk '$0 != "agent prototype-builder.md"' \
+rm "$TEST_ROOT/agents/product-maker.md"
+awk '$0 != "agent product-maker.md"' \
   "$TEST_ROOT/runtimes/claude/managed-names.txt" \
   >"$TEST_ROOT/runtimes/claude/managed-names.txt.next"
 mv "$TEST_ROOT/runtimes/claude/managed-names.txt.next" \
   "$TEST_ROOT/runtimes/claude/managed-names.txt"
 
 sh "$TEST_ROOT/scripts/sync-runtimes.sh" >/dev/null
-test ! -e "$TEST_ROOT/.claude/agents/prototype-builder.md" || {
+test ! -e "$TEST_ROOT/.claude/agents/product-maker.md" || {
   echo "runtime sync retained a retired Kaari-owned file" >&2
   exit 1
 }
@@ -52,12 +52,12 @@ outside_skill="$TEST_ROOT/outside-skill"
 directory_link_log="$TEST_ROOT/directory-link.log"
 prepare_runtime_repo "$directory_link_root"
 mkdir -p "$outside_skill"
-cp "$directory_link_root/.claude/skills/harness-prototype-sandbox/SKILL.md" "$outside_skill/SKILL.md"
+cp "$directory_link_root/.claude/skills/kaari/SKILL.md" "$outside_skill/SKILL.md"
 cp "$outside_skill/SKILL.md" "$outside_skill/SKILL.md.before"
-rm -rf "$directory_link_root/.claude/skills/harness-prototype-sandbox"
-ln -s "$outside_skill" "$directory_link_root/.claude/skills/harness-prototype-sandbox"
-rm -rf "$directory_link_root/skills/harness-prototype-sandbox"
-awk '$0 != "skill harness-prototype-sandbox"' \
+rm -rf "$directory_link_root/.claude/skills/kaari"
+ln -s "$outside_skill" "$directory_link_root/.claude/skills/kaari"
+rm -rf "$directory_link_root/skills/kaari"
+awk '$0 != "skill kaari"' \
   "$directory_link_root/runtimes/claude/managed-names.txt" \
   >"$directory_link_root/runtimes/claude/managed-names.txt.next"
 mv "$directory_link_root/runtimes/claude/managed-names.txt.next" \
@@ -79,11 +79,11 @@ file_link_root="$TEST_ROOT/file-link-repo"
 outside_agent="$TEST_ROOT/outside-agent.md"
 file_link_log="$TEST_ROOT/file-link.log"
 prepare_runtime_repo "$file_link_root"
-cp "$file_link_root/.claude/agents/prototype-builder.md" "$outside_agent"
+cp "$file_link_root/.claude/agents/product-maker.md" "$outside_agent"
 cp "$outside_agent" "$outside_agent.before"
-rm "$file_link_root/.claude/agents/prototype-builder.md"
-ln -s "$outside_agent" "$file_link_root/.claude/agents/prototype-builder.md"
-printf '%s\n' '# canonical source changed' >>"$file_link_root/agents/prototype-builder.md"
+rm "$file_link_root/.claude/agents/product-maker.md"
+ln -s "$outside_agent" "$file_link_root/.claude/agents/product-maker.md"
+printf '%s\n' '# canonical source changed' >>"$file_link_root/agents/product-maker.md"
 if sh "$file_link_root/scripts/sync-runtimes.sh" >"$file_link_log" 2>&1; then
   echo "runtime sync followed a managed file symlink while copying" >&2
   exit 1
@@ -100,18 +100,18 @@ cmp -s "$outside_agent" "$outside_agent.before" || {
 hardlink_root="$TEST_ROOT/hardlink-repo"
 outside_hardlink="$TEST_ROOT/outside-hardlink.md"
 prepare_runtime_repo "$hardlink_root"
-cp "$hardlink_root/.claude/agents/prototype-builder.md" "$outside_hardlink"
+cp "$hardlink_root/.claude/agents/product-maker.md" "$outside_hardlink"
 cp "$outside_hardlink" "$outside_hardlink.before"
-rm "$hardlink_root/.claude/agents/prototype-builder.md"
-ln "$outside_hardlink" "$hardlink_root/.claude/agents/prototype-builder.md"
-printf '%s\n' '# canonical hardlink test change' >>"$hardlink_root/agents/prototype-builder.md"
+rm "$hardlink_root/.claude/agents/product-maker.md"
+ln "$outside_hardlink" "$hardlink_root/.claude/agents/product-maker.md"
+printf '%s\n' '# canonical hardlink test change' >>"$hardlink_root/agents/product-maker.md"
 sh "$hardlink_root/scripts/sync-runtimes.sh" >/dev/null
 cmp -s "$outside_hardlink" "$outside_hardlink.before" || {
   echo "runtime sync overwrote an external hardlink target" >&2
   exit 1
 }
 grep -F '# canonical hardlink test change' \
-  "$hardlink_root/.claude/agents/prototype-builder.md" >/dev/null || {
+  "$hardlink_root/.claude/agents/product-maker.md" >/dev/null || {
   echo "runtime sync did not atomically replace the managed hardlink" >&2
   exit 1
 }
@@ -139,10 +139,10 @@ cmp -s "$outside_manifest" "$outside_manifest.before" || {
 
 upgrade_root="$TEST_ROOT/upgrade-collision-repo"
 upgrade_log="$TEST_ROOT/upgrade-collision.log"
-upgrade_user_file="$upgrade_root/.claude/skills/harness-orchestrator/future-resource.md"
+upgrade_user_file="$upgrade_root/.claude/skills/kaari/future-resource.md"
 prepare_runtime_repo "$upgrade_root"
 printf '%s\n' 'user-owned-content' >"$upgrade_user_file"
-printf '%s\n' 'new-kaari-content' >"$upgrade_root/skills/harness-orchestrator/future-resource.md"
+printf '%s\n' 'new-kaari-content' >"$upgrade_root/skills/kaari/future-resource.md"
 if sh "$upgrade_root/scripts/sync-runtimes.sh" >"$upgrade_log" 2>&1; then
   echo "runtime sync claimed an existing unlisted path for a new Kaari file" >&2
   exit 1
@@ -158,7 +158,7 @@ grep -Fqx 'user-owned-content' "$upgrade_user_file" || {
 
 metachar_root="$TEST_ROOT/project[copy]"
 prepare_runtime_repo "$metachar_root"
-test -f "$metachar_root/.claude/skills/harness-orchestrator/SKILL.md" || {
+test -f "$metachar_root/.claude/skills/kaari/SKILL.md" || {
   echo "runtime sync failed when the repository path contained regex metacharacters" >&2
   exit 1
 }

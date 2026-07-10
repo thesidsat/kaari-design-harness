@@ -8,7 +8,7 @@ structured state.
 
 ## First-exchange contract
 
-The discovery agent must learn, or explicitly mark unknown:
+The `product-maker` must learn, or explicitly mark unknown:
 
 - what the creator wants to build;
 - the user or buyer and the problem they experience;
@@ -44,4 +44,3 @@ Discovery can hand off when:
 
 Discovery must continue when the agent would otherwise invent domain rules, choose a
 product direction silently, or create a generic screen/workflow to hide uncertainty.
-

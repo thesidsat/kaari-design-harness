@@ -1,6 +1,8 @@
 id: insurance-internal-ops-v1
 title: Internal insurance operations case and document review
-status: experience_workflow
+format: legacy_pre_v2
+current_flow_valid: false
+status: migration_required
 mode: B
 requested_by: founder
 decision_owner: founder
@@ -21,8 +23,8 @@ domain:
 current_stage: annotated_wireframe
 current_artifact_id: technical-constraints-wireframe-v1
 current_artifact_version: 1
-stage_producer_id: ux-modeler
-stage_reviewer_id: founder
+stage_producer_id: product-maker
+stage_reviewer_id: product-critic
 implementation_contributors: []
 created_from: founder conversation
 next_gate: pending human approval

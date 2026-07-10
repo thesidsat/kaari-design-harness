@@ -4,11 +4,11 @@
 
 The initial way to train agents is to make the harness teachable and measurable:
 
-1. clear stage contracts;
-2. domain packs with authoritative context;
+1. a clear ordered flow and phase skills;
+2. a rigorous research/source suite;
 3. good and bad examples;
-4. structured review rubrics;
-5. deterministic validators;
+4. independent review rubrics;
+5. deterministic no-skip validation;
 6. traceable human decisions;
 7. regression suites.
 
@@ -20,8 +20,8 @@ memorizing one team's style.
 
 ### Contract checks
 
-Schema validity, required fields, artifact IDs, links, status transitions, provenance,
-and forbidden secret patterns.
+Canonical order, required evidence files, role separation, status transitions, source and
+decision provenance, and forbidden secret patterns.
 
 ### Domain checks
 
@@ -85,4 +85,3 @@ When a human edits or rejects output, capture:
 - whether the case should become a regression test.
 
 This classification prevents every failure from becoming another prompt paragraph.
-

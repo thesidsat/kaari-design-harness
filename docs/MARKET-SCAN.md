@@ -25,7 +25,7 @@ runner:
 
 1. adaptive first-exchange discovery;
 2. domain-agnostic core with optional domain overlays;
-3. generated agent team based on needs and risk;
+3. two stable roles with phase skills loaded from needs and risk;
 4. a durable source of truth from conversation to release;
 5. conversational approvals that become decision artifacts;
 6. anti-generic and domain-fit evaluations;
@@ -52,6 +52,5 @@ If the product can be described as "a better way to run multiple agents," it is 
 generic. A stronger description is:
 
 > Give a product creator one guided conversation that turns an idea into a domain-aware,
-> reviewable source of truth, then generate the right agent team and implementation
-> workflow for the work.
-
+> reviewable source of truth, then research, design, build, and independently evaluate it
+> through one non-skippable workflow.

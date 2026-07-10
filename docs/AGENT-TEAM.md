@@ -1,50 +1,34 @@
-# Dynamic Agent Team Generation
+# Two-role collaboration
 
-## Principle
+Kaari does not generate a cast of specialist personas. It uses two stable identities and
+loads specialist procedure through the skill for the current step.
 
-The harness generates a team for the work, not a permanent cast of personas. Agents are
-capabilities with a contract, not fictional employees.
+## Product maker
 
-## Team recipe
+The maker owns questions, research collection, synthesis options, UX/design production,
+engineering handoff, implementation, verification, and deployment planning. It retains
+continuity across phases but cannot approve its own product direction, stack, findings,
+or release.
 
-For every requested task, determine:
+## Product critic
 
-1. stages required;
-2. artifact owner for each stage;
-3. missing expertise;
-4. risk and blast radius;
-5. independent reviewers needed;
-6. human approvals required;
-7. stop conditions, budget, and maximum retries.
+The critic is a distinct identity with no implementation contribution. It challenges the
+research before step 5, owns assumption challenge at step 7, accessibility review at step
+14, full product evaluation at step 18, and release evidence at step 19. It reports
+findings; the maker corrects them; the critic rechecks.
 
-The output is a team plan with agent IDs, inputs, outputs, tools, permissions, and
-handoff rules. The plan itself is an artifact and can be approved in conversation.
+## Human owners
 
-## Example capability set
+Humans choose product direction, production implementation environment, serious risk
+acceptance, and release. They are authorities in the workflow, not simulated agents.
 
-```text
-discovery       → context record and intake brief
-research        → needs, evidence, and unknowns
-domain-analysis → vocabulary, rules, workflows, and risk questions
-experience      → options, flows, and information architecture
-systems         → reuse, boundaries, and component contracts
-implementation  → architecture, code, stories, and tests
-review          → code, accessibility, security, and quality findings
-evaluation      → regression, task, domain, and anti-generic checks
-release         → rollout, rollback, documentation, and readiness
-```
+## Runtime mapping
 
-Do not invoke all capabilities for every task. The team generator must state why each
-capability is included and what evidence allows it to stop.
+- Codex: use its available delegation mechanism with `agents/product-maker.md` and
+  `agents/product-critic.md`.
+- Claude Code: mirror those files under `.claude/agents/`.
+- Other runtimes: map the same two identities and preserve separation.
 
-## Cross-runtime adapter contract
-
-Each runtime maps the same team plan to its native surface:
-
-- `AGENTS.md`, `skills/`, and `agents/` for Codex and compatible coding agents;
-- `.claude/agents/` and `.claude/skills/` for Claude Code;
-- project instructions and rules for Claude Code, Cursor, and similar tools;
-- API-defined agents, tools, sessions, and handoffs for SDK runtimes;
-- a provider-neutral file protocol for custom or local models.
-
-The artifact envelope, approval record, and trace format remain runtime-independent.
+Skills may call tools or use temporary subagents internally for parallel research, but
+those workers are execution details. They do not become new public roles, decision owners,
+or lifecycle stages.

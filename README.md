@@ -1,156 +1,143 @@
-# Kaari: Design Harness
+# Kaari Design Harness
 
-Kaari is an open-source, reusable skills-and-agents harness for Codex, Claude Code, and other
-Markdown-based agent runtimes.
+Kaari is a product-design research, reasoning, implementation, and review harness made of
+Markdown agents and skills. It works with Codex, Claude Code, and other runtimes that can
+load the same files.
 
-This is not a Python library and it is not another UI generator. It is the thinking layer
-before UI generation: a repeatable product-design operating system that helps agents
-understand the product, challenge assumptions, model the complete experience, and hand
-off production-ready reasoning.
+The architecture is intentionally small: **2 agents, 5 skills, 19 mandatory steps**.
+It replaces specialist-agent ceremony with deeper research, inspectable product decisions,
+actual implementation evidence, and an independent critic.
 
-## Two runtime surfaces
+## Two agents
 
-Kaari exposes only **agents** and **skills** to Codex, Claude Code, and compatible
-runtimes. Agents define identity, permissions, tools, ownership, and stop/escalation
-behavior. Skills define reusable procedures, contracts, references, templates, and
-validation. Work items, artifacts, reviews, and decisions are durable state produced by
-those surfaces, not a third extension mechanism.
+- `product-maker` discovers, researches, designs, builds, and verifies.
+- `product-critic` independently challenges assumptions, accessibility, implementation,
+  and release evidence.
 
-The orchestrator is itself a skill. Its bundled lifecycle registry and control-plane
-validator coordinate the other agents and skills without introducing a framework-specific
-runtime or duplicating the lifecycle in prompts.
+Humans remain the product, technical, risk, and release decision owners.
 
-For single-prompt dogfood work, the `prototype-builder` agent and
-`harness-prototype-sandbox` skill may create an isolated, expiring, non-production build
-as evidence while the current human gate stays open. This pair never advances the
-lifecycle or substitutes a provisional stack for the later framework decision.
+## Five skills
 
-## The complete lifecycle
+- `kaari` — flow, intake, context, assumptions, state, and human gates;
+- `product-research` — research plan, browser/source suite, synthesis, and direction options;
+- `product-design` — UX model through accessibility;
+- `product-build` — engineering handoff, environment approval, implementation,
+  verification, and deployment planning;
+- `product-review` — independent evaluation and release decision preparation.
 
-The versioned lifecycle is defined only in
-`skills/harness-orchestrator/references/lifecycle.yaml`. That registry contains every
-stage, primary agent and skill IDs, required capability, artifact, reviewer policy,
-human-gate policy, and transition
-from feature intent through implementation, deployment planning, independent review,
-evaluation, and the human release decision.
+The canonical routes live in
+[`skills/kaari/references/flow.yaml`](skills/kaari/references/flow.yaml). Skills keep their
+`SKILL.md` entry point compact and load detailed methods from `references/` only when the
+current step needs them.
 
-`skills/harness-orchestrator/references/control-plane.md` defines how the registry is
-interpreted, including the framework-choice matrix and the rule that deployment planning
-cannot authorize production deployment. The harness produces artifacts and gate records
-throughout, so the next agent does not reconstruct decisions from chat history.
+## Complete flow
 
-## What it covers
+1. Feature intent
+2. Context memory
+3. Research plan
+4. User, sector, competitor, product-flow, and visual research
+5. Research synthesis and human direction gate
+6. UX model
+7. Independent assumption challenge
+8. Interaction model
+9. Information architecture
+10. Project-specific annotated wireframe
+11. Design language
+12. Component reasoning
+13. State generation
+14. Independent accessibility review
+15. Engineering handoff
+16. Implementation environment approval, then implementation and verification
+17. Deployment planning
+18. Independent review and evaluation
+19. Named-human release decision
 
-- feature intent: problem, user jobs, pain points, business goals, metrics, and constraints;
-- UX modeling: happy path, errors, empty, loading, success, failure, validation, offline,
-  permission, and recovery states;
-- assumption challenge: unnecessary steps, login, modal versus page, friction, and simpler options;
-- interaction design: hover, focus, keyboard, touch, animation, undo, retry, and optimistic updates;
-- information architecture: hierarchy, grouping, navigation, search, and progressive disclosure;
-- project-specific wireframes: neutral black-and-white layouts with arrows connecting
-  technical questions and constraints to the exact UI regions they affect;
-- design language: mood, typography, spacing, density, radius, motion, and iconography;
-- component reasoning: why a table, card, accordion, tab, wizard, or search is appropriate;
-- accessibility: ARIA, keyboard flow, focus order, contrast, screen readers, reduced motion,
-  touch targets, and cognitive load;
-- engineering handoff: application structure, state machine, API contracts, events, analytics,
-  flags, performance, privacy, and testing scenarios;
-- implementation environment: existing or greenfield stack, React/Next.js, Angular,
-  Vue/Nuxt, Svelte/SvelteKit, native/mobile alternatives, language and versions, styling,
-  state/data tools, package manager, repository conventions, and testing stack;
-- deployment: hosting provider, environments, CI/CD, secrets, domains, migrations,
-  observability, rollout, smoke tests, rollback, incidents, and operational ownership;
-- design review mode: independent critique, adversarial cases, user validation questions,
-  and human approval gates;
-- context memory: product vision, JTBD, IA, design system, brand language, constraints,
-  APIs, decisions, analytics, feedback, and accessibility expectations.
+Step 16 has two ordered checkpoints because a build harness cannot jump from choosing a
+framework to planning deployment: 16a is the technical-owner environment decision; 16b is
+the actual build and its evidence.
 
-## Repository shape
+`skills/kaari/scripts/check-flow.sh` rejects a run that reorders or skips steps, completes
+a later step before an earlier one, leaves a completed step on untouched template evidence,
+uses the wrong maker/critic identity, self-approves a human gate, omits research or critic
+evidence, writes early code in an isolated run, or claims implementation without files and
+verification.
+
+## Research before design
+
+The research skill runs five tracks or records why one genuinely does not apply:
+
+- users and their work;
+- sector, domain, jurisdiction, policy, and operating context;
+- direct, indirect, substitute, and analogous products;
+- complete observed product flows, including permissions, failure, recovery, support,
+  offline, and service handoffs;
+- visual references from multiple independent sources, synthesized into at least three
+  distinct territories.
+
+Every claim has a dated source, class, applicability, confidence, limitations, and
+access/copyright notes. Primary authority, validated research, observed product behavior,
+visual inspiration, and AI-generated hypotheses stay separate. The named human selects
+the product and visual direction at step 5; an agent cannot choose it merely to keep moving.
+
+## Minimal run evidence
+
+Kaari does not require one file per stage. A run uses:
 
 ```text
-AGENTS.md                         operating contract and end-to-end gates
-agents/                           canonical reusable agent roles
-skills/                           canonical reusable SKILL.md capabilities
-.claude/agents/                   Claude Code agent mirror
-.claude/skills/                   Claude Code skill mirror
-runtimes/codex/                   Codex loading instructions
-runtimes/claude/                  Claude Code loading instructions
-templates/                        work-item, domain-pack, and design-system templates
-schemas/                          artifact contract examples
-examples/                         isolated, removable trial material
-docs/                             flow, runtime, domain, governance, and contribution docs
-scripts/sync-runtimes.sh          refresh Claude mirrors from canonical files
-LICENSE                           Apache-2.0
+KAARI-RUN.yaml   ordered state and human gate results
+PRODUCT.md       living product, design, engineering, and build record
+RESEARCH.md      research plan, observations, synthesis, options
+SOURCES.yaml     claim-level source and product/design observation register
+REVIEW.md        assumption, accessibility, implementation, and release review
+<product code>   the actual implementation and rerunnable checks
 ```
 
-## Use with Codex
+Copy the templates from `skills/kaari/assets/` and `skills/product-research/assets/`, then
+start with the `kaari` skill. A build request never bypasses earlier steps; blocked steps
+remain current and later steps remain pending.
 
-1. Copy `AGENTS.md` into the project root or ask Codex to read it.
-2. Copy `skills/` into `$CODEX_HOME/skills/` for reusable global skills, or keep them in
-   the project for local use.
-3. Keep `agents/` in the project and ask `harness-orchestrator` to select the right roles.
-4. Store the work item's context, artifacts, decisions, reviews, and evaluations in the repo.
+## Install in Codex
 
-See [runtimes/codex/README.md](runtimes/codex/README.md).
+Read [`AGENTS.md`](AGENTS.md), then make the five directories under `skills/` available as
+project or user skills. Keep the two role files under `agents/` available for delegation.
+See [`runtimes/codex/README.md`](runtimes/codex/README.md).
 
-## Use with Claude Code
+## Install in Claude Code
 
-The repository includes `.claude/skills/` and `.claude/agents/` mirrors. Copy `AGENTS.md`
-into the project root, then start with the `harness-orchestrator` agent. If canonical files
-change, run:
+Run:
 
-```bash
+```sh
 sh scripts/sync-runtimes.sh
 ```
 
-See [runtimes/claude/README.md](runtimes/claude/README.md).
+This refreshes the managed `.claude/agents/` and `.claude/skills/` mirrors while preserving
+unmanaged user files. See [`runtimes/claude/README.md`](runtimes/claude/README.md).
 
-## Domain-agnostic by design
+## Verify the package
 
-The core does not preload SaaS, finance, banking, insurance, healthcare, or dashboard
-patterns. It discovers the product and domain first. Optional domain packs are loaded only
-after discovery and remain isolated from the core. The insurance material under
-`examples/` is a removable trial, not a default instruction.
-
-## Company design systems
-
-Companies can provide a Figma link/export, Storybook URL, tokens, component inventory,
-CSS variables, screenshots, accessibility rules, documentation, or frontend components.
-The harness records provenance and maps the system after workflow reasoning. It does not
-turn a company system into a generic wireframe or silently approve a shared-system change.
-See [docs/COMPANY-DESIGN-SYSTEM-IMPORT.md](docs/COMPANY-DESIGN-SYSTEM-IMPORT.md).
-
-The harness does not ship one reusable blank wireframe. Each work item generates its own
-neutral black-and-white annotated wireframe from the approved workflow, information
-architecture, states, permissions, data sources, and technical constraints. This keeps
-the wireframe specific to the product instead of becoming another generic dashboard.
-
-## Start a work item
-
-```bash
-cp -R templates/work-item ./work-items/my-product
+```sh
+sh scripts/check-package.sh
 ```
 
-Then ask the orchestrator to run the flow and write artifacts under that work item. The
-minimum first artifacts are `artifacts/feature-intent.md` and `context/context-record.yaml`.
+The package remains dependency-free and contains no Python implementation. Shell helpers
+only validate routing, state order, and runtime mirrors; the substantive work lives in the
+agents, skills, research, product, code, and independent review.
 
-## See Kaari applied
+## Example
 
-The isolated insurance example includes a complete responsive visual prototype generated
-from the approved workflow, annotated constraints, design language, component reasoning,
-state matrix, accessibility review, and evaluation:
+The insurance example is isolated trial material, not default context or trusted domain
+guidance. It includes a responsive prototype for visual inspection:
 
 [Open the Alder Claims Desk example](examples/insurance-internal-ops-v1/prototype/README.md)
 
 ![Alder Claims Desk completeness review](examples/insurance-internal-ops-v1/prototype/preview.png)
 
-## Governance
+## Boundaries
 
-This package is licensed under Apache-2.0. Read [CONTRIBUTING.md](CONTRIBUTING.md),
-[SECURITY.md](SECURITY.md), and [CHECKLISTS.md](CHECKLISTS.md) before contributing.
+Kaari does not certify legal, medical, financial, safety, privacy, security, or accessibility
+compliance. It does not deploy production systems. It organizes evidence, exposes
+uncertainty, builds only after the technical gate, and leaves consequential decisions to
+named humans.
 
-## What this project will not claim
-
-It is not an autonomous product manager, a compliance certification tool, a substitute
-for domain experts, or a promise that one prompt safely generates production software.
-It makes the reasoning, uncertainty, evidence, and human decisions inspectable.
+Licensed under Apache-2.0. See [`CONTRIBUTING.md`](CONTRIBUTING.md),
+[`SECURITY.md`](SECURITY.md), and [`CHECKLISTS.md`](CHECKLISTS.md).

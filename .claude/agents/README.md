@@ -1,4 +1,5 @@
 # Agent mirror
 
-Generated copies of Kaari's two canonical roles live here. Edit `agents/product-maker.md`
-or `agents/product-critic.md`, then run `scripts/sync-runtimes.sh`.
+Claude Code adapters for Kaari's two canonical roles live here. The critic adapter selects
+`opus`; its role and instructions otherwise mirror `agents/product-critic.md`. Edit the
+canonical roles first, then deliberately refresh these adapters.

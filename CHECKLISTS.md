@@ -1,134 +1,88 @@
 # Harness checklists
 
-These gates apply across all domains and runtimes. Domain-specific references add stricter
-checks; they cannot remove these baselines.
+These are judgment prompts for makers, critics, and decision owners. They are not a shell
+gate and do not replace inspection of the evidence or product.
 
-## Flow integrity gate
+## Process integrity
 
 - [ ] `KAARI-RUN.yaml` contains all 19 canonical steps in order.
-- [ ] Exactly the first incomplete step is active; no later step is complete.
-- [ ] The evidence file for every completed step has its matching completed section marker
-  and `completed_by` is the canonical maker/critic identity.
-- [ ] `product-maker` and `product-critic` are distinct identities.
-- [ ] Every critic checkpoint has a fresh runtime receipt with distinct agent/task ID,
-  validator-computed input digest, configured model, ordered timestamps, local imported
-  result, and hook/child-thread runtime verification.
-- [ ] Execution mode, revision, authority source, scope, ceiling, and effective step are recorded.
-- [ ] A mode switch is prospective and preserves completed decision authority.
-- [ ] `skills/kaari/scripts/check-flow.sh <work-root>` passes.
+- [ ] Completed steps form a contiguous prefix, followed by the current step and pending work.
+- [ ] The five living evidence files exist.
+- [ ] Every required critic review has a fresh runtime task ID distinct from the maker and
+  from earlier critic tasks.
+- [ ] Review outcomes and open critical/major findings agree with progress.
+- [ ] Direction, design-readiness, environment, and terminal decisions use the authority
+  required by the mode active at that step.
+- [ ] Final production begins only after the environment decision and is verified before
+  step 17.
+- [ ] The run does not claim production publishing or deployment.
+- [ ] The progress record truthfully reflects the evidence and decisions.
 
-## Intake gate
+## Discovery and research
 
-- [ ] Problem is stated independently from the requested solution.
-- [ ] Target users, stakeholders, and affected non-users are named.
-- [ ] Business goal and user goal are separate.
-- [ ] Facts, assumptions, unknowns, constraints, and non-goals are labeled.
-- [ ] At least three candidate success metrics are proposed.
-- [ ] Domain, jurisdiction, risk tier, and decision owner are recorded.
+- [ ] The problem, intended outcome, users, affected non-users, user goal, business goal,
+  constraints, risk, jurisdiction, and decision owners are clear.
+- [ ] Facts, assumptions, unknowns, constraints, and non-goals remain distinguishable.
+- [ ] Research questions are tied to decisions.
+- [ ] User, sector/domain, competitor, complete product-flow, visual, and interface-system
+  research all ran.
+- [ ] Consequential claims trace to dated, applicable sources with limitations visible.
+- [ ] Pivotal claims are triangulated; high-stakes claims use current primary authority and
+  qualified human review.
+- [ ] Visual references include actual product observation and produce materially different
+  rendered territories rather than copied compositions or prose-only moodboards.
+- [ ] `awesome-design-md`, if used, supplied only relevant leads and was not treated as
+  independent triangulation.
+- [ ] A fresh critic challenged the synthesis before the direction decision.
 
-## Context gate
+## Design
 
-- [ ] A context record captures what is known about the product and domain.
-- [ ] A domain pack is selected and versioned only when one is needed or explicitly requested.
-- [ ] User roles, permissions, terminology, lifecycle states, and critical objects are known.
-- [ ] Applicable regulations, policies, safety constraints, and data sensitivity are listed.
-- [ ] Unknown or disputed rules are routed to a domain steward.
-- [ ] Missing domain context is visible; no generic fallback conceals it.
+- [ ] The UX model covers actors, objects, lifecycles, permissions, workflows, and handoffs.
+- [ ] Interaction and information architecture arise from the product rather than a default shell.
+- [ ] Project-specific annotated wireframes cover every promised surface: intended formats
+  and sequences for static work, and the same critical workflow at wide/narrow layouts for
+  interactive work.
+- [ ] The interface-system specification is sourced and product-specific.
+- [ ] A rendered specimen and representative high-fidelity output for every materially
+  different promised class/channel make the system inspectable before final production.
+- [ ] Components and states follow real tasks, data, semantics, errors, and recovery.
+- [ ] Accessibility was reviewed independently and unresolved critical/major findings block progress.
 
-## Artifact gate
+For design readiness, the critic inspects the rendered work and answers:
 
-- [ ] Artifact uses the canonical schema or template.
-- [ ] Inputs, outputs, owner, reviewer, status, and evidence are present.
-- [ ] Trace links connect requirements → decisions → implementation → tests.
-- [ ] Open questions are explicit and assigned.
-- [ ] Version and provenance are recorded.
+- [ ] Does it fit the brief, users, constraints, and selected direction?
+- [ ] Is the promised output demonstrated convincingly, with no placeholder standing in
+  for the product's core value?
+- [ ] Does it show credible benchmark-aware craft in hierarchy, composition/rhythm,
+  typography, imagery/content, and channel fit while remaining specific and original?
+- [ ] Is it free of visible defects?
+- [ ] Does the composition or workflow remain coherent across intended formats and
+  wide/narrow layouts where applicable?
+- [ ] Are accessibility and trust handled credibly?
 
-## Research gate
+Any unchecked answer means `changes_required`, followed by maker revision and a fresh
+critic recheck.
 
-- [ ] Discovery unknowns are converted into research questions tied to decisions.
-- [ ] Research depth, jurisdiction, date horizon, methods, owners, and stop conditions are set.
-- [ ] User, sector, competitor, product-flow, visual, and interface-system tracks ran.
-- [ ] Every claim traces to a source register with date, class, applicability, confidence,
-  limitations, and access/copyright notes.
-- [ ] Primary evidence, validated research, observed product references, visual inspiration,
-  and AI-generated material remain separate.
-- [ ] Pivotal claims are triangulated; regulatory, safety, clinical, and policy claims use
-  current primary authority and qualified human review.
-- [ ] Competitors include direct, indirect, substitute, and analogous approaches; complete
-  flows include errors, recovery, support, permissions, and offline/service handoffs.
-- [ ] Visual references span multiple independent sources and yield at least three distinct
-  source-bound rendered territory boards instead of prose or one copied composition.
-- [ ] The complete pinned 74-ID Awesome DESIGN.md manifest was passed and dispositioned;
-  at least six entries across three contexts were deep-read, digest-registered, and treated
-  as one secondary publisher rather than independent triangulation.
-- [ ] Each territory binds direct observed-product evidence and records comparable design
-  DNA, evidence-derived composition variance/motion intensity/visual density, a distinct
-  structural fingerprint, and adopt/adapt/reject differences from every selected reference;
-  every selected secondary corpus entry carries its mapped underlying source and observation.
-- [ ] Interface-system research uses at least three independent sources and records concrete
-  wide/narrow/state evidence for typography, grid, spacing/density, mobile IA, forms/errors,
-  disclosure/FAQ, trust/proof, accessibility, and token relationships.
-- [ ] Contradictions, negative evidence, stale sources, and inaccessible areas are visible.
-- [ ] The step-5 decision has valid mode-specific authority, actor, scope, rationale, and evidence.
+## Production and evaluation
 
-## Quality gate
+- [ ] The handoff defines actual deliverables, channels/viewports, formats, assets, owners,
+  production constraints, and only the technical contracts the work needs.
+- [ ] The environment decision follows existing source/design/repository evidence or a
+  comparison of viable greenfield options.
+- [ ] Static outputs are inspected in their intended channel; interactive outputs cover
+  critical behavior, meaningful states, errors, recovery, responsive behavior, and accessibility.
+- [ ] Relevant export, render, channel-preview, build, behavior, performance/file-weight,
+  and accessibility checks are reproducible.
+- [ ] The critic inspects every actual deliverable, operates interactive work, and verifies
+  corrected findings.
+- [ ] User-facing surfaces contain no harness IDs, fixtures, state labs, or debug controls.
+- [ ] Publishing/handoff/deployment planning covers approvals, access, source/export files,
+  preview, analytics, support, withdrawal/rollback, and relevant operations without execution.
 
-- [ ] At least one independent specialist review ran.
-- [ ] Distinct inspectable wide and narrow SVG wireframes visibly cover shared flow/state IDs
-  and numbered constraints; descriptions, comments, hidden groups, and zero-size geometry do not count.
-- [ ] Wide and narrow raster captures bind the exact SVG digest, viewport, and render tool.
-- [ ] PNG evidence decodes to the claimed dimensions, has visible nonblank pixels, contains
-  no trailing bytes, and is pixel-distinct wherever materially different output is claimed.
-- [ ] A sourced interface-system specification has the required concrete sections, stable
-  rule/pattern/decision IDs, and a visible responsive HTML specimen plus source-bound raster
-  capture covering the core patterns.
-- [ ] A representative high-fidelity product screen is rendered wide and narrow; it is not
-  a component gallery, debug lab, or renamed generic card grid.
-- [ ] The selected palette/type/spacing/grid/shape/icon/imagery/motion/component system is
-  locked before screen expansion; proof integrity and fake-chrome checks are recorded.
-- [ ] Interface-system specimen and representative product evidence each have separate
-  decoded wide/narrow captures; autonomous mode preserves a hashable first-pass archive.
-- [ ] Human-gated design readiness names the exact package, or autonomous mode has an
-  initial critic `changes_required`, a maker revision, and a fresh critic recheck with all
-  eight visual-quality dimensions at 4/5 or better.
-- [ ] Critic receipts bind computed input digests to exact nonempty outcomes, findings, and
-  runtime transcript references; first-pass completion precedes recheck start and decisions
-  cannot predate their required critic evidence.
-- [ ] Critical and major findings are resolved or escalated.
-- [ ] User-critical paths have behavior-level tests.
-- [ ] Meaningful states have stories or fixtures: default, loading, empty, error,
-  permission-denied, success, and recovery where applicable.
-- [ ] Accessibility, responsive behavior, privacy, and security implications were reviewed.
-- [ ] Browser evaluation includes full-page captures and DOM overflow/overlap/reflow checks
-  at 320, 390, 768, and 1440 CSS-pixel widths, plus performed critical outcomes.
-- [ ] Product UI contains no visible harness IDs, fixture labels, state labs, or QA controls.
-- [ ] The critic's negative sweep found no unresolved generic structural fingerprint,
-  single-brand imitation, fabricated proof, arbitrary token drift, fake chrome, or
-  design-to-code drift.
-- [ ] Evaluation results meet the domain pack thresholds.
+## Terminal decision
 
-## Release gate
-
-- [ ] Build, typecheck, lint, tests, and evaluation suite pass.
-- [ ] The implementation entry is visible working UI, and verification/evaluation bind the
-  required behavior/state IDs, viewports, accessibility evidence, commands, and finding recheck.
-- [ ] Implementation verification compares structure, typography, spacing/density,
-  component language, section rhythm, tokens, and responsive recomposition to the exact
-  approved step-11 package; material design drift is resolved or reopens design readiness.
-- [ ] Environment variables and data boundaries are documented.
-- [ ] Observability, audit events, and analytics are mapped to user actions.
-- [ ] Rollback, migration, feature-flag, and incident paths are documented.
-- [ ] Documentation and changelog match the public contract.
-- [ ] Human-gated mode records ready / hold / partial rollout, or autonomous mode records
+- [ ] Critical and major findings are resolved or handled by an allowed named-human decision.
+- [ ] Human-gated mode records `ready`, `hold`, or `partial_rollout`; autonomous mode records
   only `non_production_only`.
-- [ ] Production release after autonomous work ratifies its research, design, and technical decisions.
-
-## Open-source gate
-
-- [ ] License, contribution guide, code of conduct, security policy, and support policy exist.
-- [ ] Examples are runnable without private credentials.
-- [ ] Domain pack claims distinguish guidance from legal, medical, financial, or safety advice.
-- [ ] No customer data, secrets, private prompts, or proprietary evaluation fixtures are committed.
-- [ ] Changes to core schemas and pack contracts have migration notes.
-- [ ] `scripts/check-package.sh` validates required skills, agents, runtime mirrors,
-  examples, and the no-Python package boundary before release.
+- [ ] Any production use of autonomous work has named-human ratification of relevant earlier decisions.
+- [ ] Production publishing and deployment remain outside Kaari.

@@ -1,33 +1,31 @@
 ---
 name: product-build
-description: Turn a mode-resolved Kaari design into an engineering handoff, a mode-specific implementation environment decision, verified implementation, and deployment plan. Use only for ordered steps 15-17 after research, wireframes, interface-system readiness, states, and accessibility evidence are complete.
+description: Turn a mode-resolved Kaari design into a production handoff, an environment decision, verified deliverables, and a channel-appropriate publishing or deployment plan. Use only for ordered steps 15–17 after design readiness, states, and accessibility review are complete.
 ---
 
 # Product build
 
-This skill owns steps 15–17. It does not choose product direction and it never treats
-deployment planning as permission to deploy.
-
-## Required references
+This skill owns steps 15–17. It does not choose product direction or treat deployment
+planning as permission to deploy.
 
 - Step 15: read `references/engineering-handoff.md`.
 - Step 16: read `references/implementation-environment-and-build.md`.
 - Step 17: read `references/deployment-planning.md`.
 
-Work only on the current step in `KAARI-RUN.yaml` and update the matching section of
-`PRODUCT.md`. If a required design decision or state is missing, return to that unresolved
-step instead of encoding an assumption in code.
+Work only on the current step in `KAARI-RUN.yaml` and update the corresponding evidence in
+`PRODUCT.md`. If a pivotal product, design, state, or accessibility decision is missing,
+return to its owning step instead of encoding an assumption in code.
 
-Step 16 is intentionally split: compare and record the environment at 16a, resolve it by
-the active execution mode, then implement and verify at 16b. Autonomous selection remains
-non-production. No workspace change may precede the valid decision, and step 17 cannot
-begin on environment documentation alone.
+Step 16 has two ordered parts: decide the production environment using the authority
+required by the active mode, then create and verify the deliverables. The environment may
+be a design/export workflow for static social content or a code/runtime stack for an
+interactive prototype. Do not assume a framework. Autonomous selection remains
+non-production.
 
-Implementation stays bound to the locked step-11 direction. Before completing 16b, compare
-the running slice to the approved wide/narrow captures and record design fidelity for
-structure, typography, spacing/density, component language, section rhythm, tokens, and
-responsive recomposition. Material drift reopens design readiness; it is not implementation
-polish the maker may silently choose.
+Keep production faithful to the passed step-11 direction. Compare the actual exported
+assets or running prototype with the approved representative work, including hierarchy,
+typography, spacing, content, image treatment, states, trust, and responsive behavior where
+applicable. Material drift reopens design readiness.
 
-Ask `product-critic` for independent step-18 review after deployment planning; do not
-self-review or mark release ready.
+After deployment planning, launch a fresh `product-critic` for step 18. Do not self-review,
+mark release ready, or deploy production.

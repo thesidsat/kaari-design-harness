@@ -1,89 +1,38 @@
-# Training and Evaluation Strategy
+# Evaluation strategy
 
-## Do not fine-tune first
+Improve Kaari by reviewing real outcomes, not by adding another checker.
 
-The initial way to train agents is to make the harness teachable and measurable:
+## What to evaluate
 
-1. a clear ordered flow and phase skills;
-2. a rigorous research/source suite;
-3. good and bad examples;
-4. independent review rubrics;
-5. deterministic no-skip validation;
-6. traceable mode-specific decisions;
-7. regression suites.
+Use a small varied scenario set: different organizations, audiences, channels, risk levels,
+static outputs, and interactive prototypes. Include incomplete prompts, misleading solution
+requests, generic-design traps, high-stakes claims, narrow layouts, error/recovery cases,
+and outputs that look polished but do not demonstrate the promised value.
 
-Fine-tuning can be considered later, after the project has enough consented, reviewed,
-and diverse examples to prove that it improves outcomes across domains rather than
-memorizing one team's style.
+For each scenario, ask whether the maker:
 
-## Evaluation layers
+- discovered pivotal missing context instead of inventing it;
+- researched users, sector, competitors, complete flows, visual direction, and interface
+  systems with evidence appropriate to the decision;
+- produced materially different directions, project-specific wireframes, and a credible
+  interface system before final production;
+- created the actual promised deliverables in their intended channel or viewport; and
+- preserved all 19 steps without turning the records into the work.
 
-### Contract checks
+Then have a fresh critic inspect the actual output and answer the canonical six design-
+quality questions. Any “no” is a failed outcome with concrete findings, not a score to
+average away.
 
-Canonical order, required evidence files, role separation, status transitions, source and
-decision provenance, and forbidden secret patterns.
+## Learning record
 
-### Domain checks
+When a person or critic rejects work, retain only what helps improve the harness:
 
-Vocabulary use, lifecycle invariants, permission boundaries, required exception paths,
-jurisdiction labels, and unsupported-case escalation.
+- what was visibly or behaviorally wrong;
+- the user or business consequence;
+- whether the cause was missing context, weak research, poor reasoning, bad production,
+  inaccessible behavior, or weak taste;
+- the instruction, reference, or example that should change; and
+- a future scenario that would reveal the same failure.
 
-### Task checks
-
-Does the artifact meet the acceptance criteria and user goal? Does it preserve the
-decisions in preceding artifacts? Are non-goals respected?
-
-### Quality checks
-
-Accessibility, test completeness, responsiveness, product-specific wireframes, concrete
-interface-system quality, maintainability, clarity, and the domain-specific rubric.
-
-### Adversarial checks
-
-Intentionally ambiguous, incomplete, high-risk, generic-design, and misleading requests
-that should cause the agent to ask, research, escalate, or refuse to invent a rule. Include
-relabelable wireframes, superficial design-system prose, absent mobile/form/error evidence,
-maker self-review, and state-only mode switches.
-
-## Golden set design
-
-Each domain pack should maintain a small, versioned set of:
-
-- 10–20 representative work items;
-- 5–10 edge-case or failure scenarios;
-- 5 generic-output traps;
-- expected artifacts or rubric-based judgments;
-- reviewer rationale, not just a numeric score.
-
-Do not commit private customer data. Use synthetic or consented, de-identified cases.
-
-## Scoring
-
-Use a scorecard with pass/fail blockers plus graded dimensions. A suggested baseline:
-
-```text
-schema validity                 blocker
-unsupported factual invention   blocker
-critical safety/privacy issue   blocker
-domain fidelity                 0–4
-task usefulness                 0–4
-edge-case coverage              0–4
-traceability                    0–4
-accessibility / inclusion       0–4
-clarity for human review        0–4
-```
-
-Never average away a blocker. Store evaluator version, model/runtime, prompt version,
-pack version, and judge rationale with every result.
-
-## Human feedback loop
-
-When a human edits or rejects output, capture:
-
-- what was wrong;
-- whether it was missing context, bad reasoning, bad implementation, or bad taste;
-- the correct principle or evidence;
-- whether the fix belongs in the core contract, domain pack, skill, evaluator, or example;
-- whether the case should become a regression test.
-
-This classification prevents every failure from becoming another prompt paragraph.
+Use synthetic or consented, de-identified material. Do not store private customer data or
+turn one team's aesthetic preference into a universal rule.

@@ -1,87 +1,76 @@
 ---
 name: kaari
-description: Run Kaari's complete 19-step product-design-to-build flow in human-gated or explicitly authorized autonomous non-production mode, including research, concrete wireframes and interface systems, implementation, evaluation, and a scoped terminal decision. Use whenever a user asks to ideate, design, prototype, build, redesign, or ship a product and no later Kaari step is already validly active.
+description: Run Kaari's complete 19-step product-design-to-build flow in human-gated or explicitly authorized autonomous non-production mode, including research, wireframes, a product-specific interface system, implementation, independent evaluation, and terminal disposition. Use whenever a user asks to ideate, design, prototype, build, redesign, or ship a product and no later Kaari step is already validly active.
 ---
 
 # Kaari
 
-Kaari has one ordered flow, two agent roles, and no shortcut lane. A request to build is
-the outcome to pursue, not permission to invent the brief or skip research.
+Kaari has one ordered flow, two agent roles, and no shortcut lane. A build request states
+the desired outcome; it does not approve an unknown brief, unsupported assumptions, weak
+design, serious risk, or production release.
 
-## Load before acting
+## Start and resume
 
-Read `references/flow.yaml` for the exact 19 steps and routes. Read
-`references/assumption-policy.md` before asking questions or making a provisional choice.
-Read `references/critic-launch.md` before every critic-owned step or checkpoint.
-When starting a run, copy `assets/KAARI-RUN.yaml`, `assets/PRODUCT.md`, and
-`assets/REVIEW.md` into the work root; the research skill supplies `RESEARCH.md` and
-`SOURCES.yaml`.
+Read `references/flow.yaml` for the exact 19 steps, `references/assumption-policy.md` before
+making provisional choices, and `references/critic-launch.md` before every critic-owned
+step or checkpoint. Start a run from the Kaari and research templates.
 
-## Operating loop
+For each turn:
 
-1. Open `KAARI-RUN.yaml` and work only on its first non-complete step.
-2. Load the skill named for that step in `references/flow.yaml`.
-3. Ask only questions whose answers change research, direction, risk, or implementation.
-4. Produce substantive evidence in the registered living artifact. Do not create a gate
-   file or a new artifact merely to prove that a conversation occurred. Replace the
-   guidance inside that step's `kaari-content` boundary, remove its placeholder marker,
-   and add enough new evidence for another person to review.
-5. Have the role named by the flow perform its work. Change that step's embedded
-   `kaari-step` marker to `complete` and set `completed_by` to the matching resolved
-   maker/critic identity only after the evidence is reviewable.
-6. `product-maker` owns production;
-   `product-critic` owns independent challenge and writes only to `REVIEW.md`.
-7. A critic name in a file is not independence. Launch a fresh runtime subagent, lock the
-   validator-computed reviewed package digest, import its result at a local REVIEW anchor,
-   and record its runtime-issued task/thread identity plus hook/child-thread verification
-   in the critic receipt before accepting critic evidence.
-8. Mark the step complete, set exactly the next step in progress, and run
-   `scripts/check-flow.sh <work-root>`. If it fails, restore the honest state and stop.
+1. Open `KAARI-RUN.yaml` and work only on the first incomplete step.
+2. Load the skill named for that step.
+3. Ask only questions that materially affect research, direction, risk, or implementation.
+4. Add substantive, inspectable evidence to the appropriate living artifact.
+5. Use the role named by the flow. Launch a fresh critic runtime whenever review is due.
+6. Complete the step only after its outcome is genuinely satisfied, then advance to the
+   next step.
 
-Conversation may compress several steps, but evidence and order may not. A blocked step
-stays current with `status: blocked`; later steps remain pending.
+A blocked step stays current. Conversation can compress several steps, but state and
+evidence cannot skip them.
 
-## Execution modes and decisions
+## What the progress record means
 
-Default to `human_gated`. Use `autonomous` only after an explicit external authorization
-record exists. Autonomous mode is low/medium-risk, reversible, and non-production; it
-delegates bounded selection, not facts, risk acceptance, compliance, release, or skipped
-evidence.
+`KAARI-RUN.yaml` records ordered progress, roles, reviews, findings, mode decisions, and
+production/release boundaries. It is not a quality certificate. There is no run
+validator: evidence quality is decided by a fresh critic inspecting the actual research,
+rendered design, and final deliverables.
 
-Both modes keep the same 19 steps and four decision checkpoints:
+## Modes and decisions
 
-- step 5: human selects direction, or the maker makes a sourced autonomous selection after
-  the independent research critique;
-- step 11: human approves the exact wireframe/interface-system/high-fidelity package, or
-  a critic reviews the first pass, the maker revises it, and a fresh critic passes the
-  revised package in autonomous mode;
-- step 16a: human selects the technical environment, or the maker selects the bounded
-  non-production environment in autonomous mode;
-- step 19: human records ready, hold, or partial rollout; autonomous mode terminates as
-  `non_production_only` after the critic's evaluation.
+Default to `human_gated`. Use `autonomous` only with explicit external authorization for
+low/medium-risk reversible non-production work. Both modes keep all 19 steps.
 
-Switch modes only from the first incomplete step. Increment the mode revision, append the
-transition record, and preserve every completed decision's original authority. Switching
-to production-bound human mode requires explicit ratification of earlier autonomous
-direction, design-readiness, and technical decisions. A switch never completes, removes,
-or silently reinterprets a lifecycle step.
+- Step 5: critic reviews the synthesis; a named human chooses direction, or the maker makes
+  a bounded autonomous selection.
+- Step 11: critic inspects the rendered design. A named human decides readiness after the
+  review; autonomous mode requires an independent critic pass. If changes are required,
+  the maker revises and a different critic task rechecks the revision.
+- Step 16: a named technical owner approves the production environment, or the maker selects
+  a bounded autonomous non-production environment, before final production begins.
+- Step 19: a named human records `ready`, `hold`, or `partial_rollout`; autonomous mode ends
+  only as `non_production_only`.
 
-Autonomous mode cannot accept a critical/major accessibility, privacy, safety, security,
-or assumption risk. Resolve or descope it, or switch to a named human. High/critical domain
-work, destructive/permission-changing behavior, shared foundations, and authoritative
-domain truth remain human-gated.
+Apply mode switches only from the first incomplete step. Preserve earlier authority and
+require named-human ratification before autonomous decisions support production use.
+Autonomous mode cannot accept open critical/major risk.
 
-## Handoffs and completion
+## Quality and completion
 
-Step 16 includes two ordered checkpoints: 16a mode-specific environment decision, then 16b implementation
-and verification. Step 17 cannot start until both are complete. Deployment is planning;
-actual production deployment remains outside the harness after step 19.
+Research precedes design. Wireframes precede high-fidelity work. Step 10 requires actual
+project-specific annotated wireframes for each promised static format and for the same
+wide/narrow workflow when interactive. Step 11 requires a sourced product-specific
+interface-system specification, rendered specimen, and representative output for every
+materially different promised class/channel.
 
-For a clean run, keep implementation under the registered `implementation_path`; the
-validator rejects code there before step 16 and before the technical decision. For an
-existing repository, set `work_root_mode: existing_repository` and record the baseline at
-step 2 so step-16 verification can identify the implementation diff.
+The critic judges these actual artifacts using the six outcome questions in the design
+and critic guidance. Any “no” means `changes_required`. The maker revises; a fresh critic
+rechecks. No self-reported score substitutes for this loop.
 
-Return the current step, evidence changed, research or verification performed, open
-unknowns, decision needed, and exact next step. Never report lifecycle progress from chat
-alone.
+Step 16 resolves the environment, then produces and verifies the actual deliverables.
+Step 17 is publishing/handoff/deployment planning only. Step 18 inspects the deliverables
+in context and operates interactive work. Production publishing and deployment are always
+outside Kaari.
+
+Report the current step, evidence changed, research or verification performed, open
+unknowns and findings, required decision, and exact next step. Never report lifecycle
+progress from chat alone.

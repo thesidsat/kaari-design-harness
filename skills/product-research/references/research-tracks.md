@@ -60,43 +60,46 @@ complete flow from marketing screens.
 
 ## 5. Visual references
 
-Collect from multiple independent sources and more than one category. Include product
-interfaces, service artifacts, editorial systems, wayfinding, tools, material culture,
-or other relevant fields when they illuminate the intended product qualities.
+Collect relevant evidence from independent sources. Include product interfaces, service
+artifacts, editorial systems, wayfinding, tools, material culture, or other fields when
+they illuminate the intended product qualities.
 
 Analyze hierarchy, typography, density, spacing, color role, imagery, iconography,
 motion, interaction feedback, content voice, responsive behavior, and accessibility.
 Use the design-reference browser and its local lenses. Separate reference from asset:
 a screenshot may support analysis but is not licensed implementation material.
 
-Load and disposition all 74 IDs in [design-md-corpus.md](design-md-corpus.md), then
-deep-read at least six entries across three contexts and register their pinned URLs and
-content digests. This corpus is one secondary publisher and cannot satisfy the independent-
-source requirement. For each selected entry, inspect the underlying live product separately
-and record absent sections, applicability, rights limits, and what must not transfer.
+The [awesome-design-md library](design-md-corpus.md) is optional discovery material. Select
+only relevant entries. Because it is one secondary publisher, it cannot establish
+independent triangulation or current product behavior. Inspect the underlying live product
+or other direct evidence separately and record applicability, limits, and what must not
+transfer.
 
-Synthesize at least three distinct visual territories. Each must combine multiple
-sources around a product rationale; changing only color, typeface, or imagery does not
-make a distinct territory. Use source-bound design DNA, evidence-derived composition
-variance/motion intensity/visual density, distinct structural fingerprints, and explicit
-adopt/adapt/reject recomposition to make the differences inspectable.
+Synthesize three rendered visual territories for the same representative surface. Each
+must combine evidence around a product rationale and be visibly different in composition,
+hierarchy, density, interaction character, content voice, imagery or data treatment, and
+emotional consequence. Changing only color, typeface, or decoration is not a different
+territory. The boards must show what was adopted, adapted, rejected, and recomposed without
+copying a source.
 
 ## 6. Interface system and core patterns
 
-Run a targeted benchmark of concrete interface primitives and patterns before design:
-typography, layout/grid, spacing and density, responsive editorial structure, semantic
-color, imagery, CTA hierarchy, trust/proof, forms and errors, disclosure/FAQ, mobile IA,
-meaningful states, accessibility, and token relationships. Read
+Run a targeted benchmark of the concrete interface primitives and patterns the product's
+real workflow needs. These may include typography, layout, density, semantic color,
+imagery or data, action hierarchy, trust, inputs, disclosure, navigation, meaningful
+states, accessibility, and token relationships. Do not invent a component or form merely
+to satisfy a generic checklist. Read
 [design-lens-interface-system.md](design-lens-interface-system.md).
 
 Inspect real wide and narrow behavior plus failure/recovery states where access permits.
 A visual moodboard, territory, design-system homepage, or single polished screenshot does
-not complete this track. Register at least three independent source IDs, the concrete
-pattern observed, limitations, what not to copy, and the product decision it informs.
+not complete this track. Record enough relevant, independent observation for the maker and
+critic to judge the proposed system, including limitations, what not to copy, and the
+product decision each pattern informs.
 
-## Required track disposition
+## Track outcomes
 
-For every track record `complete`, `insufficient`, `not_applicable`, or `not_run`, plus
-methods, source IDs, findings, limitations, contradictions, and unanswered questions.
-The interface-system track must be `complete`; it cannot be wholly `not_applicable`.
-`insufficient` or `not_run` blocks the step-5 decision when it affects a pivotal decision.
+For every track record an evidence-backed outcome, methods, sources, findings, limitations,
+contradictions, and unanswered questions. If a track is genuinely inapplicable, record what
+was investigated, why it does not apply, and the consequence. The interface-system track is
+always required. Missing or insufficient evidence for a pivotal decision blocks step 5.

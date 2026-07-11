@@ -1,44 +1,28 @@
-# Accessibility Review
+# Accessibility review
 
-The independent `product-critic` owns step 14. Audit the actual UX model, interaction model,
-IA, wireframes, design language, component contracts, and state fixtures against the
-project's current accessibility target. Treat planned behavior as unverified until it can
-be exercised in an implementation.
+A fresh `product-critic` task owns step 14. Audit the UX model, interaction model, IA,
+wireframes, interface system, components, and states against the project's current
+accessibility target. Planned behavior remains unverified until it runs.
 
-## Review surfaces
+Inspect the complete workflow for:
 
-Check at minimum:
+- semantic structure, reading order, names, roles, values, and status communication;
+- keyboard, focus order, visible focus, restoration, and escape from interactions;
+- pointer, touch, non-precision input, and alternatives to dragging;
+- zoom, text resizing, reflow, orientation, overflow, and realistic long content;
+- contrast, non-color cues, high-contrast use, and disabled/read-only distinctions;
+- labels, instructions, validation, errors, time limits, and recovery;
+- reduced motion, flashing, autoplay, and animation control;
+- meaningful alternatives for images, icons, charts, tables, audio, and video;
+- cognitive load, plain language, consistency, destructive actions, and help;
+- authentication, privacy, permissions, support, and human handoffs; and
+- meaningful loading, empty, failure, success, stale, offline, and partial states.
 
-- semantic structure, headings, landmarks, names, roles, values, and reading order;
-- keyboard-only operation, focus order, visible focus, focus restoration, and no traps;
-- pointer, touch, target sizing, drag alternatives, and non-precision input;
-- zoom, text resizing, reflow, orientation, narrow viewports, overflow, and long content;
-- contrast, non-color cues, high-contrast modes, and disabled/read-only distinctions;
-- labels, instructions, validation, errors, status announcements, time limits, and recovery;
-- motion, animation, flashing, autoplay, and reduced-motion behavior;
-- images, icons, charts, tables, audio, video, and equivalent access to their meaning;
-- cognitive load, plain language, consistency, interruption, destructive actions, and help;
-- authentication, permissions, privacy, and support paths that do not exclude disabled users;
-- loading, empty, failure, success, stale, offline, and partial states; and
-- responsive changes that alter order, meaning, action availability, or focus behavior.
+Use applicable current standards, platform guidance, user needs, and domain constraints.
+Carry runtime-only questions into step-16 tests rather than claiming that a static design
+proved them.
 
-Use the applicable current standard, platform guidance, and domain constraints. Cite the
-criterion or user need behind each finding. Static artifacts can establish intent but
-cannot prove runtime semantics, assistive-technology behavior, contrast, or input support;
-carry those items forward as explicit implementation tests.
-
-## Record findings
-
-For each finding, record severity, affected user and flow, evidence, applicable criterion,
-recommended outcome, owner, status, and whether it is design-blocking or requires later
-runtime verification. Critical and major findings block engineering handoff unless a named
-human explicitly accepts the risk with rationale; autonomous mode must resolve or descope
-it. Legal or policy obligations cannot be waived by the harness. If the correction
-materially changes the step-11 wireframes or interface system, reopen design readiness.
-
-The critic must not silently repair findings, review its own design, or substitute a
-checklist pass for task-level testing. The maker revises the design and links each change
-to the finding.
-
-Completion evidence: reviewed surfaces and viewports, finding log, maker responses,
-unverified runtime tests handed to engineering, and resolved or recorded decisions.
+Record findings with severity, affected user and workflow, evidence, criterion or user
+need, requested correction, owner, and status. The maker revises; a fresh critic verifies
+critical and major corrections. Such findings block production handoff. Autonomous mode
+must resolve or descope them; Kaari cannot waive legal or policy obligations.

@@ -1,27 +1,29 @@
 # Claude Code runtime
 
 1. Copy `AGENTS.md` into the project root (or adapt its durable rules into `CLAUDE.md`).
-2. Run `sh scripts/sync-runtimes.sh` to mirror the five skills and two agents.
+2. Copy the five canonical `skills/` directories and two canonical `agents/` files into the
+   project's `.claude/skills/` and `.claude/agents/` directories. The checked-in `.claude/`
+   directory shows the expected layout.
 3. Start with `product-maker` and the `kaari` skill.
 4. The mirrored `.claude/agents/product-critic.md` selects `model: opus`. At every
    critic checkpoint, guarantee a fresh subagent with an explicit mention such as:
 
    ```text
-   @agent-product-critic Review step 11 against locked package <sha256> at <paths>.
+   @agent-product-critic Open and review the actual step-11 research, wireframes,
+   interface-system specimen, representative outputs for every promised channel, and
+   interactive wide/narrow renders at <paths>.
    ```
 
-5. Record the returned child `agent_id`, parent session ID, configured model, timestamps,
-   validator-computed package digest, local imported-result anchor, and runtime verification
-   in the `REVIEW.md` receipt table. Claude
-   Code `SubagentStart`/`SubagentStop` hooks can supply the IDs and transcript path when an
-   organization already uses hooks. Without model telemetry, say "configured: opus" rather
-   than claiming the serving model was verified.
-6. Delegate the step-5 research critique, steps 7, 14, 18, and 19, plus two separate
-   autonomous step-11 passes, to fresh `product-critic` subagents.
+5. Record the returned child `agent_id`, what it inspected, its findings, and its result in
+   `REVIEW.md`. Without model telemetry, say "configured: opus" rather than claiming the
+   serving model was verified.
+6. Delegate the step-5 research critique, steps 7, 14, 18, and 19, plus autonomous step 11,
+   to fresh `product-critic` subagents. Use another fresh critic only when rechecking a
+   requested correction.
 
-Canonical files remain under `skills/` and `agents/`. The `.claude/` mirror is generated
-for discovery. The sync script refuses unowned collisions, preserves unrelated files, and
-removes only paths previously recorded as Kaari-managed.
+Canonical files remain under `skills/` and `agents/`; `.claude/` is only a discovery copy.
+There is no lifecycle or design-quality shell harness. Copy updates deliberately and review
+the diff like any other instruction change.
 
 Natural-language naming does not guarantee delegation. `claude --agent product-critic`
 starts a whole separate critic session and is acceptable only when that separate session

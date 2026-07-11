@@ -1,153 +1,48 @@
-schema_version: 3
-flow_version: 3.1.0
-current_step: 1
-execution_mode: human_gated
-execution_mode_ref: PRODUCT.md#execution-mode
-mode_revision: 1
-mode_effective_from_step: 1
-mode_production_ceiling: external_release_decision
-autonomy_ever_enabled: false
-autonomy_authorization_ref: not_applicable
-autonomous_decisions_ratified: not_applicable
-autonomous_ratification_ref: not_applicable
-work_root_mode: isolated
-implementation_path: product
-repository_baseline: not_applicable
-repository_baseline_ref: unresolved
-maker_identity: unresolved
-critic_identity: unresolved
-runtime_kind: unresolved
-maker_runtime_task_id: unresolved
-decision_owner: unresolved
-technical_owner: unresolved
-release_owner: unresolved
-risk_owner: unresolved
-domain: unknown
-jurisdiction: unknown
-risk_tier: unknown
-production_intent: unknown
-research_gate: pending
-research_decision_ref: unresolved
-research_decision_authority: unresolved
-research_decision_actor: unresolved
-research_critic_review: pending
-technical_gate: pending
-technical_decision_ref: unresolved
-technical_decision_authority: unresolved
-technical_decision_actor: unresolved
-implementation_verification: pending
-implementation_verification_ref: unresolved
-implementation_diff_ref: unresolved
-release_gate: pending
-release_decision_ref: unresolved
-release_decision_authority: unresolved
-release_decision_actor: unresolved
-domain_risk_gate: pending
-domain_risk_decision_ref: unresolved
-assumption_review: pending
-assumption_risk_ref: unresolved
-accessibility_review: pending
-accessibility_risk_ref: unresolved
-design_readiness_gate: pending
-design_readiness_decision_ref: unresolved
-design_readiness_decision_authority: unresolved
-design_readiness_decision_actor: unresolved
-design_readiness_critic_review: pending
-independent_evaluation: pending
-evaluation_risk_ref: unresolved
-steps:
-  - order: 1
-    id: feature_intent
-    status: in_progress
-    completed_by: unresolved
-    evidence: PRODUCT.md#feature_intent
-  - order: 2
-    id: context_memory
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#context_memory
-  - order: 3
-    id: research_plan
-    status: pending
-    completed_by: unresolved
-    evidence: RESEARCH.md#research_plan
-  - order: 4
-    id: research_execution
-    status: pending
-    completed_by: unresolved
-    evidence: RESEARCH.md#research_execution
-  - order: 5
-    id: research_synthesis
-    status: pending
-    completed_by: unresolved
-    evidence: RESEARCH.md#research_synthesis
-  - order: 6
-    id: ux_model
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#ux_model
-  - order: 7
-    id: assumption_challenge
-    status: pending
-    completed_by: unresolved
-    evidence: REVIEW.md#assumption_challenge
-  - order: 8
-    id: interaction_model
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#interaction_model
-  - order: 9
-    id: information_architecture
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#information_architecture
-  - order: 10
-    id: annotated_wireframe
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#annotated_wireframe
-  - order: 11
-    id: design_language
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#design_language
-  - order: 12
-    id: component_reasoning
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#component_reasoning
-  - order: 13
-    id: state_generation
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#state_generation
-  - order: 14
-    id: accessibility
-    status: pending
-    completed_by: unresolved
-    evidence: REVIEW.md#accessibility
-  - order: 15
-    id: engineering_handoff
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#engineering_handoff
-  - order: 16
-    id: implementation_environment
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#implementation_environment
-  - order: 17
-    id: deployment_planning
-    status: pending
-    completed_by: unresolved
-    evidence: PRODUCT.md#deployment_planning
-  - order: 18
-    id: review_and_evaluation
-    status: pending
-    completed_by: unresolved
-    evidence: REVIEW.md#review_and_evaluation
-  - order: 19
-    id: release_decision
-    status: pending
-    completed_by: unresolved
-    evidence: REVIEW.md#release_decision
+{
+  "schema_version": 4,
+  "flow_version": "4.0.0",
+  "current_step": 1,
+  "current_mode": "human_gated",
+  "risk_tier": "unknown",
+  "production_intent": "unknown",
+  "maker": {"identity": null, "task_id": null},
+  "autonomy": null,
+  "steps": [
+    {"order": 1, "id": "feature_intent", "status": "in_progress", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 2, "id": "context_memory", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 3, "id": "research_plan", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "RESEARCH.md"},
+    {"order": 4, "id": "research_execution", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "RESEARCH.md"},
+    {"order": 5, "id": "research_synthesis", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "RESEARCH.md"},
+    {"order": 6, "id": "ux_model", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 7, "id": "assumption_challenge", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "REVIEW.md"},
+    {"order": 8, "id": "interaction_model", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 9, "id": "information_architecture", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 10, "id": "annotated_wireframe", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 11, "id": "design_language", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 12, "id": "component_reasoning", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 13, "id": "state_generation", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 14, "id": "accessibility", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "REVIEW.md"},
+    {"order": 15, "id": "engineering_handoff", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 16, "id": "implementation_environment", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 17, "id": "deployment_planning", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 18, "id": "review_and_evaluation", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "REVIEW.md"},
+    {"order": 19, "id": "release_decision", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "REVIEW.md"}
+  ],
+  "reviews": [],
+  "decisions": {
+    "direction": null,
+    "design_readiness": null,
+    "environment": null,
+    "release": null
+  },
+  "findings": [],
+  "production": {
+    "kind": null,
+    "environment": null,
+    "paths": [],
+    "started": false,
+    "verification": "pending",
+    "published_or_deployed": false
+  },
+  "ratification": null
+}

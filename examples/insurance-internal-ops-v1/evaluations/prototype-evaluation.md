@@ -13,7 +13,7 @@
 | Navigation | Review, Documents, and Activity tabs expose correct selected panel | browser interaction test | Pass |
 | Responsive | 768px page width has no horizontal overflow | viewport 768px; document width 768px | Pass |
 | Runtime | Browser console has no warnings or errors | desktop and interaction pass | Pass |
-| Package | Kaari package boundary still validates | `scripts/check-package.sh` | Pass |
+| Independent review | A separate critic inspected the running prototype and evidence | review record | Pass |
 
 ## Reviewer correction captured
 

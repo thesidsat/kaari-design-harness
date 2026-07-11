@@ -1,174 +1,116 @@
 # Kaari operating contract
 
-Kaari is a provider-neutral product-design reasoning and implementation harness for Codex,
-Claude Code, and other instruction-driven runtimes. Its public architecture is deliberately
-small: two agents and five skills.
+Kaari is a provider-neutral product-design and implementation harness with two agents,
+five skills, and exactly 19 ordered steps.
 
-## Non-negotiable outcome
+## Core rule
 
-**Do not skip a step, and do not confuse completed paperwork with product understanding.**
+**Do not skip a step, and do not confuse a valid run record with a good product.**
 
-The canonical sequence is `skills/kaari/references/flow.yaml`. A run records all 19 steps
-in `KAARI-RUN.yaml`; `skills/kaari/scripts/check-flow.sh` rejects gaps, reordered steps,
-missing evidence files, self-review, and missing mode-specific decision checkpoints.
+`skills/kaari/references/flow.yaml` defines the sequence. `KAARI-RUN.yaml` is a plain progress
+and decision record. Keep all 19 steps in order, use fresh critic runtime tasks, resolve
+serious findings, make the mode-specific decisions, wait for the step-16 environment
+decision before final production, and keep production release outside the harness.
 
-A user may ask for a one-shot autonomous build. That may explicitly select autonomous
-non-production mode, but it does not approve an unseen brief, invented users, generic UI,
-serious risk, or release. Kaari has no bypass around discovery, research, design, or review.
+There is no run validator or shell gate. Product quality comes from substantive evidence
+and an independent critic inspecting the actual work, never document shape or self-report.
 
-## The only agent roles
+## Roles
 
-- `product-maker`: asks, researches, designs, engineers, implements, and verifies.
-- `product-critic`: independently challenges assumptions, accessibility, quality, code,
-  and release evidence. It writes review evidence and never contributes implementation.
+- `product-maker` asks, researches, designs, produces, and verifies.
+- `product-critic` independently challenges research, assumptions, design, accessibility,
+  actual deliverables, and release evidence. It never fixes maker-owned work.
 
-Humans and recorded autonomy policy are decision authorities, not extra agents. The maker
-and critic identities must differ. At every critic-owned step/checkpoint, launch a fresh
-runtime subagent by following `skills/kaari/references/critic-launch.md`. A maker response
-labelled "critic" is invalid. Record the runtime-issued parent and critic task/thread IDs,
-configured model, reviewed package digest, timestamps, and transcript/result reference in
-the single `REVIEW.md` receipt table.
+At every critic-owned step or checkpoint, launch a fresh runtime subagent using
+`skills/kaari/references/critic-launch.md`. Record the runtime-issued critic task/thread ID
+and result link. A maker response labelled “critic” is not independent review.
 
-## The only skills
+## Skills
 
-- `kaari`: intake, context, ordered state, assumptions, gates, and orchestration;
-- `product-research`: six research tracks, browser/source work, synthesis, direction decision;
-- `product-design`: UX, wireframes, interface system/specimen, components, states, accessibility;
-- `product-build`: engineering handoff, environment decision, build, verification, and
-  deployment planning;
-- `product-review`: independent evaluation and mode-specific terminal decision.
+Load `kaari` first, then only the skill for the current step:
 
-Load `kaari` first, then only the skill named for the current step. Skills own procedures
-and references; agents own role and authority. A stage is not a reason to create another
-agent, skill, or file.
+- `kaari`: intake, context, assumptions, modes, ordered state, and orchestration;
+- `product-research`: six research tracks, source work, synthesis, and direction options;
+- `product-design`: UX, interaction, IA, wireframes, interface system, states, and accessibility;
+- `product-build`: production handoff, environment decision, deliverable creation,
+  verification, and publishing/deployment planning;
+- `product-review`: independent deliverable evaluation and terminal disposition.
 
-## Minimum evidence
+Skills own procedures. Agents own role and authority. Do not add agents, skills, or gate
+files for stages already covered by this architecture.
 
-A run has four review surfaces plus the product code:
+## Evidence
 
-- `KAARI-RUN.yaml`: ordered machine-checkable state;
-- `PRODUCT.md`: living product, design, engineering, and build record;
-- `RESEARCH.md` and `SOURCES.yaml`: plan, source/claim register, observations, synthesis,
-  and direction options;
-- `REVIEW.md`: independent challenges, accessibility findings, evaluation, and release
-  decision evidence;
-- implementation files and rerunnable verification output.
+A run has five living review surfaces plus the actual deliverables:
 
-Every material claim labels facts, assumptions, unknowns, constraints, non-goals,
-evidence, owner, and status. Open questions have an owner and consequence. Do not create
-per-stage gate files, hashes, or duplicate handoff documents unless the product's own
-risk or organization requires them.
+- `KAARI-RUN.yaml`: ordered state, role identities, reviews, findings, and decisions;
+- `PRODUCT.md`: product, design, production, technical, and operations record;
+- `RESEARCH.md` and `SOURCES.yaml`: research plan, observations, sources, synthesis, and
+  direction options;
+- `REVIEW.md`: independent findings, outcomes, rechecks, and terminal evidence;
+- source/export files or code and rerunnable verification output.
 
-A completed step names the resolved maker/critic in `completed_by` and changes only that
-step's embedded evidence marker to complete. Decisions record authority, actor, accountable
-owner, exact scope, rationale, and timestamp. Autonomous outcomes use distinct authority
-and status values and can never masquerade as human approval.
+Keep facts, assumptions, unknowns, constraints, evidence, decisions, owners, and open
+questions distinguishable. Evidence must be substantive and inspectable, but no file
+format or document wording proves that substance.
 
 ## Ask, research, then decide
 
-The first exchange discovers the problem, requested outcome, primary users, affected
-non-users, business and user goals, domain, jurisdiction, roles, constraints, risk, and
-decision owners. Ask in small adaptive batches. Never silently fill a pivotal gap.
+Discover the problem, outcome, users and affected non-users, goals, domain, jurisdiction,
+roles, constraints, risk, and decision owners. Ask in small adaptive batches. Classify
+unknowns with `skills/kaari/references/assumption-policy.md`: blocking, researchable, or
+safely reversible. Never silently fill a pivotal gap.
 
-Classify unknowns using `skills/kaari/references/assumption-policy.md`:
+Research is mandatory before UX or final production. Cover users, sector/domain, competitors,
+complete product flows, visual benchmarks, and interface systems. Observe real product
+behavior where possible, including failure and recovery. Trace consequential claims to
+dated sources and triangulate pivotal claims. Current primary authority and a qualified
+human are required for regulatory, clinical, financial, safety, and policy conclusions.
 
-- blocking: ask a person and stop the affected step;
-- researchable: investigate current evidence before asking the user to do the work;
-- safely reversible: make visible and provisional only within the policy boundary.
-
-Research is mandatory before UX or implementation. It covers user, sector, competitor,
-complete product-flow, visual, and interface-system tracks. The interface-system track
-cannot be skipped or replaced by a moodboard.
-Every claim traces to a dated source with class, applicability, confidence, limitations,
-and access/copyright notes. Pivotal claims are triangulated. Regulatory, clinical,
-financial, safety, and policy claims require current primary authority and a qualified
-human; the harness cannot certify compliance.
-
-Observed product behavior, primary authority, validated research, visual inspiration,
-and AI-generated hypotheses stay separate. Never bypass authentication, paywalls, terms,
-or access controls. References are evidence and inspiration, not assets to copy.
+`awesome-design-md` is an optional discovery library. Choose only references relevant to
+the product and verify useful ideas against direct observation; never inventory the whole
+library or treat it as independent triangulation.
 
 ## Product and design quality
 
-After the research synthesis, show materially different product and visual directions.
-The critic first audits it. A human chooses in human-gated mode; the maker may make a
-bounded sourced selection in explicitly authorized autonomous mode.
+After synthesis, show materially different product and visual directions. A critic audits
+them before the mode-specific direction decision.
 
 Model the real workflow before drawing screens. Cover actors, permissions, objects,
-transitions, errors, loading, empty, offline/timeout, success, recovery, support, and
-human handoffs. Generate a project-specific annotated neutral wireframe; never preload a
-dashboard, CRUD shell, SaaS navigation, finance model, or company design system.
+transitions, loading, empty, error, timeout/offline, success, recovery, support, and human
+handoffs. Step 10 produces project-specific annotated wireframes for every promised surface:
+the same critical workflow at wide and narrow layouts when interactive, and each intended
+format or sequence when static. Step 11 produces a sourced product-specific interface
+system, a rendered specimen, and representative high-fidelity work for every materially
+different promised class/channel.
 
-Step 5 requires three source-bound rendered territory boards for the same representative
-surface; prose territories do not count. Pass the full pinned 74-ID Awesome DESIGN.md
-manifest, record every disposition, deep-read at least six entries across three contexts,
-and pair them with direct product observation. The corpus is one secondary publisher, not
-independent triangulation. Each territory records source-bound design DNA, evidence-derived
-composition variance/motion intensity/visual density, a distinct structural fingerprint,
-and anti-copy differences. Step 10 requires distinct inspectable wide/narrow wireframes carrying the same flow,
-state, and constraint IDs as visible SVG structure, not descriptions, comments, hidden
-groups, or repeated boilerplate. Each wireframe also has a raster render capture bound to
-the exact source digest, viewport, and rendering tool. Step 11 requires a sourced product-specific interface-system
-specification, rendered specimen, and representative high-fidelity product screen covering typography, grid, spacing/density, semantic
-color, CTA/trust, forms/errors/disclosure, mobile IA, states, accessibility, and tokens.
-A generic relabelable composition fails. Human-gated mode requires named-human approval of
-the exact package, including source-bound captures. Autonomous mode launches one critic to
-return `changes_required`, requires maker revision, and launches a different critic task to
-rerender and score hierarchy, composition/rhythm, typography, distinctiveness,
-emotional/product fit, content voice, imagery/data-visualization fitness, and responsive
-craft. Every dimension must reach 4/5 before step 12.
+The critic applies the six yes/no quality questions defined in `agents/product-critic.md`
+to the actual rendered work. Any “no” means `changes_required` with concrete findings; the
+maker revises and a fresh critic rechecks. In human-gated mode, the named human makes the
+design-readiness decision after critic review. In autonomous mode, step 11 requires an
+independent critic pass; any requested changes require revision and a different critic task.
+Critical and major findings block progress until resolved or handled by an allowed
+human-gated decision; autonomous mode cannot waive them.
 
-Every rendered evidence capture is PNG and must decode to its claimed viewport, contain
-visible nonblank pixels, and end at the PNG IEND chunk. The interface specimen and
-representative product screen each require separate wide/narrow captures. Autonomous
-step 11 archives the first-pass package; arbitrary before/after digest strings do not count.
-
-The selected visual system is locked before screen expansion. The maker and critic reject
-generic hero/card/CTA/footer fingerprints, fabricated metrics/logos/testimonials, recognizable
-single-brand imitation, arbitrary token drift, fake browser/device chrome, and design-to-code
-drift. Optional AI-generated comps stay labeled hypotheses and never replace research or
-the required product renders.
-
-## Execution modes and checkpoints
+## Modes and boundaries
 
 `human_gated` is the default. `autonomous` requires explicit external authorization and is
-limited to low/medium-risk reversible non-production work. Both use the same 19 steps.
+limited to low/medium-risk, reversible, non-production work. Both modes use the same 19
+steps. Mode-aware decisions occur at step 5 direction, step 11 design readiness, step 16
+environment, and step 19 terminal disposition. A mode switch applies only from the first
+incomplete step; earlier decisions keep their original authority. Production use must
+ratify relevant autonomous decisions.
 
-Decision checkpoints are step 5 direction, step 11 design readiness, step 16a environment,
-and step 19 terminal disposition. In autonomous mode the maker selects steps 5/16, the
-critic passes step 11, and step 19 is `non_production_only`. No risk waiver is allowed.
+Step 16 first resolves the production environment, then creates and verifies the actual
+deliverables. Static work is inspected as exported assets in its intended channel;
+interactive work also requires running behavior, meaningful states, responsive and
+accessibility checks. Framework choice applies only when code is genuinely needed.
 
-Mode switches take effect only at the first incomplete step and append a transition record.
-Completed decisions retain their original authority. Human production use must ratify all
-earlier autonomous direction, design, and technical decisions.
+Step 17 plans publishing, handoff, or deployment only. Step 18 requires the critic to
+inspect every actual deliverable in its intended context, operate interactive work, rerun
+relevant checks, and verify corrections. Step 19 records a named-human `ready`, `hold`, or
+`partial_rollout` decision, or the autonomous `non_production_only` outcome. Kaari never
+publishes or deploys production.
 
-## Implementation and deployment boundary
-
-Step 16 is two ordered checkpoints: 16a mode-specific environment decision, then 16b implementation and
-verification. Existing products start from repository evidence. Greenfield choices compare
-viable options against product and engineering constraints; never assume React, another
-framework, or a deployment provider.
-
-An isolated run keeps code under its registered implementation directory, which the flow
-validator blocks before step 16a. In an existing Git repository, record the exact commit
-baseline at step 2. The validator rejects implementation-scoped changes before step 16 and
-binds the recorded changed-path set to the actual baseline diff afterward; host permissions
-or hooks remain useful for preventing writes before validation runs.
-
-Implementation is incomplete without build/static checks, behavior-level tests, state and
-responsive evidence, accessibility checks, and recorded unresolved findings. Step 17 is a
-deployment plan only. Production deployment is an external action after independent review,
-evaluation, and the valid terminal decision. Autonomous completion never deploys production.
-
-## Completion
-
-The critic inspects the running experience at 320, 390, 768, and 1440 CSS-pixel widths,
-saves full-page captures, measures DOM overflow/overlap/reflow, performs critical product
-outcomes, and reruns relevant checks; a prose-only review
-is insufficient for an interactive product. Critical and major findings are corrected or
-routed to an allowed human-gated decision, then independently rechecked. Autonomous runs
-must resolve or descope them. Run the flow
-validator before every transition and the package checks before publishing the harness.
-
-User-facing product surfaces must not expose harness IDs, fixture labels, state labs,
-simulation buttons, or debug controls. Keep those in stories, fixtures, or test-only paths.
+Keep harness IDs, fixtures, state labs, simulation controls, and debug UI out of
+user-facing product surfaces.

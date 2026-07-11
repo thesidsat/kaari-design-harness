@@ -1,74 +1,17 @@
-register:
-  id: "research-sources-001"
-  version: 1
-  status: pending
-  owner: ""
-  updated_at: ""
+version: 1
 
-sources:
-  - id: "SRC-001"
-    title: ""
-    source_class: "primary_evidence | primary_authority | validated_research | public_user_signal | observed_product_reference | visual_inspiration | ai_generated_material"
-    source_subtype: ""
-    author_publisher_owner: ""
-    url_or_path: ""
-    catalog_id: ""
-    catalog_revision: ""
-    catalog_path: ""
-    content_sha256: ""
-    fetch_receipt_path: ""
-    fetch_receipt_sha256: ""
-    publication_or_version_date: ""
-    accessed_at: ""
-    track: "user | sector | competitor | product_flow | visual | interface_system"
-    jurisdiction: ""
-    audience_and_context: ""
-    applicability: ""
-    claim_ids: []
-    confidence:
-      level: "high | medium | low"
-      rationale: ""
-    limitations: []
-    contradictions: []
-    freshness: "current | stale | unknown"
-    access_constraints: ""
-    copyright_and_use:
-      quotation: ""
-      captures: ""
-      retention: ""
-      redistribution: ""
-    underlying_product_source_ids: []
-    underlying_product_observation_ids: []
-    proprietary_font_trademark_trade_dress_constraints: ""
-    consent_and_privacy: ""
+# Keep this register lightweight. Add only fields that help another person judge the claim.
+sources: []
 
-observations:
-  - id: "OBS-001"
-    source_id: "SRC-001"
-    research_question_or_decision_ids: []
-    visible_context: "screen, step, state, viewport, artifact, or service moment"
-    lens: "workflow | structure_content | visual_language | accessibility_resilience | interface_system"
-    observation: ""
-    interpretation: ""
-    product_relevance: ""
-    works: ""
-    fails: ""
-    inaccessible_or_unverified: ""
-    applicability_and_limitations: ""
-    pattern_to_learn_from: ""
-    element_not_to_copy: ""
+# Suggested source fields: id, title, locator, publisher, date, source_class, accessed_at,
+# applicability, limitations, copyright_or_access_notes.
 
-claims:
-  - id: "CLM-001"
-    statement: ""
-    decision_ids: []
-    source_ids: []
-    supporting_evidence: []
-    contradicting_evidence: []
-    triangulation: "triangulated | single_source | not_triangulated | not_applicable"
-    applicability: ""
-    confidence:
-      level: "high | medium | low"
-      rationale: ""
-    owner: ""
-    status: "supported | contested | unresolved | superseded"
+observations: []
+
+# Suggested observation fields: id, source_id, visible_context, observation, interpretation,
+# product_relevance, limitation, element_not_to_copy.
+
+claims: []
+
+# Suggested claim fields: id, statement, source_ids, contradicting_evidence, confidence,
+# status, decision_informed.

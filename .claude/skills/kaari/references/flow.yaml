@@ -1,167 +1,26 @@
-schema_version: 3
-flow_version: 3.1.0
-authority: canonical
-execution_modes:
-  - id: human_gated
-    fixed_decision_authority: named_human
-    production_ceiling: external_release_decision
-  - id: autonomous
-    fixed_decision_authority: delegated_non_production
-    production_ceiling: non_production
-steps:
-  - order: 1
-    id: feature_intent
-    phase: discovery
-    agent: product-maker
-    skill: kaari
-    evidence: PRODUCT.md#feature_intent
-    decision_checkpoint: none
-    next_step: context_memory
-  - order: 2
-    id: context_memory
-    phase: discovery
-    agent: product-maker
-    skill: kaari
-    evidence: PRODUCT.md#context_memory
-    decision_checkpoint: none
-    next_step: research_plan
-  - order: 3
-    id: research_plan
-    phase: research
-    agent: product-maker
-    skill: product-research
-    evidence: RESEARCH.md#research_plan
-    decision_checkpoint: none
-    next_step: research_execution
-  - order: 4
-    id: research_execution
-    phase: research
-    agent: product-maker
-    skill: product-research
-    evidence: RESEARCH.md#research_execution
-    decision_checkpoint: none
-    next_step: research_synthesis
-  - order: 5
-    id: research_synthesis
-    phase: research
-    agent: product-maker
-    skill: product-research
-    evidence: RESEARCH.md#research_synthesis
-    checkpoint_agent: product-critic
-    checkpoint: research_synthesis_critique
-    decision_checkpoint: product_direction
-    next_step: ux_model
-  - order: 6
-    id: ux_model
-    phase: design
-    agent: product-maker
-    skill: product-design
-    evidence: PRODUCT.md#ux_model
-    decision_checkpoint: none
-    next_step: assumption_challenge
-  - order: 7
-    id: assumption_challenge
-    phase: design
-    agent: product-critic
-    skill: product-design
-    evidence: REVIEW.md#assumption_challenge
-    decision_checkpoint: risk_triggered
-    next_step: interaction_model
-  - order: 8
-    id: interaction_model
-    phase: design
-    agent: product-maker
-    skill: product-design
-    evidence: PRODUCT.md#interaction_model
-    decision_checkpoint: none
-    next_step: information_architecture
-  - order: 9
-    id: information_architecture
-    phase: design
-    agent: product-maker
-    skill: product-design
-    evidence: PRODUCT.md#information_architecture
-    decision_checkpoint: none
-    next_step: annotated_wireframe
-  - order: 10
-    id: annotated_wireframe
-    phase: design
-    agent: product-maker
-    skill: product-design
-    evidence: PRODUCT.md#annotated_wireframe
-    decision_checkpoint: none
-    next_step: design_language
-  - order: 11
-    id: design_language
-    phase: design
-    agent: product-maker
-    skill: product-design
-    evidence: PRODUCT.md#design_language
-    checkpoint_agent: product-critic
-    checkpoint: design_readiness_critique
-    decision_checkpoint: design_readiness
-    next_step: component_reasoning
-  - order: 12
-    id: component_reasoning
-    phase: design
-    agent: product-maker
-    skill: product-design
-    evidence: PRODUCT.md#component_reasoning
-    decision_checkpoint: shared_foundation_triggered
-    next_step: state_generation
-  - order: 13
-    id: state_generation
-    phase: design
-    agent: product-maker
-    skill: product-design
-    evidence: PRODUCT.md#state_generation
-    decision_checkpoint: none
-    next_step: accessibility
-  - order: 14
-    id: accessibility
-    phase: design
-    agent: product-critic
-    skill: product-design
-    evidence: REVIEW.md#accessibility
-    decision_checkpoint: waiver_triggered
-    next_step: engineering_handoff
-  - order: 15
-    id: engineering_handoff
-    phase: build
-    agent: product-maker
-    skill: product-build
-    evidence: PRODUCT.md#engineering_handoff
-    decision_checkpoint: none
-    next_step: implementation_environment
-  - order: 16
-    id: implementation_environment
-    phase: build
-    agent: product-maker
-    skill: product-build
-    evidence: PRODUCT.md#implementation_environment
-    decision_checkpoint: technical_environment_before_build
-    next_step: deployment_planning
-  - order: 17
-    id: deployment_planning
-    phase: build
-    agent: product-maker
-    skill: product-build
-    evidence: PRODUCT.md#deployment_planning
-    decision_checkpoint: none
-    next_step: review_and_evaluation
-  - order: 18
-    id: review_and_evaluation
-    phase: review
-    agent: product-critic
-    skill: product-review
-    evidence: REVIEW.md#review_and_evaluation
-    decision_checkpoint: risk_triggered
-    next_step: release_decision
-  - order: 19
-    id: release_decision
-    phase: release
-    agent: product-critic
-    skill: product-review
-    evidence: REVIEW.md#release_decision
-    decision_checkpoint: release
-    next_step: null
+{
+  "schema_version": 4,
+  "flow_version": "4.0.0",
+  "authority": "canonical",
+  "steps": [
+    {"order": 1, "id": "feature_intent", "phase": "discovery", "agent": "product-maker", "skill": "kaari", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 2, "id": "context_memory", "phase": "discovery", "agent": "product-maker", "skill": "kaari", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 3, "id": "research_plan", "phase": "research", "agent": "product-maker", "skill": "product-research", "evidence": "RESEARCH.md", "review": null, "decision": null},
+    {"order": 4, "id": "research_execution", "phase": "research", "agent": "product-maker", "skill": "product-research", "evidence": "RESEARCH.md", "review": null, "decision": null},
+    {"order": 5, "id": "research_synthesis", "phase": "research", "agent": "product-maker", "skill": "product-research", "evidence": "RESEARCH.md", "review": "research", "decision": "direction"},
+    {"order": 6, "id": "ux_model", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 7, "id": "assumption_challenge", "phase": "design", "agent": "product-critic", "skill": "product-design", "evidence": "REVIEW.md", "review": "assumptions", "decision": null},
+    {"order": 8, "id": "interaction_model", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 9, "id": "information_architecture", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 10, "id": "annotated_wireframe", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 11, "id": "design_language", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": "design_readiness", "decision": "design_readiness"},
+    {"order": 12, "id": "component_reasoning", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 13, "id": "state_generation", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 14, "id": "accessibility", "phase": "design", "agent": "product-critic", "skill": "product-design", "evidence": "REVIEW.md", "review": "accessibility", "decision": null},
+    {"order": 15, "id": "engineering_handoff", "phase": "build", "agent": "product-maker", "skill": "product-build", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 16, "id": "implementation_environment", "phase": "build", "agent": "product-maker", "skill": "product-build", "evidence": "PRODUCT.md", "review": null, "decision": "environment"},
+    {"order": 17, "id": "deployment_planning", "phase": "build", "agent": "product-maker", "skill": "product-build", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 18, "id": "review_and_evaluation", "phase": "review", "agent": "product-critic", "skill": "product-review", "evidence": "REVIEW.md", "review": "evaluation", "decision": null},
+    {"order": 19, "id": "release_decision", "phase": "release", "agent": "product-critic", "skill": "product-review", "evidence": "REVIEW.md", "review": "release", "decision": "release"}
+  ]
+}

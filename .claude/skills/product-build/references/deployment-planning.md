@@ -1,19 +1,13 @@
-# Step 17 — Deployment planning
+# Step 17 — Publishing, handoff, or deployment planning
 
-Plan from the approved environment and actual implementation. Do not select a provider
-from habit and do not execute or authorize production deployment.
+Plan from the decided environment and actual deliverables. Do not publish, schedule, send,
+or deploy production.
 
-Cover:
+For every selected channel, cover owner, final approval, account/access boundary, source and
+export files, alt text or captions, links and tracking, schedule, preview, rollback or
+withdrawal, moderation/support, analytics, retention, and post-publication checks. Add
+hosting/runtime, configuration, secrets, migrations, observability, incident, and rollout
+planning only for interactive work that needs them.
 
-- hosting/runtime and organizational ownership;
-- preview, staging, and production boundaries;
-- CI/CD checks and protected approvals;
-- configuration, secret ownership, browser-public variables, and rotation;
-- domains, certificates, data migrations, backups, and restoration tests;
-- health checks, logs, metrics, traces, audit events, alerts, and analytics validation;
-- smoke tests tied to critical user actions;
-- feature flags, staged rollout, rollback triggers and mechanics;
-- incident classification, response, support handoff, and post-release validation.
-
-Every unresolved operational dependency has an owner and consequence. Step 17 produces a
-reviewable plan only. Production deployment remains external after step 19.
+Every unresolved operational dependency needs an owner and consequence. Step 17 produces a
+reviewable plan only. Publishing and production deployment remain external after step 19.

@@ -1,22 +1,21 @@
-# Step 15 — Engineering handoff
+# Step 15 — Production and engineering handoff
 
-Translate the approved experience into contracts without selecting a framework.
+Translate the approved experience into the contracts needed to produce the selected
+surfaces. Do not force software contracts onto static work, and do not select a stack yet.
 
-## Required substance
+Cover:
 
-- product boundary, actors, roles, permissions, and sources of truth;
-- state machine and transitions, including invalid and recovery transitions;
-- data objects, validation, ownership, sensitivity, retention, and redaction;
-- API/integration inputs, outputs, errors, idempotency, latency, availability, and cost;
-- analytics and audit events mapped to user actions and consent boundaries;
-- performance budgets and responsive/device constraints;
-- flags, migration/fallback behavior, observability seams, and manual service handoffs;
-- behavior-level acceptance scenarios for primary, alternate, permission, failure, and
-  recovery paths.
+- each deliverable, channel, dimensions or viewport, format, content owner, and source asset;
+- copy, imagery, brand, accessibility, privacy, consent, copyright, and approval constraints;
+- variants, responsive behavior, interactions, states, data, permissions, errors, and
+  recovery only where the selected surface needs them;
+- export or runtime requirements, integrations, performance, analytics, and observability
+  only where relevant; and
+- acceptance scenarios that let another person judge the real output in its intended context.
 
-Trace each contract to research, the selected direction, or an explicitly unresolved
-question. Do not hide uncertainty behind “TBD” without an owner and consequence. Do not
-choose React, Vue, Angular, native, hosting, or another implementation environment here.
+Trace consequential contracts to research, the selected direction, or an explicitly owned
+unknown. Do not hide uncertainty behind an unowned “TBD”, and do not choose a framework or
+hosting provider at this step.
 
-Step 15 closes only when an engineer could compare implementation environments without
-reconstructing product behavior from chat.
+Step 15 closes when the person producing the work can compare viable environments and make
+the real deliverables without reconstructing the product or campaign from chat.

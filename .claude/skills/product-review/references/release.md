@@ -1,27 +1,24 @@
 # Step 19 — Terminal decision
 
-Prepare the evidence packet before resolving the terminal decision by mode.
+Prepare a concise terminal packet in `REVIEW.md`:
 
-The packet in `REVIEW.md` must summarize:
-
-- approved scope, success measure, and intended users;
-- research/date limitations and accepted uncertainty;
-- build, typecheck, lint, test, accessibility, responsive, performance, and smoke evidence;
-- environment variables and data boundaries;
+- scope, intended users, and success measure;
+- research limitations and remaining uncertainty;
+- delivered assets or implementation, behavior where interactive, accessibility, channel,
+  responsive, performance/file-weight, and verification evidence;
+- data, configuration, privacy, security, and permission boundaries;
 - analytics, audit, observability, support, and incident ownership;
-- migration, feature-flag, rollout, rollback, and restoration paths;
-- open findings, known limitations, user impact, and expiry of any accepted risk;
-- documentation and changelog alignment with the public contract.
+- publishing/deployment, rollout, withdrawal/rollback, and restoration plans; and
+- open findings, known limitations, owners, and user consequences.
 
-In `human_gated`, the named release owner records one of:
+In `human_gated`, the named release owner records one outcome:
 
-- `ready`: approved for the recorded scope;
-- `hold`: release is not approved; the decision is complete and the run terminates held;
-- `partial_rollout`: approved only for the named cohort/environment with stop conditions.
+- `ready` for the stated scope;
+- `hold`; or
+- `partial_rollout` for the named cohort or environment with stop conditions.
 
-In `autonomous`, the critic records only `non_production_only` after step 18 passes. This
-completes step 19 but is not ready, rollout authority, or deployment permission.
+In `autonomous`, the critic records only `non_production_only` after step 18 passes.
 
-Record authority, actor, accountable owner, scope, rationale, evidence version, and date.
-Kaari never interprets a plan, test pass, critic recommendation, autonomous completion, or
-earlier build request as production release authorization.
+Record authority, actor, owner, exact scope, rationale, and outcome. A plan, test pass,
+critic recommendation, autonomous completion, or earlier build request is never authority
+to publish or deploy. Production publishing and deployment remain outside Kaari.

@@ -10,12 +10,9 @@ cp skills/product-research/assets/RESEARCH.md <work-root>/RESEARCH.md
 cp skills/product-research/assets/SOURCES.yaml <work-root>/SOURCES.yaml
 ```
 
-Start with the `kaari` skill. Work only on the first incomplete step and validate every
-transition:
-
-```sh
-sh skills/kaari/scripts/check-flow.sh <work-root>
-```
+Start with the `kaari` skill. Work only on the first incomplete step and inspect that
+step's evidence before moving on. Update `KAARI-RUN.yaml` as a plain progress record; it
+is not a machine certification.
 
 Product code may live in the same repository or at the implementation path recorded in
 `PRODUCT.md`. Do not duplicate these templates under `templates/work-item/`; the skill

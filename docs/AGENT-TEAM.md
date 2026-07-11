@@ -6,14 +6,14 @@ loads specialist procedure through the skill for the current step.
 ## Product maker
 
 The maker owns questions, research collection, synthesis options, UX/design production,
-engineering handoff, implementation, verification, and deployment planning. It retains
+production handoff, deliverable creation, verification, and publishing/deployment planning. It retains
 continuity across phases. Under explicit autonomous authority it may make bounded
 non-production direction and environment selections, but cannot self-review design
 readiness, accept serious risk, or release.
 
 ## Product critic
 
-The critic is a distinct identity with no implementation contribution. It challenges the
+The critic is a distinct identity that does not fix maker-owned work. It challenges the
 research before step 5, adversarially gates design readiness at step 11 in autonomous mode,
 owns assumption challenge at step 7, accessibility at step 14, full evaluation at step 18,
 and terminal evidence at step 19. It reports

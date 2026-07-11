@@ -5,10 +5,13 @@ description: Independently evaluate a Kaari product from intent and research thr
 
 # Product review
 
-`product-critic` owns this skill and writes only to `REVIEW.md`. Its identity must be
-distinct from `product-maker` and all implementation contributors.
+`product-critic` owns this skill and writes only to `REVIEW.md`. Launch it as a fresh
+runtime subagent by following `../kaari/references/critic-launch.md`; a role label in the
+maker thread is invalid. Its runtime agent ID must be distinct from `product-maker` and
+all implementation contributors.
 
-For step 18, read `references/evaluation.md`, inspect the actual implementation, run the
+For step 18, read `references/evaluation.md` and
+`../product-design/references/structural-quality.md`, inspect the actual implementation, run the
 available checks, and walk the complete evidence chain. Return findings to the maker for
 correction, then rerun affected checks. A document-only review of an interactive product
 is insufficient.

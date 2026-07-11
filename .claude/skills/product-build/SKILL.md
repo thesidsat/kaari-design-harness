@@ -23,5 +23,11 @@ the active execution mode, then implement and verify at 16b. Autonomous selectio
 non-production. No workspace change may precede the valid decision, and step 17 cannot
 begin on environment documentation alone.
 
+Implementation stays bound to the locked step-11 direction. Before completing 16b, compare
+the running slice to the approved wide/narrow captures and record design fidelity for
+structure, typography, spacing/density, component language, section rhythm, tokens, and
+responsive recomposition. Material drift reopens design readiness; it is not implementation
+polish the maker may silently choose.
+
 Ask `product-critic` for independent step-18 review after deployment planning; do not
 self-review or mark release ready.

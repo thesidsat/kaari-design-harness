@@ -6,8 +6,10 @@ skills/kaari/assets/KAARI-RUN.yaml
 skills/kaari/assets/PRODUCT.md
 skills/kaari/assets/REVIEW.md
 skills/kaari/references/assumption-policy.md
+skills/kaari/references/critic-launch.md
 skills/kaari/references/flow.yaml
 skills/kaari/scripts/check-flow.sh
+skills/kaari/scripts/image-evidence.mjs
 skills/kaari/scripts/test-flow.sh
 skills/product-build/SKILL.md
 skills/product-build/references/deployment-planning.md
@@ -17,6 +19,7 @@ skills/product-design/SKILL.md
 skills/product-design/references/accessibility-review.md
 skills/product-design/references/assumption-challenge.md
 skills/product-design/references/experience-structure.md
+skills/product-design/references/structural-quality.md
 skills/product-design/references/visual-and-component-reasoning.md
 skills/product-research/SKILL.md
 skills/product-research/assets/RESEARCH.md
@@ -27,6 +30,8 @@ skills/product-research/references/design-lens-interface-system.md
 skills/product-research/references/design-lens-structure-content.md
 skills/product-research/references/design-lens-visual-language.md
 skills/product-research/references/design-lens-workflow.md
+skills/product-research/references/design-md-corpus.md
+skills/product-research/references/design-md-corpus.sha256
 skills/product-research/references/design-reference-browser.md
 skills/product-research/references/research-plan.md
 skills/product-research/references/research-tracks.md

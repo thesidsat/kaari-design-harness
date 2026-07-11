@@ -12,6 +12,12 @@ sources:
     source_subtype: ""
     author_publisher_owner: ""
     url_or_path: ""
+    catalog_id: ""
+    catalog_revision: ""
+    catalog_path: ""
+    content_sha256: ""
+    fetch_receipt_path: ""
+    fetch_receipt_sha256: ""
     publication_or_version_date: ""
     accessed_at: ""
     track: "user | sector | competitor | product_flow | visual | interface_system"
@@ -31,6 +37,9 @@ sources:
       captures: ""
       retention: ""
       redistribution: ""
+    underlying_product_source_ids: []
+    underlying_product_observation_ids: []
+    proprietary_font_trademark_trade_dress_constraints: ""
     consent_and_privacy: ""
 
 observations:

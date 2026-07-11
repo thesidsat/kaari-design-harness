@@ -69,9 +69,17 @@ motion, interaction feedback, content voice, responsive behavior, and accessibil
 Use the design-reference browser and its local lenses. Separate reference from asset:
 a screenshot may support analysis but is not licensed implementation material.
 
+Load and disposition all 74 IDs in [design-md-corpus.md](design-md-corpus.md), then
+deep-read at least six entries across three contexts and register their pinned URLs and
+content digests. This corpus is one secondary publisher and cannot satisfy the independent-
+source requirement. For each selected entry, inspect the underlying live product separately
+and record absent sections, applicability, rights limits, and what must not transfer.
+
 Synthesize at least three distinct visual territories. Each must combine multiple
 sources around a product rationale; changing only color, typeface, or imagery does not
-make a distinct territory.
+make a distinct territory. Use source-bound design DNA, evidence-derived composition
+variance/motion intensity/visual density, distinct structural fingerprints, and explicit
+adopt/adapt/reject recomposition to make the differences inspectable.
 
 ## 6. Interface system and core patterns
 

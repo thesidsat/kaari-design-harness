@@ -17,25 +17,38 @@ rather than a collage or list of adjectives:
 - define wide, narrow, zoomed, reduced-motion, high-contrast, and long-content behavior; and
 - specify CTA hierarchy, trust/proof, forms, validation/errors, disclosure/FAQ, mobile IA,
   meaningful states, tokens, and implementation mapping; and
-- distinguish semantic rules from provisional values and from an imported design system.
+- distinguish semantic rules from provisional values and from an imported design system;
+- bind every selected reference to its research DNA, then state the direction's evidence-
+  derived composition variance, motion intensity, visual density, structural fingerprint,
+  and explicit differences from each input reference; and
+- lock the chosen palette/type/spacing/shape/icon/imagery/motion/component system before
+  expanding screens; record any later deviation as design drift.
 
 Avoid generic claims such as "clean", "modern", or "premium" unless each becomes an
 observable rule and is justified by the selected territory. Generated imagery and visual
 references remain inspiration evidence, not licensed production assets.
+
+Read [structural-quality.md](structural-quality.md). Reject fabricated proof, recognizable
+single-brand imitation, generic hero/card/CTA fingerprints, token improvisation, and fake
+product chrome. Optional AI-generated comps must remain labeled hypotheses and cannot
+replace direct evidence or the required wide/narrow product renders.
 
 Create a non-empty interface-system artifact with explicit sections for evidence and
 benchmark, typography, responsive layout/grid, spacing/density, color and semantics,
 imagery/iconography, components/patterns, forms/errors/disclosure, states/feedback,
 accessibility, tokens/implementation mapping, and rejected alternatives.
 
-Completion evidence: the specification, rendered specimen, and raster capture bound to its
-source digest, exact viewports, and render tool; at least three registered interface-system source IDs;
+Completion evidence: the specification, rendered specimen, representative high-fidelity
+product screen, and wide/narrow raster captures bound to their source digests, exact
+viewports, renderer/tool version, and capture timestamps; at least three registered interface-system source IDs;
 selected-territory decision; evidence-to-rule mapping; concrete primitives and core
 patterns; responsive/state rules; and explicit departures from references. In autonomous
-mode the independent critic must render both wireframes at their recorded viewports, inspect
-the visible responsive HTML specimen, save fresh critic-owned digest-bound captures rather
-than trusting maker previews, run a generic-relabel challenge, audit the core form,
-error, disclosure, trust, CTA, and state patterns, and pass the exact source-bound package.
+mode a fresh critic first returns `changes_required` with location-specific findings. After
+maker revision, a different critic task renders the wireframes, specimen, and representative
+screen at their recorded viewports, saves fresh digest-bound captures, runs the generic-
+relabel challenge, audits core form/error/disclosure/trust/CTA/state patterns, and scores
+hierarchy, composition/rhythm, typography, distinctiveness, emotional/product fit, content
+voice, imagery/data-visualization fitness, and responsive craft at least 4/5.
 In human-gated mode a named human must approve the exact package before step 12. Material
 changes in steps 12–14 reopen this decision.
 

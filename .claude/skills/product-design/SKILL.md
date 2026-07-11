@@ -49,12 +49,15 @@ own review.
    Descriptions, comments, hidden groups, or generic relabels do not count. Continue with
    [experience-structure.md](references/experience-structure.md).
 6. **Step 11 — Interface system and design readiness.** Translate the selected territory
-   and concrete benchmarks into a sourced specification plus rendered specimen and bound
-   raster capture. Human-gated
+   and concrete benchmarks into a sourced specification, rendered specimen, and a
+   representative high-fidelity product screen with bound wide/narrow captures. Human-gated
    runs require named-human approval of the exact package; autonomous runs require the
-   independent critic to render the exact viewports, inspect the specimen, challenge generic
-   relabelling and core patterns, and recheck findings. Read
-   [visual-and-component-reasoning.md](references/visual-and-component-reasoning.md).
+   first fresh critic to return location-specific changes, followed by maker revision and a
+   second fresh critic that renders the exact viewports, inspects the specimen and product
+   screen, challenges generic relabelling and core patterns, scores quality, and rechecks
+   findings. Read
+   [visual-and-component-reasoning.md](references/visual-and-component-reasoning.md) and
+   [structural-quality.md](references/structural-quality.md).
 7. **Step 12 — Component reasoning.** Derive component boundaries and variants from tasks,
    data, semantics, and states rather than assembling a generic kit. Continue with
    [visual-and-component-reasoning.md](references/visual-and-component-reasoning.md).
@@ -66,7 +69,8 @@ own review.
    [accessibility-review.md](references/accessibility-review.md). Resolve blocking findings.
 
 Do not combine, reorder, or mark a step complete from prose alone. Step 10 requires actual
-artifacts; step 11 requires the specification, rendered specimen, and decision evidence. A step closes only when
+artifacts; step 11 requires the specification, rendered specimen, representative product
+screen, and decision evidence. A step closes only when
 its required evidence is inspectable and linked to the selected research, constraint, or
 recorded decision that supports it.
 
@@ -76,6 +80,11 @@ recorded decision that supports it.
 - Cite the finding or constraint behind every consequential design decision.
 - Route material choices through the authority active for that decision checkpoint.
 - Never default to a dashboard, sidebar, card grid, CRUD table, or fashionable visual style.
+- Record the evidence-derived composition variance, motion intensity, visual density, and
+  structural fingerprint before high-fidelity design; lock the selected visual system
+  before expanding screens.
+- Never fabricate proof or expose fake browser/device chrome, test fixtures, annotation
+  IDs, or QA controls as product content.
 - Design the complete critical flow, including failure, recovery, permissions, support,
   loading, empty, success, and constrained-device behavior.
 - Use existing design systems only after the workflow and information architecture are
@@ -86,6 +95,6 @@ recorded decision that supports it.
 ## Exit evidence
 
 Engineering handoff may begin only when the record contains completed UX, interaction,
-IA, two wireframes, interface-system specification and specimen, component and state
+IA, two wireframes, interface-system specification and specimen, representative screen, component and state
 decisions, mode-specific design readiness, accessibility evidence, resolved findings, and
 trace links. Material step-12–14 divergence from the approved/passed package reopens step 11.

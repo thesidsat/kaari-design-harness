@@ -43,7 +43,7 @@ current step needs them.
 8. Interaction model
 9. Information architecture
 10. Project-specific annotated wireframe
-11. Interface-system specification, rendered specimen, and design-readiness decision
+11. Interface-system specification, rendered specimen, representative product screen, and design-readiness decision
 12. Component reasoning
 13. State generation
 14. Independent accessibility review
@@ -53,11 +53,17 @@ current step needs them.
 18. Independent review and evaluation
 19. Human release decision or autonomous non-production terminal outcome
 
-Step 10 requires distinct inspectable wide/narrow wireframes. Step 11 requires a sourced
-interface-system specification and rendered specimen, then a named-human approval or
-autonomous adversarial critic pass before component work proceeds. Source IDs, observation
-IDs, exact artifact paths, source-digest-bound raster captures, rendered viewport inspections, core-pattern coverage, and the
+Step 5 requires three source-bound rendered territory boards. Step 10 requires distinct
+inspectable wide/narrow wireframes. Step 11 requires a sourced interface-system
+specification, rendered specimen, and representative high-fidelity product screen, then a
+named-human approval or an autonomous critic → maker revision → fresh critic pass before
+component work proceeds. Source IDs, observation
+IDs, exact artifact paths, decoded PNG captures at the claimed dimensions, rendered viewport inspections, core-pattern coverage, and the
 generic-relabel challenge are binding evidence, not optional commentary.
+
+The critic also runs a negative structural-quality sweep: generic hero/card/CTA/footer
+fingerprints, single-brand imitation, fabricated proof, token improvisation, fake chrome,
+and design-to-code drift are blocking findings even when aggregate quality scores are high.
 
 Step 16 has two ordered checkpoints because a build harness cannot jump from choosing a
 framework to planning deployment: 16a is the technical-owner environment decision; 16b is
@@ -79,9 +85,24 @@ The research skill runs six tracks:
 - complete observed product flows, including permissions, failure, recovery, support,
   offline, and service handoffs;
 - visual references from multiple independent sources, synthesized into at least three
-  distinct territories.
+  distinct rendered territories for the same representative surface;
 - concrete interface-system references covering typography, grid, spacing/density,
   CTA/trust, forms/errors, disclosure, states, mobile IA, accessibility, and tokens.
+
+Visual research receives the complete pinned 74-ID
+[`awesome-design-md` manifest](skills/product-research/references/design-md-corpus.md), not
+a hidden familiar-brand shortlist. Every ID gets a disposition; at least six entries across
+three contexts are deep-read and digest-registered. Because the collection has one
+publisher, selected leads must be checked against direct live-product observations. Each
+territory records comparable design DNA, evidence-derived composition variance/motion
+intensity/visual density, a different structural fingerprint, and explicit anti-copy
+recomposition. See [third-party design references](docs/THIRD-PARTY-DESIGN-REFERENCES.md)
+for the pinned Awesome DESIGN.md, Hallmark, and Taste Skill boundaries.
+
+Deep reads must match the pinned ID/path/URL and upstream SHA-256 manifest, retain a local
+fetch receipt, and bind the separately observed underlying product through source and
+observation IDs. Every territory that selects a deep read must carry those same underlying
+product IDs; an unrelated direct reference cannot satisfy the mapping.
 
 The interface-system track cannot be skipped and requires three independent references
 plus concrete wide/narrow/state observations. Every claim has a dated source, class,
@@ -97,8 +118,9 @@ KAARI-RUN.yaml   ordered state, mode history, and decision authority
 PRODUCT.md       living product, design, engineering, and build record
 RESEARCH.md      research plan, observations, synthesis, options
 SOURCES.yaml     claim-level source and product/design observation register
-REVIEW.md        assumption, accessibility, implementation, and release review
-design/*         wide/narrow wireframes, interface-system specification and specimen
+REVIEW.md        critic receipts, assumption, accessibility, implementation, and release review
+design/*         territory boards, wireframes, interface-system specimen, representative screens, captures
+research/*       locally hashable design-source fetch receipts and research support evidence
 <product code>   the actual implementation and rerunnable checks
 ```
 
@@ -109,7 +131,8 @@ remain current and later steps remain pending.
 ## Install in Codex
 
 Read [`AGENTS.md`](AGENTS.md), then make the five directories under `skills/` available as
-project or user skills. Keep the two role files under `agents/` available for delegation.
+project or user skills. Install the two project custom-agent adapters from
+`runtimes/codex/agents/` into `.codex/agents/`; the critic remains one logical role.
 See [`runtimes/codex/README.md`](runtimes/codex/README.md).
 
 ## Install in Claude Code
@@ -121,13 +144,18 @@ sh scripts/sync-runtimes.sh
 ```
 
 This refreshes the managed `.claude/agents/` and `.claude/skills/` mirrors while preserving
-unmanaged user files. See [`runtimes/claude/README.md`](runtimes/claude/README.md).
+unmanaged user files. The Claude critic is configured for Opus and can be guaranteed with
+`@agent-product-critic`. See [`runtimes/claude/README.md`](runtimes/claude/README.md).
 
 ## Verify the package
 
 ```sh
 sh scripts/check-package.sh
 ```
+
+Decoded image evidence uses the bundled dependency-free checker and requires Node.js 18+.
+PNG is the portable capture contract; the validator checks dimensions, decoded pixels,
+visibility, and trailing bytes rather than trusting extensions or filenames.
 
 The package remains dependency-free and contains no Python implementation. Shell helpers
 only validate routing, state order, and runtime mirrors; the substantive work lives in the

@@ -23,7 +23,11 @@ serious risk, or release. Kaari has no bypass around discovery, research, design
   and release evidence. It writes review evidence and never contributes implementation.
 
 Humans and recorded autonomy policy are decision authorities, not extra agents. The maker
-and critic identities must differ.
+and critic identities must differ. At every critic-owned step/checkpoint, launch a fresh
+runtime subagent by following `skills/kaari/references/critic-launch.md`. A maker response
+labelled "critic" is invalid. Record the runtime-issued parent and critic task/thread IDs,
+configured model, reviewed package digest, timestamps, and transcript/result reference in
+the single `REVIEW.md` receipt table.
 
 ## The only skills
 
@@ -95,15 +99,35 @@ transitions, errors, loading, empty, offline/timeout, success, recovery, support
 human handoffs. Generate a project-specific annotated neutral wireframe; never preload a
 dashboard, CRUD shell, SaaS navigation, finance model, or company design system.
 
-Step 10 requires distinct inspectable wide/narrow wireframes carrying the same flow,
+Step 5 requires three source-bound rendered territory boards for the same representative
+surface; prose territories do not count. Pass the full pinned 74-ID Awesome DESIGN.md
+manifest, record every disposition, deep-read at least six entries across three contexts,
+and pair them with direct product observation. The corpus is one secondary publisher, not
+independent triangulation. Each territory records source-bound design DNA, evidence-derived
+composition variance/motion intensity/visual density, a distinct structural fingerprint,
+and anti-copy differences. Step 10 requires distinct inspectable wide/narrow wireframes carrying the same flow,
 state, and constraint IDs as visible SVG structure, not descriptions, comments, hidden
 groups, or repeated boilerplate. Each wireframe also has a raster render capture bound to
 the exact source digest, viewport, and rendering tool. Step 11 requires a sourced product-specific interface-system
-specification and rendered specimen covering typography, grid, spacing/density, semantic
+specification, rendered specimen, and representative high-fidelity product screen covering typography, grid, spacing/density, semantic
 color, CTA/trust, forms/errors/disclosure, mobile IA, states, accessibility, and tokens.
 A generic relabelable composition fails. Human-gated mode requires named-human approval of
-the exact package, including source-bound captures; autonomous mode requires an adversarial critic to render both viewports,
-inspect the specimen, run a generic-relabel challenge, and recheck findings before step 12.
+the exact package, including source-bound captures. Autonomous mode launches one critic to
+return `changes_required`, requires maker revision, and launches a different critic task to
+rerender and score hierarchy, composition/rhythm, typography, distinctiveness,
+emotional/product fit, content voice, imagery/data-visualization fitness, and responsive
+craft. Every dimension must reach 4/5 before step 12.
+
+Every rendered evidence capture is PNG and must decode to its claimed viewport, contain
+visible nonblank pixels, and end at the PNG IEND chunk. The interface specimen and
+representative product screen each require separate wide/narrow captures. Autonomous
+step 11 archives the first-pass package; arbitrary before/after digest strings do not count.
+
+The selected visual system is locked before screen expansion. The maker and critic reject
+generic hero/card/CTA/footer fingerprints, fabricated metrics/logos/testimonials, recognizable
+single-brand imitation, arbitrary token drift, fake browser/device chrome, and design-to-code
+drift. Optional AI-generated comps stay labeled hypotheses and never replace research or
+the required product renders.
 
 ## Execution modes and checkpoints
 
@@ -138,8 +162,13 @@ evaluation, and the valid terminal decision. Autonomous completion never deploys
 
 ## Completion
 
-The critic inspects the running experience and reruns relevant checks; a prose-only review
+The critic inspects the running experience at 320, 390, 768, and 1440 CSS-pixel widths,
+saves full-page captures, measures DOM overflow/overlap/reflow, performs critical product
+outcomes, and reruns relevant checks; a prose-only review
 is insufficient for an interactive product. Critical and major findings are corrected or
 routed to an allowed human-gated decision, then independently rechecked. Autonomous runs
 must resolve or descope them. Run the flow
 validator before every transition and the package checks before publishing the harness.
+
+User-facing product surfaces must not expose harness IDs, fixture labels, state labs,
+simulation buttons, or debug controls. Keep those in stories, fixtures, or test-only paths.

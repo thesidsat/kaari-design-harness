@@ -163,7 +163,8 @@ progressive disclosure · permission-aware visibility.
 Link or embed the neutral wireframe. Annotate data, API, permission, latency, validation,
 accessibility, privacy, failure, recovery, and human-decision constraints at the affected
 regions. Do not use a generic dashboard placeholder. Render each SVG to a raster capture and
-bind its exact source SHA-256, capture SHA-256, viewport, and tool so stale previews fail.
+bind its exact source SHA-256, capture SHA-256, viewport, renderer/tool version, and capture
+timestamp so stale or non-rendering previews fail.
 <!-- kaari-content:annotated_wireframe:end -->
 
 ## 11. Design language
@@ -176,13 +177,35 @@ bind its exact source SHA-256, capture SHA-256, viewport, and tool so stale prev
 - Interface system specimen artifact:
 - Interface system render artifact:
 - Interface system render binding:
+- Interface system narrow render artifact:
+- Interface system narrow render binding:
 - Interface system research source IDs:
 - Core interface benchmark:
+- Visual direction parameters:
+- Structural fingerprint:
+- Locked visual system:
+- Reference differences and anti-copy rules:
+- Proof integrity and product-chrome audit:
+- Generated visual comp evidence:
+- Representative product screen artifact:
+- Representative wide render artifact:
+- Representative wide render binding:
+- Representative narrow render artifact:
+- Representative narrow render binding:
 
 Selected research territory · evidence-backed visual principles · hierarchy · typography ·
 layout/grid · color · spacing/density · shape · imagery/iconography · motion · responsive
 behavior · form/error/disclosure/trust patterns · states · tokens and implementation mapping.
-Render the specimen at the recorded viewports and bind source/capture SHA-256 values and tool.
+Record evidence-derived composition variance, motion intensity, and visual density; the
+product-specific navigation/primary-decision/region/action/responsive fingerprint; the
+locked palette/type/spacing/shape/icon/imagery/motion/component system; explicit differences
+from every selected reference; and proof/fake-chrome checks. If optional AI comps were used,
+bind their `ai_generated_material` source records and analysis; otherwise record `none`.
+Render both the specimen and a representative high-fidelity product screen at the recorded
+wide/narrow viewports; bind source/capture SHA-256 values, renderer/tool version, and capture
+timestamp. The representative screen must show the real product promise and selected
+territory, not a component gallery,
+debug lab, or renamed generic card grid.
 
 ### Design readiness decision
 
@@ -275,6 +298,7 @@ decision actor · rationale · date.
 - Verified behavior and state IDs:
 - Responsive verification evidence:
 - Accessibility verification evidence:
+- Design fidelity verification evidence:
 - Build and static-analysis result:
 - Open implementation findings:
 

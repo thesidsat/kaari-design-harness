@@ -3,6 +3,9 @@ set -eu
 
 SKILL_DIR=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
 FLOW="$SKILL_DIR/references/flow.yaml"
+DESIGN_CORPUS="$SKILL_DIR/../product-research/references/design-md-corpus.md"
+DESIGN_CORPUS_DIGESTS="$SKILL_DIR/../product-research/references/design-md-corpus.sha256"
+IMAGE_EVIDENCE="$SKILL_DIR/scripts/image-evidence.mjs"
 ROOT=${1:-.}
 STATE="$ROOT/KAARI-RUN.yaml"
 
@@ -12,6 +15,10 @@ fail() {
 }
 
 test -f "$FLOW" || fail "missing canonical flow: $FLOW"
+test -f "$DESIGN_CORPUS" || fail "missing pinned design reference corpus: $DESIGN_CORPUS"
+test -f "$DESIGN_CORPUS_DIGESTS" || fail "missing pinned design corpus digests: $DESIGN_CORPUS_DIGESTS"
+test -f "$IMAGE_EVIDENCE" || fail "missing decoded image-evidence checker: $IMAGE_EVIDENCE"
+command -v node >/dev/null 2>&1 || fail "Node.js 18+ is required for decoded PNG evidence validation"
 test -f "$STATE" || fail "missing run state: $STATE"
 
 FLOW_STEPS=$(mktemp "${TMPDIR:-/tmp}/kaari-flow.XXXXXX")
@@ -69,7 +76,8 @@ require_single_top_key() {
 for key in schema_version flow_version current_step execution_mode execution_mode_ref \
   mode_revision mode_effective_from_step mode_production_ceiling autonomy_ever_enabled \
   autonomy_authorization_ref autonomous_decisions_ratified autonomous_ratification_ref \
-  work_root_mode implementation_path maker_identity critic_identity decision_owner \
+  work_root_mode implementation_path maker_identity critic_identity runtime_kind \
+  maker_runtime_task_id decision_owner \
   technical_owner release_owner risk_owner domain jurisdiction risk_tier production_intent \
   research_gate research_decision_ref research_decision_authority research_decision_actor \
   technical_gate technical_decision_ref technical_decision_authority technical_decision_actor \
@@ -83,7 +91,7 @@ flow_schema=$(awk '/^schema_version:/ { print $2; exit }' "$FLOW")
 flow_version=$(awk '/^flow_version:/ { print $2; exit }' "$FLOW")
 flow_authority=$(awk '/^authority:/ { print $2; exit }' "$FLOW")
 test "$flow_schema" = 3 || fail "canonical flow schema must be 3"
-test "$flow_version" = 3.0.0 || fail "canonical flow version must be 3.0.0"
+test "$flow_version" = 3.1.0 || fail "canonical flow version must be 3.1.0"
 test "$flow_authority" = canonical || fail "canonical flow authority must be canonical"
 test "$(top_value schema_version)" = "$flow_schema" || fail "run schema_version does not match canonical flow"
 test "$(top_value flow_version)" = "$flow_version" || fail "run flow_version does not match canonical flow"
@@ -172,6 +180,209 @@ require_timestamp() {
   rt_value=$(record_value "$rt_file" "$rt_label")
   echo "$rt_value" | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})$' >/dev/null || \
     fail "$rt_file $rt_label must be an RFC3339 timestamp"
+}
+
+timestamp_seconds() {
+  node -e '
+    const value = Date.parse(process.argv[1]);
+    if (!Number.isFinite(value)) process.exit(1);
+    process.stdout.write(String(Math.floor(value / 1000)));
+  ' "$1"
+}
+
+require_timestamp_order() {
+  rto_earlier=$1
+  rto_later=$2
+  rto_relation=$3
+  rto_label=$4
+  rto_earlier_seconds=$(timestamp_seconds "$rto_earlier") || \
+    fail "$rto_label has an invalid earlier timestamp"
+  rto_later_seconds=$(timestamp_seconds "$rto_later") || \
+    fail "$rto_label has an invalid later timestamp"
+  case "$rto_relation" in
+    strict)
+      test "$rto_earlier_seconds" -lt "$rto_later_seconds" || \
+        fail "$rto_label requires the first event to finish before the next begins"
+      ;;
+    nondecreasing)
+      test "$rto_earlier_seconds" -le "$rto_later_seconds" || \
+        fail "$rto_label cannot precede its required critic evidence"
+      ;;
+    *) fail "unknown timestamp relation: $rto_relation" ;;
+  esac
+}
+
+critic_receipt_field() {
+  crf_id=$1
+  crf_column=$2
+  awk -F'|' -v wanted="$crf_id" -v column="$crf_column" '
+    function trim(value) {
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      return value
+    }
+    trim($2) == wanted { print trim($(column + 1)); exit }
+  ' "$ROOT/REVIEW.md"
+}
+
+critic_result_value() {
+  crv_key=$1
+  awk -F'|' -v key="$crv_key" '
+    function trim(value) {
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      return value
+    }
+    {
+      for (index_value=1; index_value<=NF; index_value++) {
+        field=trim($index_value)
+        if (index_value == 1) sub(/^- Critic result:[[:space:]]*/, "", field)
+        prefix=key ":"
+        if (index(field, prefix) == 1) {
+          count++
+          value=substr(field, length(prefix) + 1)
+        }
+      }
+    }
+    END {
+      if (count != 1) exit 2
+      print value
+    }
+  '
+}
+
+require_critic_receipt() {
+  rcr_id=$1
+  rcr_checkpoint=$2
+  rcr_expected_digest=${3:-}
+  rcr_expected_outcome=${4:-}
+  echo "$rcr_expected_digest" | grep -E '^[a-fA-F0-9]{64}$' >/dev/null || \
+    fail "$rcr_checkpoint requires a validator-computed expected package digest"
+  echo "$rcr_id" | grep -E '^CRIT-[A-Za-z0-9-]+$' >/dev/null || \
+    fail "$rcr_checkpoint requires a CRIT-* runtime receipt ID"
+  rcr_count=$(awk -F'|' -v wanted="$rcr_id" '
+    function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+    trim($2) == wanted { count++ }
+    END { print count+0 }
+  ' "$ROOT/REVIEW.md")
+  test "$rcr_count" -eq 1 || fail "critic receipt $rcr_id must occur exactly once"
+  test "$(critic_receipt_field "$rcr_id" 2)" = "$rcr_checkpoint" || \
+    fail "critic receipt $rcr_id must bind checkpoint $rcr_checkpoint"
+  rcr_runtime=$(critic_receipt_field "$rcr_id" 3)
+  test "$rcr_runtime" = "$(top_value runtime_kind)" || \
+    fail "critic receipt $rcr_id runtime must match KAARI-RUN.yaml"
+  case "$rcr_runtime" in
+    codex|claude_code) ;;
+    custom-*)
+      echo "$rcr_runtime" | grep -E '^custom-[a-z0-9]+(-[a-z0-9]+)*$' >/dev/null || \
+        fail "critic receipt $rcr_id custom runtime must be a lowercase hyphen-delimited slug"
+      ;;
+    *) fail "critic receipt $rcr_id runtime must be codex, claude_code, or a custom-* instruction runtime" ;;
+  esac
+  test "$(critic_receipt_field "$rcr_id" 4)" = product-critic || \
+    fail "critic receipt $rcr_id must come from product-critic"
+  rcr_model=$(critic_receipt_field "$rcr_id" 5)
+  named "$rcr_model" || fail "critic receipt $rcr_id requires a configured model"
+  if test "$rcr_runtime" = claude_code; then
+    echo "$rcr_model" | grep -Ei '(^opus$|claude-.*opus)' >/dev/null || \
+      fail "Claude Code critic receipt $rcr_id must configure Opus"
+  fi
+  test "$(critic_receipt_field "$rcr_id" 6)" = "$(top_value maker_runtime_task_id)" || \
+    fail "critic receipt $rcr_id parent task must match the maker runtime task"
+  rcr_agent_id=$(critic_receipt_field "$rcr_id" 7)
+  named "$rcr_agent_id" || fail "critic receipt $rcr_id requires a runtime agent ID"
+  test "$rcr_agent_id" != "$(top_value maker_runtime_task_id)" || \
+    fail "critic receipt $rcr_id cannot reuse the maker runtime task"
+  for rcr_date_column in 8 9; do
+    critic_receipt_field "$rcr_id" "$rcr_date_column" | \
+      grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' >/dev/null || \
+      fail "critic receipt $rcr_id requires UTC RFC3339 start and completion timestamps"
+  done
+  rcr_started=$(critic_receipt_field "$rcr_id" 8)
+  rcr_completed=$(critic_receipt_field "$rcr_id" 9)
+  require_timestamp_order "$rcr_started" "$rcr_completed" strict \
+    "critic receipt $rcr_id execution"
+  rcr_digest=$(critic_receipt_field "$rcr_id" 10)
+  echo "$rcr_digest" | grep -E '^[a-fA-F0-9]{64}$' >/dev/null || \
+    fail "critic receipt $rcr_id requires an input package SHA-256"
+  test "$rcr_digest" = "$rcr_expected_digest" || \
+    fail "critic receipt $rcr_id reviewed a different package digest"
+  rcr_result_ref=$(critic_receipt_field "$rcr_id" 11)
+  test "$rcr_result_ref" = "REVIEW.md#critic-result-$rcr_id" || \
+    fail "critic receipt $rcr_id requires a local imported result anchor"
+  valid_ref "$rcr_result_ref" "critic receipt $rcr_id result"
+  rcr_result_anchor="<!-- kaari-anchor:critic-result-$rcr_id -->"
+  rcr_result_anchor_count=$(awk -v anchor="$rcr_result_anchor" '$0 == anchor { count++ } END { print count+0 }' \
+    "$ROOT/REVIEW.md")
+  test "$rcr_result_anchor_count" -eq 1 || \
+    fail "critic result $rcr_id requires exactly one local result anchor"
+  rcr_result=$(awk -v anchor="$rcr_result_anchor" '
+    $0 == anchor { found=1; next }
+    found && NF { print; exit }
+  ' "$ROOT/REVIEW.md")
+  test "$(printf '%s\n' "$rcr_result" | awk -F'|' '{ print NF }')" -eq 7 || \
+    fail "critic result $rcr_id must contain exactly seven bound fields"
+  rcr_result_receipt=$(printf '%s\n' "$rcr_result" | critic_result_value receipt_id) || \
+    fail "critic result $rcr_id requires exactly one receipt_id field"
+  rcr_result_checkpoint=$(printf '%s\n' "$rcr_result" | critic_result_value checkpoint) || \
+    fail "critic result $rcr_id requires exactly one checkpoint field"
+  rcr_result_agent=$(printf '%s\n' "$rcr_result" | critic_result_value critic_agent_id) || \
+    fail "critic result $rcr_id requires exactly one critic_agent_id field"
+  rcr_result_digest=$(printf '%s\n' "$rcr_result" | critic_result_value input_package_sha256) || \
+    fail "critic result $rcr_id requires exactly one input_package_sha256 field"
+  rcr_result_outcome=$(printf '%s\n' "$rcr_result" | critic_result_value outcome) || \
+    fail "critic result $rcr_id requires exactly one outcome field"
+  rcr_result_findings=$(printf '%s\n' "$rcr_result" | critic_result_value findings) || \
+    fail "critic result $rcr_id requires exactly one findings field"
+  rcr_result_transcript=$(printf '%s\n' "$rcr_result" | critic_result_value runtime_transcript) || \
+    fail "critic result $rcr_id requires exactly one runtime_transcript field"
+  test "$rcr_result_receipt" = "$rcr_id" && \
+    test "$rcr_result_checkpoint" = "$rcr_checkpoint" && \
+    test "$rcr_result_agent" = "$rcr_agent_id" && \
+    test "$rcr_result_digest" = "$rcr_digest" || \
+    fail "critic result $rcr_id does not bind its receipt, checkpoint, agent, and input digest"
+  case "$rcr_result_outcome" in
+    passed|changes_required|accepted_with_risk) ;;
+    *) fail "critic result $rcr_id has an unsupported or empty outcome" ;;
+  esac
+  echo "$rcr_result_findings" | \
+    grep -E '^(none|FND-[A-Za-z0-9-]+([,;][[:space:]]*FND-[A-Za-z0-9-]+)*)$' >/dev/null || \
+    fail "critic result $rcr_id findings must be none or an explicit FND-* set"
+  case "$rcr_result_outcome:$rcr_result_findings" in
+    changes_required:none|accepted_with_risk:none)
+      fail "critic result $rcr_id outcome requires explicit finding IDs"
+      ;;
+  esac
+  if test -n "$rcr_expected_outcome"; then
+    test "$rcr_result_outcome" = "$rcr_expected_outcome" || \
+      fail "critic result $rcr_id must record outcome $rcr_expected_outcome"
+  fi
+  rcr_verification=$(critic_receipt_field "$rcr_id" 12)
+  case "$rcr_verification" in
+    verified_hook)
+      case "$rcr_result_transcript" in
+        hook://"$rcr_agent_id"/?*) ;;
+        *) fail "critic result $rcr_id hook transcript must bind its runtime agent ID" ;;
+      esac
+      ;;
+    runtime_child_thread)
+      case "$rcr_result_transcript" in
+        runtime://"$rcr_agent_id"/?*) ;;
+        *) fail "critic result $rcr_id runtime transcript must bind its child agent ID" ;;
+      esac
+      ;;
+    *) fail "critic receipt $rcr_id requires verified_hook or runtime_child_thread evidence" ;;
+  esac
+}
+
+check_critic_receipt_uniqueness() {
+  awk -F'|' '
+    function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+    trim($2) ~ /^CRIT-/ {
+      receipt=trim($2); agent=trim($8); result=trim($12)
+      if (seen_receipt[receipt]++) exit 2
+      if (seen_agent[agent]++) exit 3
+      if (seen_result[result]++) exit 4
+    }
+  ' "$ROOT/REVIEW.md" || fail "critic receipt IDs and runtime agent IDs must be unique per launch"
 }
 
 check_autonomy_authorization() {
@@ -585,6 +796,318 @@ require_record_ids() {
   test "$rri_count" -ge "$rri_minimum" || fail "$rri_file $rri_label requires at least $rri_minimum $rri_prefix ID(s)"
 }
 
+canonical_design_ids() {
+  awk -F'|' '
+    function trim(value) {
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      return value
+    }
+    trim($2) ~ /^DESIGN-[A-Za-z0-9-]+$/ { print trim($2) }
+  ' "$DESIGN_CORPUS" | sort -u
+}
+
+canonical_design_digest() {
+  cdd_id=$1
+  awk -v wanted="$cdd_id" '$2 == wanted { print $1; exit }' "$DESIGN_CORPUS_DIGESTS"
+}
+
+canonical_design_path() {
+  cdp_id=$1
+  awk -v wanted="$cdp_id" '$2 == wanted { print $3; exit }' "$DESIGN_CORPUS_DIGESTS"
+}
+
+canonical_design_url() {
+  cdu_path=$(canonical_design_path "$1")
+  printf 'https://raw.githubusercontent.com/VoltAgent/awesome-design-md/664b3e78fd1a298ba11973822da988483256d4b4/%s\n' "$cdu_path"
+}
+
+check_canonical_design_digest_manifest() {
+  ccdd_expected=$(awk -F'|' '
+    function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+    trim($2) ~ /^DESIGN-[A-Za-z0-9-]+$/ {
+      print trim($2) "|design-md/" trim($3) "/DESIGN.md"
+    }
+  ' "$DESIGN_CORPUS" | sort)
+  ccdd_actual=$(awk '
+    NF == 3 && $1 ~ /^[0-9a-f]{64}$/ && $2 ~ /^DESIGN-[A-Za-z0-9-]+$/ &&
+      $3 ~ /^design-md\/[A-Za-z0-9._-]+\/DESIGN\.md$/ {
+      print $2 "|" $3
+      next
+    }
+    NF { invalid=1 }
+    END { if (invalid) exit 2 }
+  ' "$DESIGN_CORPUS_DIGESTS") || fail "design corpus digest manifest contains an invalid row"
+  test "$(printf '%s\n' "$ccdd_actual" | awk 'NF { n++ } END { print n+0 }')" -eq 74 || \
+    fail "design corpus digest manifest must contain exactly 74 valid rows"
+  test "$(printf '%s\n' "$ccdd_actual" | sort -u | awk 'NF { n++ } END { print n+0 }')" -eq 74 || \
+    fail "design corpus digest manifest must use unique ID/path mappings"
+  test "$(printf '%s\n' "$ccdd_actual" | cut -d'|' -f1 | sort -u | awk 'NF { n++ } END { print n+0 }')" -eq 74 && \
+    test "$(printf '%s\n' "$ccdd_actual" | cut -d'|' -f2 | sort -u | awk 'NF { n++ } END { print n+0 }')" -eq 74 || \
+    fail "design corpus digest manifest IDs and paths must each be unique"
+  test "$(printf '%s\n' "$ccdd_actual" | sort)" = "$ccdd_expected" || \
+    fail "design corpus digest manifest must exactly match the pinned corpus ID/path table"
+}
+
+require_canonical_design_set() {
+  rcds_label=$1
+  rcds_actual=$(record_ids RESEARCH.md "$rcds_label" DESIGN)
+  rcds_expected=$(canonical_design_ids)
+  test "$(printf '%s\n' "$rcds_expected" | awk 'NF { n++ } END { print n+0 }')" -eq 74 || \
+    fail "pinned design reference corpus must expose exactly 74 unique IDs"
+  test "$rcds_actual" = "$rcds_expected" || \
+    fail "RESEARCH.md $rcds_label must record the complete pinned 74-ID design corpus"
+}
+
+require_design_dna() {
+  rdd_label=$1
+  require_record_length RESEARCH.md "$rdd_label" 220
+  rdd_value=$(record_value RESEARCH.md "$rdd_label")
+  for rdd_term in observed inferred macrostructure hierarchy grid density type color \
+    component form trust responsive motion adopt adapt reject; do
+    echo "$rdd_value" | grep -Ei "$rdd_term" >/dev/null || \
+      fail "RESEARCH.md $rdd_label must address $rdd_term"
+  done
+}
+
+require_direction_parameters() {
+  rdp_file=$1
+  rdp_label=$2
+  require_record_length "$rdp_file" "$rdp_label" 120
+  rdp_value=$(record_value "$rdp_file" "$rdp_label")
+  for rdp_term in 'composition variance' 'motion intensity' 'visual density' evidence rationale; do
+    echo "$rdp_value" | grep -Ei "$rdp_term" >/dev/null || \
+      fail "$rdp_file $rdp_label must record evidence-derived $rdp_term"
+  done
+}
+
+require_structural_fingerprint() {
+  rsf_file=$1
+  rsf_label=$2
+  require_record_length "$rsf_file" "$rsf_label" 140
+  rsf_value=$(record_value "$rsf_file" "$rsf_label")
+  for rsf_term in 'navigation|primary decision' 'region|sequence' action responsive; do
+    echo "$rsf_value" | grep -Ei "$rsf_term" >/dev/null || \
+      fail "$rsf_file $rsf_label must address $rsf_term"
+  done
+  if echo "$rsf_value" | grep -Ei 'centered[^.]*hero' >/dev/null && \
+    echo "$rsf_value" | grep -Ei '(three|3|equal|repetitive)[^.]*card' >/dev/null && \
+    echo "$rsf_value" | grep -Ei 'CTA' >/dev/null && \
+    echo "$rsf_value" | grep -Ei 'footer' >/dev/null && \
+    ! echo "$rsf_value" | grep -Ei 'reject|avoid|depart|instead|evidence requires' >/dev/null; then
+    fail "$rsf_file $rsf_label cannot adopt the generic centered-hero/card/CTA/footer fingerprint without evidence"
+  fi
+}
+
+check_design_corpus() {
+  check_canonical_design_digest_manifest
+  test "$(record_value RESEARCH.md 'Design corpus manifest')" = \
+    'skills/product-research/references/design-md-corpus.md' || \
+    fail "RESEARCH.md must pass the canonical design corpus manifest"
+  test "$(record_value RESEARCH.md 'Design corpus revision')" = \
+    'VoltAgent/awesome-design-md@664b3e78fd1a298ba11973822da988483256d4b4' || \
+    fail "RESEARCH.md must pin the audited awesome-design-md revision"
+  require_canonical_design_set 'Design corpus inventory IDs'
+  cdc_dispositions=$(record_value RESEARCH.md 'Design corpus dispositions')
+  cdc_disposition_ids_unsorted=$(printf '%s\n' "$cdc_dispositions" | tr ';' '\n' | awk '
+    function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+    {
+      entry=trim($0)
+      if (entry == "") next
+      if (entry !~ /^DESIGN-[A-Za-z0-9-]+=(deep_read|scanned_not_selected)$/) exit 2
+      split(entry, parts, "=")
+      if (seen[parts[1]]++) exit 3
+      print parts[1]
+    }
+  ') || fail "design corpus dispositions require exactly ID=deep_read or ID=scanned_not_selected"
+  cdc_disposition_ids=$(printf '%s\n' "$cdc_disposition_ids_unsorted" | sort -u)
+  test "$cdc_disposition_ids" = "$(canonical_design_ids)" || \
+    fail "design corpus dispositions must bind each canonical ID exactly once"
+
+  cdc_deep_ids=$(record_ids RESEARCH.md 'Design corpus deep-read IDs' DESIGN)
+  cdc_deep_count=$(printf '%s\n' "$cdc_deep_ids" | awk 'NF { n++ } END { print n+0 }')
+  test "$cdc_deep_count" -ge 6 || fail "design corpus requires at least six deep-read entries"
+  cdc_canonical=$(canonical_design_ids)
+  for cdc_design_id in $cdc_deep_ids; do
+    echo "$cdc_canonical" | grep -Fqx "$cdc_design_id" || \
+      fail "deep-read design corpus ID is not in the pinned manifest: $cdc_design_id"
+    printf '%s\n' "$cdc_dispositions" | tr ';' '\n' | \
+      grep -E "^[[:space:]]*$cdc_design_id=deep_read[[:space:]]*$" >/dev/null || \
+      fail "$cdc_design_id must have a deep_read disposition"
+  done
+  cdc_contexts=$(record_value RESEARCH.md 'Design corpus deep-read contexts')
+  test "$(csv_values "$cdc_contexts" | awk 'NF { n++ } END { print n+0 }')" -ge 3 || \
+    fail "design corpus deep reads must span at least three recorded contexts"
+
+  require_record_ids RESEARCH.md 'Design corpus deep-read source IDs' SRC 6
+  cdc_source_ids=$(record_ids RESEARCH.md 'Design corpus deep-read source IDs' SRC)
+  cdc_source_design_ids=''
+  for cdc_source_id in $cdc_source_ids; do
+    test "$(source_field "$cdc_source_id" source_class)" = visual_inspiration || \
+      fail "$cdc_source_id must classify third-party design analysis as visual_inspiration"
+    cdc_catalog_id=$(source_field "$cdc_source_id" catalog_id)
+    echo "$cdc_canonical" | grep -Fqx "$cdc_catalog_id" || \
+      fail "$cdc_source_id must bind a pinned design corpus catalog_id"
+    test "$(source_field "$cdc_source_id" catalog_revision)" = \
+      664b3e78fd1a298ba11973822da988483256d4b4 || \
+      fail "$cdc_source_id must bind the pinned design corpus revision"
+    cdc_expected_path=$(canonical_design_path "$cdc_catalog_id")
+    cdc_expected_digest=$(canonical_design_digest "$cdc_catalog_id")
+    cdc_expected_url=$(canonical_design_url "$cdc_catalog_id")
+    test "$(source_field "$cdc_source_id" catalog_path)" = "$cdc_expected_path" || \
+      fail "$cdc_source_id catalog path does not match $cdc_catalog_id"
+    test "$(source_field "$cdc_source_id" url_or_path)" = "$cdc_expected_url" || \
+      fail "$cdc_source_id URL does not match the pinned catalog entry"
+    test "$(source_field "$cdc_source_id" content_sha256)" = "$cdc_expected_digest" || \
+      fail "$cdc_source_id content digest does not match the pinned catalog entry"
+    cdc_receipt=$(source_field "$cdc_source_id" fetch_receipt_path)
+    case "$cdc_receipt" in
+      research/design-corpus-cache/*) ;;
+      *) fail "$cdc_source_id fetch receipt must live under research/design-corpus-cache/" ;;
+    esac
+    case "$cdc_receipt" in
+      /*|../*|*/../*|*/..|*'//'*) fail "$cdc_source_id fetch receipt path is unsafe" ;;
+    esac
+    test ! -L "$ROOT/research" && test ! -L "$ROOT/research/design-corpus-cache" && \
+      test ! -L "$ROOT/$cdc_receipt" && \
+      test -s "$ROOT/$cdc_receipt" || \
+      fail "$cdc_source_id fetch receipt is missing, empty, or symlinked"
+    test "$(source_field "$cdc_source_id" fetch_receipt_sha256)" = \
+      "$(file_digest "$ROOT/$cdc_receipt")" || \
+      fail "$cdc_source_id fetch receipt digest does not match its local artifact"
+    cdc_receipt_text=$(cat "$ROOT/$cdc_receipt")
+    for cdc_receipt_token in "$cdc_catalog_id" "$cdc_expected_url" "$cdc_expected_digest" \
+      'fetched_at:' 'tool:' 'status: deep_read'; do
+      printf '%s\n' "$cdc_receipt_text" | grep -F "$cdc_receipt_token" >/dev/null || \
+        fail "$cdc_source_id fetch receipt must bind $cdc_receipt_token"
+    done
+    cdc_fetched_at=$(awk -F':[[:space:]]*' '$1 == "fetched_at" { count++; value=substr($0, index($0, ":") + 1); sub(/^[[:space:]]*/, "", value) } END { if (count != 1) exit 2; print value }' \
+      "$ROOT/$cdc_receipt") || fail "$cdc_source_id fetch receipt requires exactly one fetched_at value"
+    echo "$cdc_fetched_at" | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$' >/dev/null && \
+      timestamp_seconds "$cdc_fetched_at" >/dev/null || \
+      fail "$cdc_source_id fetch receipt fetched_at must be a valid UTC timestamp"
+    cdc_fetch_tool=$(awk -F':[[:space:]]*' '$1 == "tool" { count++; value=substr($0, index($0, ":") + 1); sub(/^[[:space:]]*/, "", value) } END { if (count != 1) exit 2; print value }' \
+      "$ROOT/$cdc_receipt") || fail "$cdc_source_id fetch receipt requires exactly one tool value"
+    named "$cdc_fetch_tool" || fail "$cdc_source_id fetch receipt requires a named fetch tool/version"
+    test "$(awk -F':[[:space:]]*' '$1 == "status" { count++; value=$2 } END { if (count != 1) exit 2; print value }' \
+      "$ROOT/$cdc_receipt")" = deep_read || \
+      fail "$cdc_source_id fetch receipt requires exactly one deep_read status"
+    cdc_underlying_sources=$(source_field "$cdc_source_id" underlying_product_source_ids | \
+      grep -Eo 'SRC-[A-Za-z0-9-]+' | sort -u || true)
+    cdc_underlying_observations=$(source_field "$cdc_source_id" underlying_product_observation_ids | \
+      grep -Eo 'OBS-[A-Za-z0-9-]+' | sort -u || true)
+    test "$(printf '%s\n' "$cdc_underlying_sources" | awk 'NF { n++ } END { print n+0 }')" -ge 1 && \
+      test "$(printf '%s\n' "$cdc_underlying_observations" | awk 'NF { n++ } END { print n+0 }')" -ge 1 || \
+      fail "$cdc_source_id must bind direct underlying-product source and observation IDs"
+    for cdc_underlying_source in $cdc_underlying_sources; do
+      test "$(source_field "$cdc_underlying_source" source_class)" = observed_product_reference || \
+        fail "$cdc_source_id underlying source $cdc_underlying_source is not directly observed"
+    done
+    for cdc_underlying_observation in $cdc_underlying_observations; do
+      cdc_observation_source=$(observation_field "$cdc_underlying_observation" source_id)
+      echo "$cdc_underlying_sources" | grep -Fqx "$cdc_observation_source" || \
+        fail "$cdc_source_id underlying observation $cdc_underlying_observation is not bound to its source set"
+    done
+    named "$(source_field "$cdc_source_id" proprietary_font_trademark_trade_dress_constraints)" || \
+      fail "$cdc_source_id must record font, trademark, and trade-dress constraints"
+    cdc_source_design_ids="$cdc_source_design_ids\n$cdc_catalog_id"
+  done
+  cdc_source_design_ids=$(printf '%b\n' "$cdc_source_design_ids" | awk 'NF' | sort -u)
+  test "$cdc_source_design_ids" = "$cdc_deep_ids" || \
+    fail "design corpus deep-read IDs must exactly match their source-register records"
+
+  require_record_length RESEARCH.md 'Design corpus contrast rationale' 140
+  cdc_contrast=$(record_value RESEARCH.md 'Design corpus contrast rationale')
+  for cdc_term in fit conflict 'not copy|anti-copy' 'single publisher' 'direct observation'; do
+    echo "$cdc_contrast" | grep -Ei "$cdc_term" >/dev/null || \
+      fail "design corpus contrast rationale must address $cdc_term"
+  done
+}
+
+check_territory_substance() {
+  cts_number=$1
+  cts_corpus_label="Territory $cts_number design corpus IDs"
+  require_record_ids RESEARCH.md "$cts_corpus_label" DESIGN 3
+  cts_corpus_ids=$(record_ids RESEARCH.md "$cts_corpus_label" DESIGN)
+  cts_deep_ids=$(record_ids RESEARCH.md 'Design corpus deep-read IDs' DESIGN)
+  for cts_design_id in $cts_corpus_ids; do
+    echo "$cts_deep_ids" | grep -Fqx "$cts_design_id" || \
+      fail "territory $cts_number uses corpus entry without a registered deep read: $cts_design_id"
+  done
+
+  cts_direct_label="Territory $cts_number direct-observation source IDs"
+  require_record_ids RESEARCH.md "$cts_direct_label" SRC 1
+  cts_territory_sources=$(record_ids RESEARCH.md "Territory $cts_number source IDs" SRC)
+  cts_direct_sources=$(record_ids RESEARCH.md "$cts_direct_label" SRC)
+  for cts_source_id in $cts_direct_sources; do
+    echo "$cts_territory_sources" | grep -Fqx "$cts_source_id" || \
+      fail "territory $cts_number direct observation must appear in its source set"
+    test "$(source_field "$cts_source_id" source_class)" = observed_product_reference || \
+      fail "territory $cts_number direct observation $cts_source_id is not observed_product_reference"
+    case $(source_field "$cts_source_id" track) in
+      visual|interface_system) ;;
+      *) fail "territory $cts_number direct observation $cts_source_id is on the wrong track" ;;
+    esac
+  done
+
+  cts_observation_label="Territory $cts_number direct-observation IDs"
+  require_record_ids RESEARCH.md "$cts_observation_label" OBS 1
+  cts_direct_observations=$(record_ids RESEARCH.md "$cts_observation_label" OBS)
+  cts_observation_sources=''
+  for cts_observation_id in $cts_direct_observations; do
+    cts_observation_source=$(observation_field "$cts_observation_id" source_id)
+    echo "$cts_direct_sources" | grep -Fqx "$cts_observation_source" || \
+      fail "territory $cts_number observation $cts_observation_id is not bound to its direct source set"
+    case $(observation_field "$cts_observation_id" lens) in
+      visual_language|interface_system) ;;
+      *) fail "territory $cts_number observation $cts_observation_id uses the wrong visual/interface lens" ;;
+    esac
+    cts_observation_sources="$cts_observation_sources\n$cts_observation_source"
+  done
+  cts_observation_sources=$(printf '%b\n' "$cts_observation_sources" | awk 'NF' | sort -u)
+  for cts_source_id in $cts_direct_sources; do
+    echo "$cts_observation_sources" | grep -Fqx "$cts_source_id" || \
+      fail "territory $cts_number direct source $cts_source_id lacks a recorded observation"
+  done
+
+  cts_registered_corpus_sources=$(record_ids RESEARCH.md 'Design corpus deep-read source IDs' SRC)
+  for cts_design_id in $cts_corpus_ids; do
+    cts_matching_corpus_sources=''
+    for cts_corpus_source_id in $cts_registered_corpus_sources; do
+      if test "$(source_field "$cts_corpus_source_id" catalog_id)" = "$cts_design_id"; then
+        cts_matching_corpus_sources="$cts_matching_corpus_sources\n$cts_corpus_source_id"
+      fi
+    done
+    cts_matching_corpus_sources=$(printf '%b\n' "$cts_matching_corpus_sources" | awk 'NF' | sort -u)
+    test "$(printf '%s\n' "$cts_matching_corpus_sources" | awk 'NF { n++ } END { print n+0 }')" -eq 1 || \
+      fail "territory $cts_number requires exactly one registered deep-read source for $cts_design_id"
+    cts_corpus_source_id=$cts_matching_corpus_sources
+    cts_expected_sources=$(source_field "$cts_corpus_source_id" underlying_product_source_ids | \
+      grep -Eo 'SRC-[A-Za-z0-9-]+' | sort -u || true)
+    cts_expected_observations=$(source_field "$cts_corpus_source_id" underlying_product_observation_ids | \
+      grep -Eo 'OBS-[A-Za-z0-9-]+' | sort -u || true)
+    for cts_expected_source in $cts_expected_sources; do
+      echo "$cts_direct_sources" | grep -Fqx "$cts_expected_source" || \
+        fail "territory $cts_number selects $cts_design_id without underlying source $cts_expected_source"
+    done
+    for cts_expected_observation in $cts_expected_observations; do
+      echo "$cts_direct_observations" | grep -Fqx "$cts_expected_observation" || \
+        fail "territory $cts_number selects $cts_design_id without underlying observation $cts_expected_observation"
+    done
+  done
+
+  require_design_dna "Territory $cts_number design DNA"
+  require_direction_parameters RESEARCH.md "Territory $cts_number direction parameters"
+  require_structural_fingerprint RESEARCH.md "Territory $cts_number structural fingerprint"
+  require_record_length RESEARCH.md "Territory $cts_number reference differences" 140
+  require_exact_id_set RESEARCH.md "Territory $cts_number reference differences" \
+    RESEARCH.md "$cts_corpus_label" DESIGN
+  cts_differences=$(record_value RESEARCH.md "Territory $cts_number reference differences")
+  for cts_term in adopt adapt reject 'product-specific|recompos'; do
+    echo "$cts_differences" | grep -Ei "$cts_term" >/dev/null || \
+      fail "territory $cts_number reference differences must address $cts_term"
+  done
+}
+
 require_ids_in_artifacts() {
   ria_ids=$1
   ria_first=$2
@@ -638,20 +1161,56 @@ valid_raster_artifact_path() {
   vrap_label=$2
   valid_artifact_path "$vrap_artifact" "$vrap_label"
   case "$vrap_artifact" in
-    *.png|*.jpg|*.jpeg|*.webp) ;;
-    *) fail "$vrap_label must be a PNG, JPEG, or WebP rendered capture" ;;
+    *.png) ;;
+    *) fail "$vrap_label must be PNG so decoded dimensions and pixels can be verified portably" ;;
   esac
   vrap_magic=$(od -An -tx1 -N12 "$ROOT/$vrap_artifact" | tr -d ' \n')
   case "$vrap_artifact:$vrap_magic" in
     *.png:89504e470d0a1a0a*) ;;
-    *.jpg:ffd8ff*|*.jpeg:ffd8ff*) ;;
-    *.webp:52494646????????57454250*) ;;
     *) fail "$vrap_label does not contain valid raster image magic" ;;
   esac
-  if command -v file >/dev/null 2>&1; then
-    file -b "$ROOT/$vrap_artifact" | grep -Ei '(PNG|JPEG|Web/P) image' >/dev/null || \
-      fail "$vrap_label is not a decodable raster image"
+  vrap_evidence=$(image_evidence "$vrap_artifact") || \
+    fail "$vrap_label is not a valid decoded PNG without trailing bytes"
+  vrap_unique=$(printf '%s\n' "$vrap_evidence" | cut -d'|' -f4)
+  vrap_opaque=$(printf '%s\n' "$vrap_evidence" | cut -d'|' -f5)
+  test "$vrap_unique" -ge 3 && test "$vrap_opaque" -ge 1 || \
+    fail "$vrap_label must contain nonblank, visible pixel evidence"
+}
+
+image_evidence() {
+  ie_artifact=$1
+  ie_full="$ROOT/$ie_artifact"
+  ie_digest=$(file_digest "$ie_full")
+  ie_cache="$DIGEST_CACHE/image-$ie_digest"
+  if test -s "$ie_cache"; then
+    cat "$ie_cache"
+    return
   fi
+  node "$IMAGE_EVIDENCE" inspect "$ie_full" >"$ie_cache" || return 1
+  cat "$ie_cache"
+}
+
+image_width() {
+  image_evidence "$1" | cut -d'|' -f1
+}
+
+image_height() {
+  image_evidence "$1" | cut -d'|' -f2
+}
+
+image_pixel_digest() {
+  image_evidence "$1" | cut -d'|' -f3
+}
+
+require_image_viewport() {
+  riv_artifact=$1
+  riv_viewport=$2
+  riv_label=$3
+  riv_width=${riv_viewport%x*}
+  riv_height=${riv_viewport#*x}
+  test "$(image_width "$riv_artifact")" -eq "$riv_width" && \
+    test "$(image_height "$riv_artifact")" -eq "$riv_height" || \
+    fail "$riv_label decoded dimensions must equal $riv_viewport"
 }
 
 file_digest() {
@@ -675,6 +1234,78 @@ file_digest() {
   printf '%s\n' "$fd_value"
 }
 
+stream_digest() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum | awk '{ print $1 }'
+  elif command -v openssl >/dev/null 2>&1; then
+    openssl dgst -sha256 | awk '{ print $NF }'
+  elif command -v shasum >/dev/null 2>&1; then
+    LC_ALL=C LANG=C shasum -a 256 | awk '{ print $1 }'
+  else
+    fail "SHA-256 tool is required to bind package evidence"
+  fi
+}
+
+html_root_selector_tokens() {
+  hrst_file=$1
+  hrst_markup=$(strip_markup_comments "$hrst_file" | tr '\n' ' ')
+  hrst_tags=$(printf '%s\n' "$hrst_markup" | \
+    grep -Eio '<(html|body|main)([[:space:]][^>]*)?>' || true)
+  printf '%s\n' "$hrst_tags" | while IFS= read -r hrst_tag; do
+    test -n "$hrst_tag" || continue
+    for hrst_attribute in class id; do
+      hrst_match=$(printf '%s\n' "$hrst_tag" | \
+        grep -Eio "${hrst_attribute}[[:space:]]*=[[:space:]]*(\"[^\"]*\"|'[^']*'|[^[:space:]>]+)" | \
+        head -n 1 || true)
+      test -n "$hrst_match" || continue
+      hrst_value=$(printf '%s\n' "$hrst_match" | \
+        sed -E "s/^[^=]*=[[:space:]]*//; s/^[\"']//; s/[\"']$//")
+      for hrst_name in $hrst_value; do
+        printf '%s\n' "$hrst_name" | grep -E '^[A-Za-z0-9_-]+$' >/dev/null || continue
+        case "$hrst_attribute" in
+          class) printf '.%s\n' "$hrst_name" ;;
+          id) printf '#%s\n' "$hrst_name" ;;
+        esac
+      done
+    done
+  done | sort -u
+}
+
+reject_nonrendering_surface() {
+  rns_source=$1
+  rns_label=$2
+  case "$rns_source" in
+    *.html|*.htm)
+      rns_visible=$(strip_markup_comments "$ROOT/$rns_source" | tr '\n' ' ')
+      if printf '%s\n' "$rns_visible" | grep -Eiq \
+        '<(html|body|main)([[:space:]>])[^>]*(aria-hidden[[:space:]]*=[[:space:]]*"true"|[[:space:]]hidden([[:space:]>])|style[[:space:]]*=[^>]*(display[[:space:]]*:[[:space:]]*none|visibility[[:space:]]*:[[:space:]]*hidden|opacity[[:space:]]*:[[:space:]]*0|scale[[:space:]]*\([[:space:]]*0|filter[[:space:]]*:[^;>]*opacity[[:space:]]*\([[:space:]]*0|clip-path[[:space:]]*:[[:space:]]*inset[[:space:]]*\([[:space:]]*100%))|(^|})[[:space:]]*(html|body|main|:root)[[:space:]]*\{[^}]*(display[[:space:]]*:[[:space:]]*none|visibility[[:space:]]*:[[:space:]]*hidden|opacity[[:space:]]*:[[:space:]]*0|transform[[:space:]]*:[^;}]*scale[[:space:]]*\([[:space:]]*0|filter[[:space:]]*:[^;}]*opacity[[:space:]]*\([[:space:]]*0|clip-path[[:space:]]*:[[:space:]]*inset[[:space:]]*\([[:space:]]*100%)'; then
+        fail "$rns_label cannot collapse or fully mask rendered evidence"
+      fi
+      rns_hidden_declaration='display[[:space:]]*:[[:space:]]*none|visibility[[:space:]]*:[[:space:]]*hidden|opacity[[:space:]]*:[[:space:]]*0|transform[[:space:]]*:[^;}]*scale[[:space:]]*\([[:space:]]*0|filter[[:space:]]*:[^;}]*opacity[[:space:]]*\([[:space:]]*0|clip-path[[:space:]]*:[[:space:]]*inset[[:space:]]*\([[:space:]]*100%'
+      rns_root_tokens=$(html_root_selector_tokens "$ROOT/$rns_source")
+      for rns_root_token in $rns_root_tokens; do
+        rns_root_name=${rns_root_token#?}
+        case "$rns_root_token" in
+          .*) rns_root_selector="\\.$rns_root_name" ;;
+          \#*) rns_root_selector="#$rns_root_name" ;;
+          *) continue ;;
+        esac
+        if printf '%s\n' "$rns_visible" | grep -Eiq \
+          "(^|[{}])[^{}]*$rns_root_selector(\\{|[^A-Za-z0-9_-][^{}]*\\{)[^}]*($rns_hidden_declaration)"; then
+          fail "$rns_label cannot hide a root html/body/main container through $rns_root_token"
+        fi
+      done
+      ;;
+    *.svg)
+      rns_visible=$(strip_markup_comments "$ROOT/$rns_source")
+      if printf '%s\n' "$rns_visible" | grep -Eiq \
+        'display[[:space:]]*([=:][[:space:]]*|=[[:space:]]*"[^";]*;[[:space:]]*)none|visibility[[:space:]]*([=:][[:space:]]*|=[[:space:]]*"[^";]*;[[:space:]]*)hidden|opacity[[:space:]]*([=:][[:space:]]*|=[[:space:]]*"[^";]*;[[:space:]]*)0([.;"[:space:]])|transform[[:space:]]*=[[:space:]]*"[^"]*scale[[:space:]]*\([[:space:]]*0'; then
+        fail "$rns_label cannot collapse or fully mask rendered evidence"
+      fi
+      ;;
+  esac
+}
+
 require_render_binding_in() {
   rrb_file=$1
   rrb_label=$2
@@ -683,6 +1314,7 @@ require_render_binding_in() {
   rrb_viewports=$5
   rrb_value=$(record_value "$rrb_file" "$rrb_label")
   require_record_length "$rrb_file" "$rrb_label" 80
+  reject_nonrendering_surface "$rrb_source" "$rrb_file $rrb_label source"
   rrb_source_digest=$(file_digest "$ROOT/$rrb_source")
   rrb_render_digest=$(file_digest "$ROOT/$rrb_render")
   for rrb_token in \
@@ -695,6 +1327,10 @@ require_render_binding_in() {
     echo "$rrb_value" | grep -F "$rrb_token" >/dev/null || \
       fail "$rrb_file $rrb_label must bind $rrb_token"
   done
+  echo "$rrb_value" | grep -E 'renderer_version:[A-Za-z0-9._/-]+' >/dev/null || \
+    fail "$rrb_file $rrb_label must record a renderer_version"
+  echo "$rrb_value" | grep -E 'captured_at:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})' >/dev/null || \
+    fail "$rrb_file $rrb_label must record an RFC3339 captured_at timestamp"
 }
 
 require_render_binding() {
@@ -723,6 +1359,99 @@ strip_markup_comments() {
   ' "$smc_file"
 }
 
+html_visible_text() {
+  hvt_file=$1
+  strip_markup_comments "$hvt_file" | awk '
+    {
+      line=$0; output=""
+      while (length(line)) {
+        lower=tolower(line)
+        if (hidden != "") {
+          closing_tag="</" hidden ">"
+          ending=index(lower, closing_tag)
+          if (!ending) { line=""; break }
+          line=substr(line, ending + length(closing_tag))
+          hidden=""
+          continue
+        }
+        script=index(lower, "<script")
+        style=index(lower, "<style")
+        if (script && (!style || script < style)) {
+          output=output substr(line, 1, script - 1)
+          line=substr(line, script)
+          tag_end=index(line, ">")
+          if (!tag_end) { hidden="script"; line=""; break }
+          line=substr(line, tag_end + 1)
+          hidden="script"
+          continue
+        }
+        if (style) {
+          output=output substr(line, 1, style - 1)
+          line=substr(line, style)
+          tag_end=index(line, ">")
+          if (!tag_end) { hidden="style"; line=""; break }
+          line=substr(line, tag_end + 1)
+          hidden="style"
+          continue
+        }
+        output=output line
+        line=""
+      }
+      if (output != "") print output
+    }
+  ' | sed 's/<[^>][^>]*>/ /g'
+}
+
+reject_internal_ui_scaffolding() {
+  rius_file=$1
+  rius_label=$2
+  rius_text=$(html_visible_text "$ROOT/$rius_file")
+  if printf '%s\n' "$rius_text" | grep -Eiq \
+    '(^|[^A-Za-z])(STATE|RULE|PAT|ANN|FLOW|OBS|SRC)-[A-Za-z0-9-]+|state lab|simulate loading|debug controls?|test controls?|validator fixture'; then
+    fail "$rius_label exposes internal IDs, fixture language, or QA controls to users"
+  fi
+}
+
+check_visual_territories() {
+  cvt_artifacts=''
+  cvt_renders=''
+  for cvt_number in 1 2 3; do
+    cvt_artifact=$(record_value RESEARCH.md "Territory $cvt_number visual artifact")
+    cvt_viewport=$(record_value RESEARCH.md "Territory $cvt_number viewport")
+    cvt_render=$(record_value RESEARCH.md "Territory $cvt_number render artifact")
+    valid_artifact_path "$cvt_artifact" "territory $cvt_number visual board"
+    echo "$cvt_viewport" | grep -E '^[0-9]{3,4}x[0-9]{3,4}$' >/dev/null || \
+      fail "territory $cvt_number viewport must use WIDTHxHEIGHT"
+    valid_raster_artifact_path "$cvt_render" "territory $cvt_number rendered capture"
+    require_image_viewport "$cvt_render" "$cvt_viewport" \
+      "territory $cvt_number rendered capture"
+    require_render_binding_in RESEARCH.md "Territory $cvt_number render binding" \
+      "$cvt_artifact" "$cvt_render" "$cvt_viewport"
+    cvt_artifacts="$cvt_artifacts $cvt_artifact"
+    cvt_renders="$cvt_renders $cvt_render"
+  done
+  cvt_unique_artifacts=$(printf '%s\n' "$cvt_artifacts" | tr ' ' '\n' | sort -u | awk 'NF { n++ } END { print n+0 }')
+  cvt_unique_renders=$(printf '%s\n' "$cvt_renders" | tr ' ' '\n' | sort -u | awk 'NF { n++ } END { print n+0 }')
+  test "$cvt_unique_artifacts" -eq 3 && test "$cvt_unique_renders" -eq 3 || \
+    fail "three territories require three distinct source boards and capture paths"
+  cvt_a1=$(record_value RESEARCH.md 'Territory 1 visual artifact')
+  cvt_a2=$(record_value RESEARCH.md 'Territory 2 visual artifact')
+  cvt_a3=$(record_value RESEARCH.md 'Territory 3 visual artifact')
+  ! cmp -s "$ROOT/$cvt_a1" "$ROOT/$cvt_a2" && \
+    ! cmp -s "$ROOT/$cvt_a1" "$ROOT/$cvt_a3" && \
+    ! cmp -s "$ROOT/$cvt_a2" "$ROOT/$cvt_a3" || \
+    fail "visual territory boards must be materially distinct rendered compositions"
+  cvt_r1=$(record_value RESEARCH.md 'Territory 1 render artifact')
+  cvt_r2=$(record_value RESEARCH.md 'Territory 2 render artifact')
+  cvt_r3=$(record_value RESEARCH.md 'Territory 3 render artifact')
+  cvt_p1=$(image_pixel_digest "$cvt_r1")
+  cvt_p2=$(image_pixel_digest "$cvt_r2")
+  cvt_p3=$(image_pixel_digest "$cvt_r3")
+  test "$cvt_p1" != "$cvt_p2" && test "$cvt_p1" != "$cvt_p3" && \
+    test "$cvt_p2" != "$cvt_p3" || \
+    fail "visual territory captures must have materially distinct decoded pixels"
+}
+
 check_wireframe_artifacts() {
   cwa_wide=$(record_value PRODUCT.md 'Wide wireframe artifact')
   cwa_narrow=$(record_value PRODUCT.md 'Narrow wireframe artifact')
@@ -745,6 +1474,10 @@ check_wireframe_artifacts() {
   cwa_narrow_render=$(record_value PRODUCT.md 'Narrow wireframe render artifact')
   valid_raster_artifact_path "$cwa_wide_render" "wide wireframe rendered capture"
   valid_raster_artifact_path "$cwa_narrow_render" "narrow wireframe rendered capture"
+  require_image_viewport "$cwa_wide_render" "$cwa_wide_viewport" \
+    "wide wireframe rendered capture"
+  require_image_viewport "$cwa_narrow_render" "$cwa_narrow_viewport" \
+    "narrow wireframe rendered capture"
   test "$cwa_wide_render" != "$cwa_narrow_render" || \
     fail "wide and narrow wireframes require distinct rendered capture paths"
   ! cmp -s "$ROOT/$cwa_wide_render" "$ROOT/$cwa_narrow_render" || \
@@ -883,19 +1616,31 @@ check_interface_system_artifact() {
     test "$cis_specimen" != "$(record_value PRODUCT.md 'Narrow wireframe artifact')" || \
     fail "interface system specimen must be a distinct artifact"
   cis_render=$(record_value PRODUCT.md 'Interface system render artifact')
+  cis_narrow_render=$(record_value PRODUCT.md 'Interface system narrow render artifact')
   valid_raster_artifact_path "$cis_render" "interface system rendered capture"
-  test "$cis_render" != "$(record_value PRODUCT.md 'Wide wireframe render artifact')" && \
-    test "$cis_render" != "$(record_value PRODUCT.md 'Narrow wireframe render artifact')" || \
-    fail "interface system requires a distinct rendered capture path"
-  if cmp -s "$ROOT/$cis_render" "$ROOT/$(record_value PRODUCT.md 'Wide wireframe render artifact')" || \
-    cmp -s "$ROOT/$cis_render" "$ROOT/$(record_value PRODUCT.md 'Narrow wireframe render artifact')"; then
-    fail "interface system rendered capture must differ from both wireframe captures"
-  fi
-  cis_render_viewports="$(record_value PRODUCT.md 'Wide wireframe viewport'),$(record_value PRODUCT.md 'Narrow wireframe viewport')"
-  require_render_binding 'Interface system render binding' "$cis_specimen" "$cis_render" "$cis_render_viewports"
+  valid_raster_artifact_path "$cis_narrow_render" "interface system narrow rendered capture"
+  require_image_viewport "$cis_render" "$(record_value PRODUCT.md 'Wide wireframe viewport')" \
+    "interface system wide rendered capture"
+  require_image_viewport "$cis_narrow_render" "$(record_value PRODUCT.md 'Narrow wireframe viewport')" \
+    "interface system narrow rendered capture"
+  test "$cis_render" != "$cis_narrow_render" && \
+    test "$(image_pixel_digest "$cis_render")" != "$(image_pixel_digest "$cis_narrow_render")" || \
+    fail "interface system wide and narrow captures must be distinct decoded renders"
+  for cis_capture in "$cis_render" "$cis_narrow_render"; do
+    test "$cis_capture" != "$(record_value PRODUCT.md 'Wide wireframe render artifact')" && \
+      test "$cis_capture" != "$(record_value PRODUCT.md 'Narrow wireframe render artifact')" || \
+      fail "interface system requires distinct rendered capture paths"
+  done
+  test "$(image_pixel_digest "$cis_render")" != \
+    "$(image_pixel_digest "$(record_value PRODUCT.md 'Wide wireframe render artifact')")" && \
+    test "$(image_pixel_digest "$cis_narrow_render")" != \
+    "$(image_pixel_digest "$(record_value PRODUCT.md 'Narrow wireframe render artifact')")" || \
+    fail "interface system captures must differ visibly from wireframes"
+  require_render_binding 'Interface system render binding' "$cis_specimen" "$cis_render" \
+    "$(record_value PRODUCT.md 'Wide wireframe viewport')"
+  require_render_binding 'Interface system narrow render binding' "$cis_specimen" \
+    "$cis_narrow_render" "$(record_value PRODUCT.md 'Narrow wireframe viewport')"
   cis_visible_html=$(strip_markup_comments "$ROOT/$cis_specimen")
-  printf '%s\n' "$cis_visible_html" | grep -Eiq 'display[[:space:]]*:[[:space:]]*none|visibility[[:space:]]*:[[:space:]]*hidden|content-visibility[[:space:]]*:[[:space:]]*hidden|opacity[[:space:]]*:[[:space:]]*0([.;}[:space:]])|aria-hidden[[:space:]]*=[[:space:]]*"true"|<[A-Za-z0-9]+[^>]*[[:space:]]hidden([[:space:]>])' && \
-    fail "interface system specimen cannot hide its required rendered evidence"
   for cis_specimen_term in typography spacing density color CTA trust form error disclosure focus narrow; do
     printf '%s\n' "$cis_visible_html" | grep -Ei "$cis_specimen_term" >/dev/null || \
       fail "interface system specimen does not visibly expose $cis_specimen_term"
@@ -912,6 +1657,583 @@ check_interface_system_artifact() {
   test "$cis_element_count" -ge 20 || fail "interface system specimen needs at least twenty visible semantic elements"
   test "$(printf '%s\n' "$cis_visible_html" | grep -Eo '(RULE|PAT)-[A-Za-z0-9-]+' | sort -u | awk 'NF { n++ } END { print n+0 }')" -ge 5 || \
     fail "interface system specimen must trace at least five RULE/PAT IDs"
+}
+
+check_structural_design_contract() {
+  require_direction_parameters PRODUCT.md 'Visual direction parameters'
+  require_structural_fingerprint PRODUCT.md 'Structural fingerprint'
+  require_record_length PRODUCT.md 'Locked visual system' 180
+  csdc_lock=$(record_value PRODUCT.md 'Locked visual system')
+  for csdc_term in palette type spacing grid density radii icon imagery motion component \
+    token state responsive; do
+    echo "$csdc_lock" | grep -Ei "$csdc_term" >/dev/null || \
+      fail "PRODUCT.md locked visual system must address $csdc_term"
+  done
+  require_record_length PRODUCT.md 'Reference differences and anti-copy rules' 160
+  require_record_ids PRODUCT.md 'Reference differences and anti-copy rules' DESIGN 3
+  csdc_difference=$(record_value PRODUCT.md 'Reference differences and anti-copy rules')
+  for csdc_term in adopt adapt reject 'product-specific|recompos' 'not copy|anti-copy'; do
+    echo "$csdc_difference" | grep -Ei "$csdc_term" >/dev/null || \
+      fail "PRODUCT.md reference differences must address $csdc_term"
+  done
+  require_record_length PRODUCT.md 'Proof integrity and product-chrome audit' 120
+  csdc_proof=$(record_value PRODUCT.md 'Proof integrity and product-chrome audit')
+  for csdc_term in metric logo testimonial 'fabricat|verified' 'fake chrome|browser|device' \
+    'fixture|debug|QA'; do
+    echo "$csdc_proof" | grep -Ei "$csdc_term" >/dev/null || \
+      fail "PRODUCT.md proof/chrome audit must address $csdc_term"
+  done
+  csdc_comp=$(record_value PRODUCT.md 'Generated visual comp evidence')
+  named "$csdc_comp" || fail "PRODUCT.md must record generated visual comp evidence or none"
+  if test "$csdc_comp" != none; then
+    require_record_ids PRODUCT.md 'Generated visual comp evidence' SRC 1
+    for csdc_source_id in $(record_ids PRODUCT.md 'Generated visual comp evidence' SRC); do
+      test "$(source_field "$csdc_source_id" source_class)" = ai_generated_material || \
+        fail "generated visual comps must remain classified as ai_generated_material"
+    done
+    echo "$csdc_comp" | grep -Ei 'analysis|hierarchy|spacing|typography' >/dev/null || \
+      fail "generated visual comp evidence requires a pre-code visual analysis"
+  fi
+}
+
+check_representative_product_screen() {
+  crps_source=$(record_value PRODUCT.md 'Representative product screen artifact')
+  valid_artifact_path "$crps_source" "representative product screen"
+  case "$crps_source" in
+    *.html) ;;
+    *) fail "representative product screen must be inspectable HTML" ;;
+  esac
+  test "$crps_source" != "$(record_value PRODUCT.md 'Interface system specimen artifact')" || \
+    fail "a component specimen cannot substitute for the representative product screen"
+  crps_wide=$(record_value PRODUCT.md 'Representative wide render artifact')
+  crps_narrow=$(record_value PRODUCT.md 'Representative narrow render artifact')
+  valid_raster_artifact_path "$crps_wide" "representative wide product capture"
+  valid_raster_artifact_path "$crps_narrow" "representative narrow product capture"
+  require_image_viewport "$crps_wide" "$(record_value PRODUCT.md 'Wide wireframe viewport')" \
+    "representative wide product capture"
+  require_image_viewport "$crps_narrow" "$(record_value PRODUCT.md 'Narrow wireframe viewport')" \
+    "representative narrow product capture"
+  test "$crps_wide" != "$crps_narrow" && ! cmp -s "$ROOT/$crps_wide" "$ROOT/$crps_narrow" || \
+    fail "representative wide and narrow product captures must be distinct"
+  require_render_binding 'Representative wide render binding' "$crps_source" "$crps_wide" \
+    "$(record_value PRODUCT.md 'Wide wireframe viewport')"
+  require_render_binding 'Representative narrow render binding' "$crps_source" "$crps_narrow" \
+    "$(record_value PRODUCT.md 'Narrow wireframe viewport')"
+  crps_visible=$(strip_markup_comments "$ROOT/$crps_source")
+  for crps_pattern in '<main([[:space:]>])' '<h1([[:space:]>])' '<(button|a)([[:space:]>])'; do
+    printf '%s\n' "$crps_visible" | grep -Ei "$crps_pattern" >/dev/null || \
+      fail "representative product screen lacks $crps_pattern"
+  done
+  crps_elements=$(printf '%s\n' "$crps_visible" | grep -Eo '<(main|header|nav|section|article|form|label|input|select|textarea|button|a|h[1-6]|p|figure|img)([[:space:]>])' | wc -l | tr -d ' ' || true)
+  test "$crps_elements" -ge 16 || \
+    fail "representative product screen needs a substantive product composition"
+  crps_visible_words=$(html_visible_text "$ROOT/$crps_source" | wc -w | tr -d ' ')
+  test "$crps_visible_words" -ge 40 || \
+    fail "representative product screen needs substantive user-facing content"
+  for crps_flow in $(record_ids PRODUCT.md 'Critical flow IDs' FLOW); do
+    printf '%s\n' "$crps_visible" | grep -Eq "data-flow=\"$crps_flow\"" || \
+      fail "representative product screen must bind critical flow $crps_flow"
+  done
+  reject_internal_ui_scaffolding "$crps_source" "representative product screen"
+}
+
+design_package_digest() {
+  for dpd_label in \
+    'Wide wireframe artifact' \
+    'Wide wireframe render artifact' \
+    'Narrow wireframe artifact' \
+    'Narrow wireframe render artifact' \
+    'Interface system artifact' \
+    'Interface system specimen artifact' \
+    'Interface system render artifact' \
+    'Interface system narrow render artifact' \
+    'Representative product screen artifact' \
+    'Representative wide render artifact' \
+    'Representative narrow render artifact'; do
+    dpd_path=$(record_value PRODUCT.md "$dpd_label")
+    printf '%s:%s\n' "$dpd_label" "$(file_digest "$ROOT/$dpd_path")"
+  done | LC_ALL=C sort -u | stream_digest
+}
+
+design_review_package_digest() {
+  drpd_artifact_digest=$1
+  printf '%s:%s\n' \
+    'design-artifacts' "$drpd_artifact_digest" \
+    'research-record' "$(file_digest "$ROOT/RESEARCH.md")" \
+    'source-register' "$(file_digest "$ROOT/SOURCES.yaml")" \
+    'design-corpus' "$(file_digest "$DESIGN_CORPUS")" \
+    'design-corpus-digests' "$(file_digest "$DESIGN_CORPUS_DIGESTS")" \
+    'product-design-skill' "$(file_digest "$SKILL_DIR/../product-design/SKILL.md")" \
+    'visual-reasoning' "$(file_digest "$SKILL_DIR/../product-design/references/visual-and-component-reasoning.md")" \
+    'structural-quality' "$(file_digest "$SKILL_DIR/../product-design/references/structural-quality.md")" \
+    | LC_ALL=C sort -u | stream_digest
+}
+
+content_block_digest() {
+  cbd_file=$1
+  cbd_id=$2
+  awk -v start="<!-- kaari-content:$cbd_id:start -->" \
+      -v end="<!-- kaari-content:$cbd_id:end -->" '
+    $0 == start { inside=1; found=1; next }
+    $0 == end && inside { closed=1; exit }
+    inside { print }
+    END { if (!found || !closed) exit 2 }
+  ' "$ROOT/$cbd_file" | stream_digest
+}
+
+implementation_tree_digest() {
+  itd_path=$(top_value implementation_path)
+  test -d "$ROOT/$itd_path" || fail "implementation package path is missing: $itd_path"
+  find "$ROOT/$itd_path" -type f -print | LC_ALL=C sort | while IFS= read -r itd_file; do
+    itd_relative=${itd_file#"$ROOT/"}
+    printf '%s:%s\n' "$itd_relative" "$(file_digest "$itd_file")"
+  done | stream_digest
+}
+
+checkpoint_package_digest() {
+  cpd_checkpoint=$1
+  case "$cpd_checkpoint" in
+    research_synthesis_critique)
+      printf '%s:%s\n' \
+        RESEARCH.md "$(file_digest "$ROOT/RESEARCH.md")" \
+        SOURCES.yaml "$(file_digest "$ROOT/SOURCES.yaml")" \
+        product-research-skill "$(file_digest "$SKILL_DIR/../product-research/SKILL.md")" \
+        design-corpus "$(file_digest "$DESIGN_CORPUS")" \
+        design-corpus-digests "$(file_digest "$DESIGN_CORPUS_DIGESTS")" \
+        | LC_ALL=C sort -u | stream_digest
+      ;;
+    assumption_challenge)
+      printf '%s:%s\n' \
+        feature-intent "$(content_block_digest PRODUCT.md feature_intent)" \
+        context-memory "$(content_block_digest PRODUCT.md context_memory)" \
+        ux-model "$(content_block_digest PRODUCT.md ux_model)" \
+        research "$(file_digest "$ROOT/RESEARCH.md")" \
+        sources "$(file_digest "$ROOT/SOURCES.yaml")" \
+        assumption-reference "$(file_digest "$SKILL_DIR/../product-design/references/assumption-challenge.md")" \
+        | LC_ALL=C sort -u | stream_digest
+      ;;
+    accessibility)
+      printf '%s:%s\n' \
+        design-review "$(design_review_package_digest "$(design_package_digest)")" \
+        components "$(content_block_digest PRODUCT.md component_reasoning)" \
+        states "$(content_block_digest PRODUCT.md state_generation)" \
+        accessibility-reference "$(file_digest "$SKILL_DIR/../product-design/references/accessibility-review.md")" \
+        | LC_ALL=C sort -u | stream_digest
+      ;;
+    review_and_evaluation)
+      printf '%s:%s\n' \
+        implementation "$(implementation_tree_digest)" \
+        implementation-verification "$(content_block_digest PRODUCT.md implementation_verification)" \
+        deployment-plan "$(content_block_digest PRODUCT.md deployment_planning)" \
+        design-review "$(design_review_package_digest "$(design_package_digest)")" \
+        evaluation-reference "$(file_digest "$SKILL_DIR/../product-review/references/evaluation.md")" \
+        | LC_ALL=C sort -u | stream_digest
+      ;;
+    release_decision)
+      printf '%s:%s\n' \
+        evaluation-package "$(checkpoint_package_digest review_and_evaluation)" \
+        evaluation-result "$(content_block_digest REVIEW.md review_and_evaluation)" \
+        release-reference "$(file_digest "$SKILL_DIR/../product-review/references/release.md")" \
+        | LC_ALL=C sort -u | stream_digest
+      ;;
+    *) fail "unknown critic checkpoint package: $cpd_checkpoint" ;;
+  esac
+}
+
+check_first_pass_wireframes() {
+  fpw_wide=$1
+  fpw_narrow=$2
+  fpw_wide_viewport=$3
+  fpw_narrow_viewport=$4
+  test "$fpw_wide" != "$fpw_narrow" && ! cmp -s "$ROOT/$fpw_wide" "$ROOT/$fpw_narrow" || \
+    fail "first-pass wide and narrow wireframes must be distinct SVG sources"
+  for fpw_source in "$fpw_wide" "$fpw_narrow"; do
+    reject_nonrendering_surface "$fpw_source" "first-pass wireframe $fpw_source"
+    fpw_visible=$(strip_markup_comments "$ROOT/$fpw_source")
+    if printf '%s\n' "$fpw_visible" | grep -Eiq \
+      '<defs([[:space:]>])|display[[:space:]]*([=:][[:space:]]*|=[[:space:]]*"[^";]*;[[:space:]]*)none|visibility[[:space:]]*([=:][[:space:]]*|=[[:space:]]*"[^";]*;[[:space:]]*)hidden|opacity[[:space:]]*([=:][[:space:]]*|=[[:space:]]*"[^";]*;[[:space:]]*)0([.;"[:space:]])|(width|height)[[:space:]]*=[[:space:]]*"0"'; then
+      fail "first-pass wireframe $fpw_source cannot hide evidence in definitions or invisible groups"
+    fi
+    fpw_svg_open=$(printf '%s\n' "$fpw_visible" | grep -Eo '<svg[^>]*>' | head -n 1 || true)
+    named "$fpw_svg_open" || fail "first-pass wireframe $fpw_source must declare an SVG root"
+    fpw_primitives=$(printf '%s\n' "$fpw_visible" | \
+      grep -Eoc '<(g|rect|line|path|circle|ellipse|polyline|polygon|text)([[:space:]>])' || true)
+    test "$fpw_primitives" -ge 12 || \
+      fail "first-pass wireframe $fpw_source needs at least twelve visible primitives"
+  done
+  fpw_wide_width=${fpw_wide_viewport%x*}
+  fpw_wide_height=${fpw_wide_viewport#*x}
+  fpw_narrow_width=${fpw_narrow_viewport%x*}
+  fpw_narrow_height=${fpw_narrow_viewport#*x}
+  fpw_wide_open=$(strip_markup_comments "$ROOT/$fpw_wide" | grep -Eo '<svg[^>]*>' | head -n 1 || true)
+  fpw_narrow_open=$(strip_markup_comments "$ROOT/$fpw_narrow" | grep -Eo '<svg[^>]*>' | head -n 1 || true)
+  printf '%s\n' "$fpw_wide_open" | grep -Eq "width=\"$fpw_wide_width\"" && \
+    printf '%s\n' "$fpw_wide_open" | grep -Eq "height=\"$fpw_wide_height\"" || \
+    fail "first-pass wide wireframe SVG dimensions must match $fpw_wide_viewport"
+  printf '%s\n' "$fpw_narrow_open" | grep -Eq "width=\"$fpw_narrow_width\"" && \
+    printf '%s\n' "$fpw_narrow_open" | grep -Eq "height=\"$fpw_narrow_height\"" || \
+    fail "first-pass narrow wireframe SVG dimensions must match $fpw_narrow_viewport"
+  require_ids_in_artifacts "$(record_ids PRODUCT.md 'Critical flow IDs' FLOW)" \
+    "$fpw_wide" "$fpw_narrow" id "first-pass wireframe flow"
+  require_ids_in_artifacts "$(record_ids PRODUCT.md 'Required state IDs' STATE)" \
+    "$fpw_wide" "$fpw_narrow" data-state "first-pass wireframe state"
+  for fpw_annotation in ANN-DATA ANN-LATENCY ANN-PERMISSION ANN-VALIDATION ANN-FAILURE \
+    ANN-RECOVERY ANN-A11Y ANN-RESPONSIVE; do
+    strip_markup_comments "$ROOT/$fpw_wide" | \
+      grep -Eq "data-annotation=\"$fpw_annotation\"" || \
+      fail "first-pass wide wireframe is missing visible $fpw_annotation"
+    strip_markup_comments "$ROOT/$fpw_narrow" | \
+      grep -Eq "data-annotation=\"$fpw_annotation\"" || \
+      fail "first-pass narrow wireframe is missing visible $fpw_annotation"
+  done
+}
+
+check_first_pass_interface_system() {
+  fpis_artifact=$1
+  fpis_visible=$(strip_markup_comments "$ROOT/$fpis_artifact")
+  fpis_words=$(printf '%s\n' "$fpis_visible" | wc -w | tr -d ' ')
+  test "$fpis_words" -ge 300 || \
+    fail "first-pass interface system needs at least 300 visible reviewable words"
+  for fpis_heading in \
+    '## Evidence and benchmark' \
+    '## Typography' \
+    '## Layout and responsive grid' \
+    '## Spacing and density' \
+    '## Color and semantics' \
+    '## Imagery and iconography' \
+    '## Components and patterns' \
+    '## Forms, errors, and disclosure' \
+    '## States and feedback' \
+    '## Accessibility' \
+    '## Tokens or implementation mapping' \
+    '## Rejected alternatives'; do
+    fpis_count=$(printf '%s\n' "$fpis_visible" | \
+      awk -v line="$fpis_heading" '$0 == line { count++ } END { print count+0 }')
+    test "$fpis_count" -eq 1 || \
+      fail "first-pass interface system requires exactly one $fpis_heading section"
+    fpis_section=$(printf '%s\n' "$fpis_visible" | awk -v heading="$fpis_heading" '
+      $0 == heading { inside=1; next }
+      inside && /^## / { exit }
+      inside { print }
+    ')
+    fpis_section_words=$(printf '%s\n' "$fpis_section" | wc -w | tr -d ' ')
+    test "$fpis_section_words" -ge 20 || \
+      fail "first-pass interface-system $fpis_heading needs at least 20 reviewable words"
+    case "$fpis_heading" in
+      '## Evidence and benchmark') fpis_terms='SRC-|OBS-|limitation|applicab' ;;
+      '## Typography') fpis_terms='font|font-size|line-height|measure' ;;
+      '## Layout and responsive grid') fpis_terms='grid|container|breakpoint|narrow' ;;
+      '## Spacing and density') fpis_terms='scale|density|gap|rhythm' ;;
+      '## Color and semantics') fpis_terms='semantic|contrast|token|state' ;;
+      '## Imagery and iconography') fpis_terms='aspect|crop|alt|icon' ;;
+      '## Components and patterns') fpis_terms='CTA|trust|support|hierarchy' ;;
+      '## Forms, errors, and disclosure') fpis_terms='input|validation|error|disclosure' ;;
+      '## States and feedback') fpis_terms='loading|empty|success|recovery' ;;
+      '## Accessibility') fpis_terms='focus|keyboard|reduced.motion|contrast' ;;
+      '## Tokens or implementation mapping') fpis_terms='token|variable|mapping|fallback' ;;
+      '## Rejected alternatives') fpis_terms='rejected|because|trade.?off|generic' ;;
+    esac
+    printf '%s\n' "$fpis_terms" | tr '|' '\n' | while IFS= read -r fpis_term; do
+      printf '%s\n' "$fpis_section" | grep -Ei "$fpis_term" >/dev/null || \
+        fail "first-pass interface-system $fpis_heading lacks concrete $fpis_term evidence"
+    done
+  done
+  fpis_sources=$(printf '%s\n' "$fpis_visible" | grep -Eo 'SRC-[A-Za-z0-9-]+' | sort -u || true)
+  fpis_observations=$(printf '%s\n' "$fpis_visible" | grep -Eo 'OBS-[A-Za-z0-9-]+' | sort -u || true)
+  fpis_rules=$(printf '%s\n' "$fpis_visible" | grep -Eo 'RULE-[A-Za-z0-9-]+' | sort -u || true)
+  fpis_patterns=$(printf '%s\n' "$fpis_visible" | grep -Eo 'PAT-[A-Za-z0-9-]+' | sort -u || true)
+  fpis_decisions=$(printf '%s\n' "$fpis_visible" | grep -Eo 'DSN-[A-Za-z0-9-]+' | sort -u || true)
+  test "$fpis_sources" = "$(record_ids PRODUCT.md 'Interface system research source IDs' SRC)" || \
+    fail "first-pass interface system must cite the exact approved interface-system source set"
+  test "$fpis_observations" = "$(record_ids PRODUCT.md 'Core interface benchmark' OBS)" || \
+    fail "first-pass interface system must cite the exact approved benchmark observations"
+  for fpis_source in $fpis_sources; do
+    test "$(source_field "$fpis_source" track)" = interface_system || \
+      fail "first-pass interface system cites missing or wrong-track source $fpis_source"
+  done
+  for fpis_observation in $fpis_observations; do
+    fpis_observation_source=$(observation_field "$fpis_observation" source_id)
+    test "$(observation_field "$fpis_observation" lens)" = interface_system && \
+      test "$(source_field "$fpis_observation_source" track)" = interface_system || \
+      fail "first-pass interface system cites missing or wrong-lens observation $fpis_observation"
+  done
+  test "$(printf '%s\n' "$fpis_rules" | awk 'NF { n++ } END { print n+0 }')" -ge 10 || \
+    fail "first-pass interface system must define at least ten stable RULE IDs"
+  test "$(printf '%s\n' "$fpis_patterns" | awk 'NF { n++ } END { print n+0 }')" -ge 6 || \
+    fail "first-pass interface system must define at least six stable PAT IDs"
+  test "$(printf '%s\n' "$fpis_decisions" | awk 'NF { n++ } END { print n+0 }')" -ge 3 || \
+    fail "first-pass interface system must define at least three product-specific DSN IDs"
+}
+
+check_first_pass_specimen() {
+  fps_artifact=$1
+  reject_nonrendering_surface "$fps_artifact" "first-pass interface-system specimen"
+  fps_visible=$(strip_markup_comments "$ROOT/$fps_artifact")
+  for fps_term in typography spacing density color CTA trust form error disclosure focus narrow; do
+    printf '%s\n' "$fps_visible" | grep -Ei "$fps_term" >/dev/null || \
+      fail "first-pass interface-system specimen does not visibly expose $fps_term"
+  done
+  for fps_pattern in '<style([[:space:]>])' --custom-property '@media' ':focus' \
+    'prefers-reduced-motion' '<main([[:space:]>])' '<form([[:space:]>])' \
+    '<input([[:space:]>])' '<button([[:space:]>])' '<details([[:space:]>])' \
+    '<summary([[:space:]>])'; do
+    case "$fps_pattern" in
+      --custom-property) printf '%s\n' "$fps_visible" | grep -E -- '--[A-Za-z0-9-]+[[:space:]]*:' >/dev/null ;;
+      *) printf '%s\n' "$fps_visible" | grep -Ei "$fps_pattern" >/dev/null ;;
+    esac || fail "first-pass interface-system specimen lacks rendered pattern: $fps_pattern"
+  done
+  fps_elements=$(printf '%s\n' "$fps_visible" | \
+    grep -Eo '<(main|header|nav|section|article|form|label|input|button|details|summary|h[1-6]|p)([[:space:]>])' | \
+    wc -l | tr -d ' ')
+  test "$fps_elements" -ge 20 || \
+    fail "first-pass interface-system specimen needs at least twenty visible semantic elements"
+  fps_words=$(html_visible_text "$ROOT/$fps_artifact" | wc -w | tr -d ' ')
+  test "$fps_words" -ge 60 || \
+    fail "first-pass interface-system specimen needs substantive visible content"
+  test "$(printf '%s\n' "$fps_visible" | grep -Eo '(RULE|PAT)-[A-Za-z0-9-]+' | \
+    sort -u | awk 'NF { n++ } END { print n+0 }')" -ge 5 || \
+    fail "first-pass interface-system specimen must visibly trace at least five RULE/PAT IDs"
+}
+
+check_first_pass_product_screen() {
+  fpps_artifact=$1
+  reject_nonrendering_surface "$fpps_artifact" "first-pass representative product screen"
+  fpps_visible=$(strip_markup_comments "$ROOT/$fpps_artifact")
+  for fpps_pattern in '<main([[:space:]>])' '<h1([[:space:]>])' '<(button|a)([[:space:]>])'; do
+    printf '%s\n' "$fpps_visible" | grep -Ei "$fpps_pattern" >/dev/null || \
+      fail "first-pass representative product screen lacks $fpps_pattern"
+  done
+  fpps_elements=$(printf '%s\n' "$fpps_visible" | \
+    grep -Eo '<(main|header|nav|section|article|form|label|input|select|textarea|button|a|h[1-6]|p|figure|img)([[:space:]>])' | \
+    wc -l | tr -d ' ' || true)
+  test "$fpps_elements" -ge 16 || \
+    fail "first-pass representative product screen needs a substantive product composition"
+  fpps_words=$(html_visible_text "$ROOT/$fpps_artifact" | wc -w | tr -d ' ')
+  test "$fpps_words" -ge 40 || \
+    fail "first-pass representative product screen needs substantive user-facing content"
+  for fpps_flow in $(record_ids PRODUCT.md 'Critical flow IDs' FLOW); do
+    printf '%s\n' "$fpps_visible" | grep -Eq "data-flow=\"$fpps_flow\"" || \
+      fail "first-pass representative product screen must bind critical flow $fpps_flow"
+  done
+  reject_internal_ui_scaffolding "$fpps_artifact" "first-pass representative product screen"
+}
+
+check_first_pass_render_row() {
+  fprr_label=$1
+  fprr_expected_source_role=$2
+  fprr_source_path=$3
+  fprr_row=$(printf '%s\n' "$fpp_rows" | \
+    awk -F'|' -v wanted="$fprr_label" '$1 == wanted { print; exit }')
+  fprr_render_path=$(printf '%s\n' "$fprr_row" | cut -d'|' -f2)
+  fprr_source_role=$(printf '%s\n' "$fprr_row" | cut -d'|' -f4)
+  fprr_source_digest=$(printf '%s\n' "$fprr_row" | cut -d'|' -f5)
+  fprr_viewport=$(printf '%s\n' "$fprr_row" | cut -d'|' -f6)
+  fprr_tool=$(printf '%s\n' "$fprr_row" | cut -d'|' -f7)
+  fprr_version=$(printf '%s\n' "$fprr_row" | cut -d'|' -f8)
+  fprr_captured=$(printf '%s\n' "$fprr_row" | cut -d'|' -f9)
+  test "$fprr_source_role" = "$fprr_expected_source_role" || \
+    fail "$fprr_label must bind source role $fprr_expected_source_role"
+  test "$fprr_source_digest" = "$(file_digest "$ROOT/$fprr_source_path")" || \
+    fail "$fprr_label source digest does not match archived $fprr_source_path"
+  echo "$fprr_viewport" | grep -E '^[0-9]{3,4}x[0-9]{3,4}$' >/dev/null || \
+    fail "$fprr_label viewport must use WIDTHxHEIGHT"
+  echo "$fprr_tool" | grep -E '^[A-Za-z0-9][A-Za-z0-9._/-]*$' >/dev/null || \
+    fail "$fprr_label must record a concrete render tool identifier"
+  echo "$fprr_version" | grep -E '^[A-Za-z0-9][A-Za-z0-9._/-]*$' >/dev/null || \
+    fail "$fprr_label must record a concrete renderer version"
+  echo "$fprr_captured" | \
+    grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})$' >/dev/null && \
+    timestamp_seconds "$fprr_captured" >/dev/null || \
+    fail "$fprr_label must record a valid RFC3339 capture timestamp"
+  valid_raster_artifact_path "$fprr_render_path" "first-pass $fprr_label"
+  require_image_viewport "$fprr_render_path" "$fprr_viewport" "first-pass $fprr_label"
+}
+
+first_pass_package_digest() {
+  fpp_manifest=$(record_value REVIEW.md 'First-pass design package manifest artifact')
+  valid_artifact_path "$fpp_manifest" "first-pass design package manifest"
+  case "$fpp_manifest" in
+    *.md) ;;
+    *) fail "first-pass design package manifest must be Markdown" ;;
+  esac
+  awk -F'|' '
+    function trim(value) {
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      return value
+    }
+    /^[[:space:]]*\|/ {
+      role=trim($2)
+      if (role == "Package role") { header++; if (NF != 11) exit 2; next }
+      if (role ~ /^-+$/) { separator++; if (NF != 11) exit 3; next }
+      if (role != "") { rows++; if (NF != 11) exit 4 }
+    }
+    END { if (header != 1 || separator != 1 || rows != 11) exit 5 }
+  ' "$ROOT/$fpp_manifest" || \
+    fail "first-pass package manifest requires one exact nine-column table with eleven rows"
+  fpp_rows=$(awk -F'|' '
+    function trim(value) {
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      return value
+    }
+    /^[[:space:]]*\|/ {
+      role=trim($2)
+      if (role != "" && role != "Package role" && role !~ /^-+$/) {
+        print role "|" trim($3) "|" trim($4) "|" trim($5) "|" trim($6) "|" \
+          trim($7) "|" trim($8) "|" trim($9) "|" trim($10)
+      }
+    }
+  ' "$ROOT/$fpp_manifest")
+  test "$(printf '%s\n' "$fpp_rows" | awk 'NF { n++ } END { print n+0 }')" -eq 11 || \
+    fail "first-pass package manifest must contain all eleven design package roles exactly once"
+  test "$(printf '%s\n' "$fpp_rows" | cut -d'|' -f1 | sort -u | awk 'NF { n++ } END { print n+0 }')" -eq 11 || \
+    fail "first-pass package manifest contains duplicate roles"
+  test "$(printf '%s\n' "$fpp_rows" | cut -d'|' -f2 | sort -u | awk 'NF { n++ } END { print n+0 }')" -eq 11 || \
+    fail "first-pass package manifest must use eleven distinct archived paths"
+
+  fpp_changed=0
+  fpp_digest_lines="first-pass-manifest:$(file_digest "$ROOT/$fpp_manifest")"
+  fpp_wide_wireframe=''
+  fpp_wide_wireframe_render=''
+  fpp_narrow_wireframe=''
+  fpp_narrow_wireframe_render=''
+  fpp_interface_system=''
+  fpp_interface_specimen=''
+  fpp_interface_render=''
+  fpp_interface_narrow_render=''
+  fpp_product_screen=''
+  fpp_product_wide_render=''
+  fpp_product_narrow_render=''
+  for fpp_label in \
+    'Wide wireframe artifact' \
+    'Wide wireframe render artifact' \
+    'Narrow wireframe artifact' \
+    'Narrow wireframe render artifact' \
+    'Interface system artifact' \
+    'Interface system specimen artifact' \
+    'Interface system render artifact' \
+    'Interface system narrow render artifact' \
+    'Representative product screen artifact' \
+    'Representative wide render artifact' \
+    'Representative narrow render artifact'; do
+    fpp_row=$(printf '%s\n' "$fpp_rows" | awk -F'|' -v wanted="$fpp_label" '$1 == wanted { print; exit }')
+    fpp_path=$(printf '%s\n' "$fpp_row" | cut -d'|' -f2)
+    fpp_declared=$(printf '%s\n' "$fpp_row" | cut -d'|' -f3)
+    fpp_source_role=$(printf '%s\n' "$fpp_row" | cut -d'|' -f4)
+    fpp_source_digest=$(printf '%s\n' "$fpp_row" | cut -d'|' -f5)
+    fpp_viewport=$(printf '%s\n' "$fpp_row" | cut -d'|' -f6)
+    fpp_tool=$(printf '%s\n' "$fpp_row" | cut -d'|' -f7)
+    fpp_renderer_version=$(printf '%s\n' "$fpp_row" | cut -d'|' -f8)
+    fpp_captured_at=$(printf '%s\n' "$fpp_row" | cut -d'|' -f9)
+    case "$fpp_path" in
+      design/first-pass/*) ;;
+      *) fail "first-pass snapshot must live under design/first-pass/: $fpp_path" ;;
+    esac
+    case "$fpp_label" in
+      'Wide wireframe artifact'|'Narrow wireframe artifact')
+        case "$fpp_path" in *.svg) ;; *) fail "$fpp_label must archive an SVG source" ;; esac
+        ;;
+      'Interface system artifact')
+        case "$fpp_path" in *.md) ;; *) fail "$fpp_label must archive a Markdown specification" ;; esac
+        ;;
+      'Interface system specimen artifact'|'Representative product screen artifact')
+        case "$fpp_path" in *.html) ;; *) fail "$fpp_label must archive an HTML source" ;; esac
+        ;;
+      *)
+        case "$fpp_path" in *.png) ;; *) fail "$fpp_label must archive a PNG render" ;; esac
+        ;;
+    esac
+    valid_artifact_path "$fpp_path" "first-pass $fpp_label"
+    echo "$fpp_declared" | grep -E '^[a-f0-9]{64}$' >/dev/null || \
+      fail "first-pass $fpp_label must declare a lowercase SHA-256"
+    fpp_actual=$(file_digest "$ROOT/$fpp_path")
+    test "$fpp_declared" = "$fpp_actual" || \
+      fail "first-pass manifest digest does not match $fpp_path"
+    case "$fpp_label" in
+      'Wide wireframe artifact') fpp_wide_wireframe=$fpp_path ;;
+      'Wide wireframe render artifact') fpp_wide_wireframe_render=$fpp_path ;;
+      'Narrow wireframe artifact') fpp_narrow_wireframe=$fpp_path ;;
+      'Narrow wireframe render artifact') fpp_narrow_wireframe_render=$fpp_path ;;
+      'Interface system artifact') fpp_interface_system=$fpp_path ;;
+      'Interface system specimen artifact') fpp_interface_specimen=$fpp_path ;;
+      'Interface system render artifact') fpp_interface_render=$fpp_path ;;
+      'Interface system narrow render artifact') fpp_interface_narrow_render=$fpp_path ;;
+      'Representative product screen artifact') fpp_product_screen=$fpp_path ;;
+      'Representative wide render artifact') fpp_product_wide_render=$fpp_path ;;
+      'Representative narrow render artifact') fpp_product_narrow_render=$fpp_path ;;
+    esac
+    case "$fpp_label" in
+      'Wide wireframe artifact'|'Narrow wireframe artifact'|'Interface system artifact'|\
+      'Interface system specimen artifact'|'Representative product screen artifact')
+        test "$fpp_source_role" = not_applicable && \
+          test "$fpp_source_digest" = not_applicable && \
+          test "$fpp_viewport" = not_applicable && \
+          test "$fpp_tool" = not_applicable && \
+          test "$fpp_renderer_version" = not_applicable && \
+          test "$fpp_captured_at" = not_applicable || \
+          fail "first-pass source row $fpp_label must mark render-only metadata not_applicable"
+        ;;
+    esac
+    fpp_final_path=$(record_value PRODUCT.md "$fpp_label")
+    if ! cmp -s "$ROOT/$fpp_path" "$ROOT/$fpp_final_path"; then
+      fpp_changed=$((fpp_changed + 1))
+    fi
+    fpp_digest_lines="$fpp_digest_lines\n$fpp_label|path:$fpp_path|sha256:$fpp_actual|source-role:$fpp_source_role|source-sha256:$fpp_source_digest|viewport:$fpp_viewport|tool:$fpp_tool|renderer-version:$fpp_renderer_version|captured-at:$fpp_captured_at"
+  done
+  test "$fpp_changed" -ge 1 || \
+    fail "autonomous design revision must change at least one archived package artifact"
+
+  check_first_pass_render_row 'Wide wireframe render artifact' \
+    'Wide wireframe artifact' "$fpp_wide_wireframe"
+  fpp_wide_viewport=$fprr_viewport
+  check_first_pass_render_row 'Narrow wireframe render artifact' \
+    'Narrow wireframe artifact' "$fpp_narrow_wireframe"
+  fpp_narrow_viewport=$fprr_viewport
+  test "$fpp_wide_viewport" != "$fpp_narrow_viewport" && \
+    test "${fpp_wide_viewport%x*}" -gt "${fpp_narrow_viewport%x*}" || \
+    fail "first-pass wide and narrow render viewports must be materially different"
+  check_first_pass_render_row 'Interface system render artifact' \
+    'Interface system specimen artifact' "$fpp_interface_specimen"
+  test "$fprr_viewport" = "$fpp_wide_viewport" || \
+    fail "first-pass wide interface render must use the wide wireframe viewport"
+  check_first_pass_render_row 'Interface system narrow render artifact' \
+    'Interface system specimen artifact' "$fpp_interface_specimen"
+  test "$fprr_viewport" = "$fpp_narrow_viewport" || \
+    fail "first-pass narrow interface render must use the narrow wireframe viewport"
+  check_first_pass_render_row 'Representative wide render artifact' \
+    'Representative product screen artifact' "$fpp_product_screen"
+  test "$fprr_viewport" = "$fpp_wide_viewport" || \
+    fail "first-pass representative wide render must use the wide wireframe viewport"
+  check_first_pass_render_row 'Representative narrow render artifact' \
+    'Representative product screen artifact' "$fpp_product_screen"
+  test "$fprr_viewport" = "$fpp_narrow_viewport" || \
+    fail "first-pass representative narrow render must use the narrow wireframe viewport"
+
+  check_first_pass_wireframes "$fpp_wide_wireframe" "$fpp_narrow_wireframe" \
+    "$fpp_wide_viewport" "$fpp_narrow_viewport"
+  check_first_pass_interface_system "$fpp_interface_system"
+  check_first_pass_specimen "$fpp_interface_specimen"
+  check_first_pass_product_screen "$fpp_product_screen"
+
+  fpp_render_pixel_count=$(printf '%s\n' \
+    "$(image_pixel_digest "$fpp_wide_wireframe_render")" \
+    "$(image_pixel_digest "$fpp_narrow_wireframe_render")" \
+    "$(image_pixel_digest "$fpp_interface_render")" \
+    "$(image_pixel_digest "$fpp_interface_narrow_render")" \
+    "$(image_pixel_digest "$fpp_product_wide_render")" \
+    "$(image_pixel_digest "$fpp_product_narrow_render")" | \
+    sort -u | awk 'NF { n++ } END { print n+0 }')
+  test "$fpp_render_pixel_count" -eq 6 || \
+    fail "all six first-pass render roles must contain distinct decoded pixels"
+  fpp_artifact_digest=$(printf '%b\n' "$fpp_digest_lines" | awk 'NF' | LC_ALL=C sort -u | stream_digest)
+  design_review_package_digest "$fpp_artifact_digest"
+}
+
+require_quality_score() {
+  rqs_file=$1
+  rqs_label=$2
+  rqs_value=$(record_value "$rqs_file" "$rqs_label")
+  echo "$rqs_value" | grep -E '^[45]/5([[:space:]]*[-:—][[:space:]]*).{30,}$' >/dev/null || \
+    fail "$rqs_file $rqs_label must be 4/5 or 5/5 with location-specific visible evidence"
 }
 
 check_risk_decision() {
@@ -942,6 +2264,17 @@ check_risk_decision() {
   require_record_length "$crd_file" "$crd_label scope" 8
   require_record_length "$crd_file" "$crd_label rationale" 20
   require_timestamp "$crd_file" "$crd_label timestamp"
+  case "$crd_kind" in
+    domain) crd_receipt_label='Research critic receipt ID' ;;
+    assumption) crd_receipt_label='Assumption critic receipt ID' ;;
+    accessibility) crd_receipt_label='Accessibility critic receipt ID' ;;
+    evaluation) crd_receipt_label='Evaluation critic receipt ID' ;;
+  esac
+  crd_receipt_id=$(record_value REVIEW.md "$crd_receipt_label")
+  named "$crd_receipt_id" || fail "$crd_file $crd_label requires its critic receipt"
+  require_timestamp_order "$(critic_receipt_field "$crd_receipt_id" 9)" \
+    "$(record_value "$crd_file" "$crd_label timestamp")" nondecreasing \
+    "$crd_file $crd_label decision sequencing"
   exact_marker "$crd_file" "<!-- kaari-risk:$crd_kind status:$crd_marker_status -->" \
     "<!-- kaari-risk:$crd_kind " "$crd_file $crd_label"
 }
@@ -982,6 +2315,7 @@ EOF
     'Trust, proof, and constraints benchmark'; do
     require_interface_benchmark "$benchmark"
   done
+  check_design_corpus
 }
 
 maker=$(top_value maker_identity)
@@ -1055,6 +2389,21 @@ else
   test "$active_count" -eq 1 || fail "an incomplete run must have exactly one in_progress or blocked step"
   test "$current_step" -eq "$first_incomplete" || fail "current_step must be the first incomplete step ($first_incomplete)"
 fi
+
+if test "$completed" -gt 0; then
+  runtime_kind=$(top_value runtime_kind)
+  case "$runtime_kind" in
+    codex|claude_code) ;;
+    custom-*)
+      echo "$runtime_kind" | grep -E '^custom-[a-z0-9]+(-[a-z0-9]+)*$' >/dev/null || \
+        fail "completed work requires a lowercase hyphen-delimited custom runtime slug"
+      ;;
+    *) fail "completed work requires codex, claude_code, or a named custom-* instruction runtime" ;;
+  esac
+  named "$(top_value maker_runtime_task_id)" || \
+    fail "completed work requires the maker runtime task/session ID"
+fi
+check_critic_receipt_uniqueness
 
 case $(top_value autonomy_ever_enabled) in
   true) check_autonomy_authorization ;;
@@ -1161,11 +2510,46 @@ if test "$(status_at 5)" = complete; then
     "<!-- kaari-checkpoint:research_synthesis_critique status:complete by:$critic -->" \
     '<!-- kaari-checkpoint:research_synthesis_critique ' 'step 5 critic checkpoint'
   verify_content REVIEW.md research_synthesis_critique
+  research_critic_receipt_id=$(record_value REVIEW.md 'Research critic receipt ID')
+  require_critic_receipt "$research_critic_receipt_id" \
+    research_synthesis_critique "$(checkpoint_package_digest research_synthesis_critique)"
+  require_timestamp_order "$(critic_receipt_field "$research_critic_receipt_id" 9)" \
+    "$(record_value RESEARCH.md 'Gate timestamp')" nondecreasing \
+    'research direction decision sequencing'
+  crr_manifest=$(record_value REVIEW.md 'Reviewed design corpus manifest and revision')
+  echo "$crr_manifest" | grep -F 'skills/product-research/references/design-md-corpus.md' >/dev/null && \
+    echo "$crr_manifest" | grep -F '664b3e78fd1a298ba11973822da988483256d4b4' >/dev/null || \
+    fail "research critic must review the canonical pinned design corpus"
+  require_record_length REVIEW.md 'Design corpus coverage audit' 120
+  crr_coverage=$(record_value REVIEW.md 'Design corpus coverage audit')
+  for crr_term in 74 manifest 'single publisher' 'direct observation' complete; do
+    echo "$crr_coverage" | grep -Ei "$crr_term" >/dev/null || \
+      fail "research critic design corpus coverage audit must address $crr_term"
+  done
+  require_record_length REVIEW.md 'Design corpus deep-read digest audit' 120
+  require_exact_id_set REVIEW.md 'Design corpus deep-read digest audit' RESEARCH.md \
+    'Design corpus deep-read source IDs' SRC
+  echo "$(record_value REVIEW.md 'Design corpus deep-read digest audit')" | \
+    grep -Ei 'SHA-?256|digest' >/dev/null || \
+    fail "research critic must verify the selected design-corpus source digests"
+  require_record_length REVIEW.md 'Territory DNA and independence audit' 160
+  crr_territory_audit=$(record_value REVIEW.md 'Territory DNA and independence audit')
+  crr_expected_design_ids=$(for crr_number in 1 2 3; do \
+    record_ids RESEARCH.md "Territory $crr_number design corpus IDs" DESIGN; \
+  done | sort -u)
+  test "$(record_ids REVIEW.md 'Territory DNA and independence audit' DESIGN)" = \
+    "$crr_expected_design_ids" || \
+    fail "research critic must audit every design-corpus entry used by the territories"
+  for crr_term in DNA independent publisher direct observation anti-copy; do
+    echo "$crr_territory_audit" | grep -Ei "$crr_term" >/dev/null || \
+      fail "research critic territory audit must address $crr_term"
+  done
   check_research_execution
   for territory in 1 2 3; do
     exact_marker RESEARCH.md "<!-- kaari-territory:$territory status:complete -->" \
       "<!-- kaari-territory:$territory " "visual territory $territory"
     require_territory_sources "Territory $territory source IDs"
+    check_territory_substance "$territory"
   done
   territory_1=$(record_ids RESEARCH.md 'Territory 1 source IDs' SRC | tr '\n' ' ')
   territory_2=$(record_ids RESEARCH.md 'Territory 2 source IDs' SRC | tr '\n' ' ')
@@ -1173,9 +2557,19 @@ if test "$(status_at 5)" = complete; then
   test "$territory_1" != "$territory_2" && test "$territory_1" != "$territory_3" && \
     test "$territory_2" != "$territory_3" || \
     fail "visual territories must not reuse identical source sets"
+  territory_corpus_1=$(record_ids RESEARCH.md 'Territory 1 design corpus IDs' DESIGN | tr '\n' ' ')
+  territory_corpus_2=$(record_ids RESEARCH.md 'Territory 2 design corpus IDs' DESIGN | tr '\n' ' ')
+  territory_corpus_3=$(record_ids RESEARCH.md 'Territory 3 design corpus IDs' DESIGN | tr '\n' ' ')
+  test "$territory_corpus_1" != "$territory_corpus_2" && \
+    test "$territory_corpus_1" != "$territory_corpus_3" && \
+    test "$territory_corpus_2" != "$territory_corpus_3" || \
+    fail "visual territories must not reuse identical design-corpus sets"
+  check_visual_territories
 fi
 
 if test "$(status_at 7)" = complete; then
+  require_critic_receipt "$(record_value REVIEW.md 'Assumption critic receipt ID')" \
+    assumption_challenge "$(checkpoint_package_digest assumption_challenge)"
   case $(top_value assumption_review) in
     passed) ;;
     accepted_with_risk)
@@ -1201,6 +2595,8 @@ fi
 check_design_readiness() {
   check_wireframe_artifacts
   check_interface_system_artifact
+  check_representative_product_screen
+  check_structural_design_contract
   design_gate=$(top_value design_readiness_gate)
   design_authority=$(top_value design_readiness_decision_authority)
   design_actor=$(top_value design_readiness_decision_actor)
@@ -1229,7 +2625,11 @@ check_design_readiness() {
         "$(record_value PRODUCT.md 'Narrow wireframe render artifact')" \
         "$(record_value PRODUCT.md 'Interface system artifact')" \
         "$(record_value PRODUCT.md 'Interface system specimen artifact')" \
-        "$(record_value PRODUCT.md 'Interface system render artifact')")
+        "$(record_value PRODUCT.md 'Interface system render artifact')" \
+        "$(record_value PRODUCT.md 'Interface system narrow render artifact')" \
+        "$(record_value PRODUCT.md 'Representative product screen artifact')" \
+        "$(record_value PRODUCT.md 'Representative wide render artifact')" \
+        "$(record_value PRODUCT.md 'Representative narrow render artifact')")
       require_exact_csv_set "$dr_artifact_scope" "$dr_expected_artifacts" \
         'human design readiness artifact scope'
       require_interface_sources PRODUCT.md 'Design readiness source scope'
@@ -1280,16 +2680,50 @@ check_design_readiness() {
       test "$(record_value REVIEW.md 'Reviewed interface system render')" = \
         "$(record_value PRODUCT.md 'Interface system render artifact')" || \
         fail "critic review does not name the interface system rendered capture"
+      test "$(record_value REVIEW.md 'Reviewed interface system narrow render')" = \
+        "$(record_value PRODUCT.md 'Interface system narrow render artifact')" || \
+        fail "critic review does not name the narrow interface-system capture"
+      test "$(record_value REVIEW.md 'Reviewed representative screen artifact')" = \
+        "$(record_value PRODUCT.md 'Representative product screen artifact')" || \
+        fail "critic review does not name the representative product screen"
+      dr_reviewed_rep_renders=$(record_value REVIEW.md 'Reviewed representative render artifacts')
+      dr_expected_rep_renders=$(printf '%s\n' \
+        "$(record_value PRODUCT.md 'Representative wide render artifact')" \
+        "$(record_value PRODUCT.md 'Representative narrow render artifact')")
+      require_exact_csv_set "$dr_reviewed_rep_renders" "$dr_expected_rep_renders" \
+        'critic reviewed representative product renders'
       dr_ind_wide=$(record_value REVIEW.md 'Independent wide render artifact')
       dr_ind_narrow=$(record_value REVIEW.md 'Independent narrow render artifact')
       dr_ind_interface=$(record_value REVIEW.md 'Independent interface render artifact')
+      dr_ind_interface_narrow=$(record_value REVIEW.md 'Independent interface narrow render artifact')
+      dr_ind_rep_wide=$(record_value REVIEW.md 'Independent representative wide render artifact')
+      dr_ind_rep_narrow=$(record_value REVIEW.md 'Independent representative narrow render artifact')
       valid_raster_artifact_path "$dr_ind_wide" "critic independent wide render"
       valid_raster_artifact_path "$dr_ind_narrow" "critic independent narrow render"
       valid_raster_artifact_path "$dr_ind_interface" "critic independent interface render"
-      for dr_independent_path in "$dr_ind_wide" "$dr_ind_narrow" "$dr_ind_interface"; do
+      valid_raster_artifact_path "$dr_ind_interface_narrow" "critic independent narrow interface render"
+      valid_raster_artifact_path "$dr_ind_rep_wide" "critic independent representative wide render"
+      valid_raster_artifact_path "$dr_ind_rep_narrow" "critic independent representative narrow render"
+      require_image_viewport "$dr_ind_wide" "$(record_value PRODUCT.md 'Wide wireframe viewport')" \
+        "critic independent wide wireframe render"
+      require_image_viewport "$dr_ind_narrow" "$(record_value PRODUCT.md 'Narrow wireframe viewport')" \
+        "critic independent narrow wireframe render"
+      require_image_viewport "$dr_ind_interface" "$(record_value PRODUCT.md 'Wide wireframe viewport')" \
+        "critic independent wide interface render"
+      require_image_viewport "$dr_ind_interface_narrow" "$(record_value PRODUCT.md 'Narrow wireframe viewport')" \
+        "critic independent narrow interface render"
+      require_image_viewport "$dr_ind_rep_wide" "$(record_value PRODUCT.md 'Wide wireframe viewport')" \
+        "critic independent representative wide render"
+      require_image_viewport "$dr_ind_rep_narrow" "$(record_value PRODUCT.md 'Narrow wireframe viewport')" \
+        "critic independent representative narrow render"
+      for dr_independent_path in "$dr_ind_wide" "$dr_ind_narrow" "$dr_ind_interface" \
+        "$dr_ind_interface_narrow" "$dr_ind_rep_wide" "$dr_ind_rep_narrow"; do
         test "$dr_independent_path" != "$(record_value PRODUCT.md 'Wide wireframe render artifact')" && \
           test "$dr_independent_path" != "$(record_value PRODUCT.md 'Narrow wireframe render artifact')" && \
-          test "$dr_independent_path" != "$(record_value PRODUCT.md 'Interface system render artifact')" || \
+          test "$dr_independent_path" != "$(record_value PRODUCT.md 'Interface system render artifact')" && \
+          test "$dr_independent_path" != "$(record_value PRODUCT.md 'Interface system narrow render artifact')" && \
+          test "$dr_independent_path" != "$(record_value PRODUCT.md 'Representative wide render artifact')" && \
+          test "$dr_independent_path" != "$(record_value PRODUCT.md 'Representative narrow render artifact')" || \
           fail "critic must create independent render evidence, not reuse a maker capture path"
       done
       require_render_binding_in REVIEW.md 'Independent wide render binding' "$dr_wide" \
@@ -1298,13 +2732,23 @@ check_design_readiness() {
         "$dr_ind_narrow" "$(record_value PRODUCT.md 'Narrow wireframe viewport')"
       require_render_binding_in REVIEW.md 'Independent interface render binding' \
         "$(record_value PRODUCT.md 'Interface system specimen artifact')" "$dr_ind_interface" \
-        "$(record_value PRODUCT.md 'Wide wireframe viewport'),$(record_value PRODUCT.md 'Narrow wireframe viewport')"
+        "$(record_value PRODUCT.md 'Wide wireframe viewport')"
+      require_render_binding_in REVIEW.md 'Independent interface narrow render binding' \
+        "$(record_value PRODUCT.md 'Interface system specimen artifact')" "$dr_ind_interface_narrow" \
+        "$(record_value PRODUCT.md 'Narrow wireframe viewport')"
+      require_render_binding_in REVIEW.md 'Independent representative wide render binding' \
+        "$(record_value PRODUCT.md 'Representative product screen artifact')" "$dr_ind_rep_wide" \
+        "$(record_value PRODUCT.md 'Wide wireframe viewport')"
+      require_render_binding_in REVIEW.md 'Independent representative narrow render binding' \
+        "$(record_value PRODUCT.md 'Representative product screen artifact')" "$dr_ind_rep_narrow" \
+        "$(record_value PRODUCT.md 'Narrow wireframe viewport')"
       require_record_length REVIEW.md 'Independent render tool/command' 20
       record_value REVIEW.md 'Independent render tool/command' | grep -Ei '(browser|render|screenshot|capture)' >/dev/null || \
         fail "critic must record the independent browser/render command"
       require_record_length REVIEW.md 'Independent render comparison' 80
       dr_ind_comparison=$(record_value REVIEW.md 'Independent render comparison')
       for dr_ind_token in "$dr_ind_wide" "$dr_ind_narrow" "$dr_ind_interface" \
+        "$dr_ind_interface_narrow" "$dr_ind_rep_wide" "$dr_ind_rep_narrow" \
         blank stale mismatch; do
         echo "$dr_ind_comparison" | grep -Fi "$dr_ind_token" >/dev/null || \
           fail "critic independent render comparison must address $dr_ind_token"
@@ -1319,6 +2763,10 @@ check_design_readiness() {
         'Wireframe render inspection' \
         'Core-pattern coverage' \
         'Rendered specimen inspection' \
+        'Representative screen inspection' \
+        'Structural fingerprint audit' \
+        'Honest copy and proof audit' \
+        'Token lock and fake-chrome audit' \
         'Finding recheck evidence'; do
         require_record_length REVIEW.md "$dr_review_field" 40
       done
@@ -1349,16 +2797,104 @@ check_design_readiness() {
       dr_specimen_review=$(record_value REVIEW.md 'Rendered specimen inspection')
       echo "$dr_specimen_review" | grep -F "$(record_value PRODUCT.md 'Interface system specimen artifact')" >/dev/null || \
         fail "critic rendered specimen inspection must bind the exact specimen path"
-      echo "$dr_specimen_review" | grep -F "$(record_value PRODUCT.md 'Interface system render artifact')" >/dev/null || \
-        fail "critic rendered specimen inspection must bind the exact rendered capture"
+      for dr_specimen_capture in \
+        "$(record_value PRODUCT.md 'Interface system render artifact')" \
+        "$(record_value PRODUCT.md 'Interface system narrow render artifact')" \
+        "$dr_ind_interface" "$dr_ind_interface_narrow"; do
+        echo "$dr_specimen_review" | grep -F "$dr_specimen_capture" >/dev/null || \
+          fail "critic rendered specimen inspection must bind $dr_specimen_capture"
+      done
       echo "$dr_specimen_review" | grep -Ei '(render|viewport|focus)' >/dev/null || \
         fail "critic rendered specimen inspection must describe an observed rendering check"
+      dr_rep_review=$(record_value REVIEW.md 'Representative screen inspection')
+      for dr_rep_token in \
+        "$(record_value PRODUCT.md 'Representative product screen artifact')" \
+        "$(record_value PRODUCT.md 'Representative wide render artifact')" \
+        "$(record_value PRODUCT.md 'Representative narrow render artifact')" \
+        "$dr_ind_rep_wide" "$dr_ind_rep_narrow"; do
+        echo "$dr_rep_review" | grep -F "$dr_rep_token" >/dev/null || \
+          fail "critic representative screen inspection must bind $dr_rep_token"
+      done
+      dr_structural=$(record_value REVIEW.md 'Structural fingerprint audit')
+      for dr_structural_term in structure fingerprint hero card CTA footer responsive \
+        'single-brand|imitation' finding location correction acceptance; do
+        echo "$dr_structural" | grep -Ei "$dr_structural_term" >/dev/null || \
+          fail "critic structural fingerprint audit must address $dr_structural_term"
+      done
+      dr_copy=$(record_value REVIEW.md 'Honest copy and proof audit')
+      for dr_copy_term in metric logo testimonial proof fabricated location correction acceptance; do
+        echo "$dr_copy" | grep -Ei "$dr_copy_term" >/dev/null || \
+          fail "critic honest-copy audit must address $dr_copy_term"
+      done
+      dr_token=$(record_value REVIEW.md 'Token lock and fake-chrome audit')
+      for dr_token_term in token palette typography spacing component 'fake chrome|browser|device' \
+        'fixture|debug|QA' location correction acceptance; do
+        echo "$dr_token" | grep -Ei "$dr_token_term" >/dev/null || \
+          fail "critic token/fake-chrome audit must address $dr_token_term"
+      done
+      dr_first_digest=$(record_value REVIEW.md 'First-pass design package SHA-256')
+      dr_final_digest=$(record_value REVIEW.md 'Final design package SHA-256')
+      echo "$dr_first_digest" | grep -E '^[a-fA-F0-9]{64}$' >/dev/null || \
+        fail "autonomous design review requires the first-pass package SHA-256"
+      echo "$dr_final_digest" | grep -E '^[a-fA-F0-9]{64}$' >/dev/null || \
+        fail "autonomous design review requires the final package SHA-256"
+      dr_archived_digest=$(first_pass_package_digest)
+      test "$dr_first_digest" = "$dr_archived_digest" || \
+        fail "first-pass design package digest does not match the archived manifest"
+      test "$dr_first_digest" != "$dr_final_digest" || \
+        fail "autonomous design review requires a real package revision"
+      test "$dr_final_digest" = "$(design_review_package_digest "$(design_package_digest)")" || \
+        fail "final design package digest does not match the reviewed artifacts"
+      test "$(record_value REVIEW.md 'First-pass outcome')" = changes_required || \
+        fail "autonomous design readiness requires a first-pass changes_required outcome"
+      require_record_ids REVIEW.md 'First-pass finding IDs' FND 1
+      require_exact_id_set REVIEW.md 'Resolved revision finding IDs' REVIEW.md \
+        'First-pass finding IDs' FND
+      require_record_length REVIEW.md 'Revision evidence' 60
+      dr_revision=$(record_value REVIEW.md 'Revision evidence')
+      for dr_revision_id in $(record_ids REVIEW.md 'First-pass finding IDs' FND); do
+        echo "$dr_revision" | grep -F "$dr_revision_id" >/dev/null || \
+          fail "revision evidence must close $dr_revision_id"
+      done
+      dr_first_receipt_id=$(record_value REVIEW.md 'First-pass critic receipt ID')
+      dr_recheck_receipt_id=$(record_value REVIEW.md 'Recheck critic receipt ID')
+      require_critic_receipt "$dr_first_receipt_id" \
+        design_readiness_first_pass "$dr_first_digest" changes_required
+      require_critic_receipt "$dr_recheck_receipt_id" \
+        design_readiness_recheck "$dr_final_digest" passed
+      dr_first_result=$(awk -v anchor="<!-- kaari-anchor:critic-result-$dr_first_receipt_id -->" '
+        $0 == anchor { found=1; next }
+        found && NF { print; exit }
+      ' "$ROOT/REVIEW.md")
+      dr_first_result_findings=$(printf '%s\n' "$dr_first_result" | critic_result_value findings)
+      dr_expected_first_findings=$(record_ids REVIEW.md 'First-pass finding IDs' FND)
+      dr_actual_first_findings=$(printf '%s\n' "$dr_first_result_findings" | \
+        grep -Eo 'FND-[A-Za-z0-9-]+' | sort -u || true)
+      test "$dr_actual_first_findings" = "$dr_expected_first_findings" || \
+        fail "first-pass changes_required result must bind the exact recorded finding set"
+      require_timestamp_order "$(critic_receipt_field "$dr_first_receipt_id" 9)" \
+        "$(critic_receipt_field "$dr_recheck_receipt_id" 8)" strict \
+        'autonomous maker revision interval'
+      for dr_score in \
+        'Hierarchy quality score' \
+        'Composition and rhythm quality score' \
+        'Typography quality score' \
+        'Distinctiveness quality score' \
+        'Emotional and product fit quality score' \
+        'Content voice quality score' \
+        'Imagery or data-visualization fitness score' \
+        'Responsive craft quality score'; do
+        require_quality_score REVIEW.md "$dr_score"
+      done
       dr_findings=$(record_value REVIEW.md 'Critical and major finding IDs')
       test "$dr_findings" = none || \
         fail "critic review must be rerun until open critical/major findings are none"
       test "$(record_value REVIEW.md 'Review outcome')" = passed || \
         fail "critic design-readiness outcome must be passed"
       require_timestamp REVIEW.md 'Review timestamp'
+      require_timestamp_order "$(critic_receipt_field "$dr_recheck_receipt_id" 9)" \
+        "$(record_value REVIEW.md 'Review timestamp')" nondecreasing \
+        'autonomous design review completion'
       check_autonomy_authorization
       exact_marker PRODUCT.md \
         '<!-- kaari-decision:design_readiness authority:pending status:pending by:unresolved -->' \
@@ -1377,6 +2913,8 @@ if test "$(status_at 11)" = complete; then
 fi
 
 if test "$(status_at 14)" = complete; then
+  require_critic_receipt "$(record_value REVIEW.md 'Accessibility critic receipt ID')" \
+    accessibility "$(checkpoint_package_digest accessibility)"
   case $(top_value accessibility_review) in
     passed) ;;
     accepted_with_risk)
@@ -1477,9 +3015,8 @@ check_implementation_verification() {
   test "$civ_bytes" -ge 200 || fail "implementation entry artifact is too small to be a working slice"
   case "$civ_entry" in
     *.html|*.htm)
+      reject_nonrendering_surface "$civ_entry" "implementation entry"
       civ_visible=$(strip_markup_comments "$ROOT/$civ_entry")
-      printf '%s\n' "$civ_visible" | grep -Eiq 'display[[:space:]]*:[[:space:]]*none|visibility[[:space:]]*:[[:space:]]*hidden|content-visibility[[:space:]]*:[[:space:]]*hidden|opacity[[:space:]]*:[[:space:]]*0([.;}[:space:]])|aria-hidden[[:space:]]*=[[:space:]]*"true"|<[A-Za-z0-9]+[^>]*[[:space:]]hidden([[:space:]>])' && \
-        fail "implementation entry artifact hides its working interface"
       for civ_pattern in '<main([[:space:]>])' '<(button|a)([[:space:]>])' '<(input|select|textarea)([[:space:]>])'; do
         printf '%s\n' "$civ_visible" | grep -Ei "$civ_pattern" >/dev/null || \
           fail "HTML implementation entry lacks working structure: $civ_pattern"
@@ -1487,6 +3024,7 @@ check_implementation_verification() {
       civ_elements=$(printf '%s\n' "$civ_visible" | grep -Eo '<(main|header|nav|section|article|form|label|input|select|textarea|button|a|h[1-6]|p)([[:space:]>])' | wc -l | tr -d ' ' || true)
       test "$civ_elements" -ge 10 || \
         fail "HTML implementation entry needs at least ten visible semantic or interactive elements"
+      reject_internal_ui_scaffolding "$civ_entry" "implementation entry"
       ;;
     *.js|*.jsx|*.ts|*.tsx|*.vue|*.svelte)
       civ_code_lines=$(awk '
@@ -1515,6 +3053,13 @@ check_implementation_verification() {
     echo "$civ_a11y" | grep -Ei "$civ_term" >/dev/null || \
       fail "implementation accessibility evidence must address $civ_term"
   done
+  require_record_length PRODUCT.md 'Design fidelity verification evidence' 140
+  civ_fidelity=$(record_value PRODUCT.md 'Design fidelity verification evidence')
+  for civ_term in structure typography spacing density component 'section rhythm' token \
+    responsive 'approved|step-11|capture' 'match|drift'; do
+    echo "$civ_fidelity" | grep -Ei "$civ_term" >/dev/null || \
+      fail "implementation design-fidelity evidence must address $civ_term"
+  done
   test "$(record_value PRODUCT.md 'Build and static-analysis result')" = passed || \
     fail "build and static-analysis result must be passed"
   test "$(record_value PRODUCT.md 'Open implementation findings')" = none || \
@@ -1531,10 +3076,61 @@ check_independent_evaluation() {
     fail "independent evaluation must record rerunnable successful results"
   require_state_coverage REVIEW.md 'Evaluated behavior and state IDs'
   cie_viewports=$(record_value REVIEW.md 'Evaluated viewports')
-  if ! { echo "$cie_viewports" | grep -F "$(record_value PRODUCT.md 'Wide wireframe viewport')" >/dev/null && \
-    echo "$cie_viewports" | grep -F "$(record_value PRODUCT.md 'Narrow wireframe viewport')" >/dev/null; }; then
-    fail "independent evaluation must cover the recorded wide and narrow viewports"
-  fi
+  cie_required_widths=$(printf '%s\n' 320 390 768 1440)
+  require_exact_csv_set "$cie_viewports" "$cie_required_widths" \
+    'independent browser-evaluation viewport widths'
+  cie_captures=$(record_value REVIEW.md 'Full-page browser capture artifacts')
+  cie_capture_count=$(csv_values "$cie_captures" | awk 'NF { n++ } END { print n+0 }')
+  cie_capture_unique=$(csv_values "$cie_captures" | sort -u | awk 'NF { n++ } END { print n+0 }')
+  test "$cie_capture_count" -eq 4 && test "$cie_capture_unique" -eq 4 || \
+    fail "independent evaluation requires four unique full-page browser captures"
+  cie_capture_digests=''
+  csv_values "$cie_captures" | while IFS= read -r cie_capture; do
+    valid_raster_artifact_path "$cie_capture" "independent full-page browser capture"
+  done
+  for cie_width in 320 390 768 1440; do
+    cie_width_capture=$(csv_values "$cie_captures" | grep -E "(^|[^0-9])${cie_width}([^0-9]|$)" | head -n 1)
+    named "$cie_width_capture" || \
+      fail "full-page browser captures must visibly map a path to width $cie_width"
+    test "$(image_width "$cie_width_capture")" -eq "$cie_width" || \
+      fail "full-page browser capture decoded width must equal $cie_width"
+    test "$(image_height "$cie_width_capture")" -ge 200 || \
+      fail "full-page browser capture at $cie_width is too short to be reviewable"
+  done
+  for cie_capture in $(csv_values "$cie_captures"); do
+    cie_capture_digests="$cie_capture_digests $(image_pixel_digest "$cie_capture")"
+  done
+  test "$(printf '%s\n' "$cie_capture_digests" | tr ' ' '\n' | sort -u | awk 'NF { n++ } END { print n+0 }')" -eq 4 || \
+    fail "viewport captures must show distinct rendered output"
+  require_record_length REVIEW.md 'DOM overflow and overlap evidence' 100
+  cie_dom=$(record_value REVIEW.md 'DOM overflow and overlap evidence')
+  for cie_term in 320 390 768 1440 scrollWidth clientWidth overlap clipping reflow; do
+    echo "$cie_dom" | grep -Fi "$cie_term" >/dev/null || \
+      fail "DOM evaluation evidence must address $cie_term"
+  done
+  require_record_length REVIEW.md 'Critical browser outcome evidence' 80
+  require_exact_id_set REVIEW.md 'Critical browser outcome evidence' PRODUCT.md \
+    'Critical flow IDs' FLOW
+  echo "$(record_value REVIEW.md 'Critical browser outcome evidence')" | grep -Ei '(browser|click|type|submit|navigate).*(pass|succeed|complete)' >/dev/null || \
+    fail "critical outcomes must be performed through browser behavior"
+  require_record_length REVIEW.md 'Structural quality and design-drift recheck' 180
+  cie_structural=$(record_value REVIEW.md 'Structural quality and design-drift recheck')
+  for cie_term in fingerprint hierarchy typography spacing density component 'section rhythm' \
+    responsive 'generic|template' proof token 'fake chrome|fixture|debug' location acceptance; do
+    echo "$cie_structural" | grep -Ei "$cie_term" >/dev/null || \
+      fail "running-product structural quality recheck must address $cie_term"
+  done
+  for cie_score in \
+    'Evaluation hierarchy score' \
+    'Evaluation composition and rhythm score' \
+    'Evaluation typography score' \
+    'Evaluation distinctiveness score' \
+    'Evaluation emotional and product fit score' \
+    'Evaluation content voice score' \
+    'Evaluation imagery or data-visualization fitness score' \
+    'Evaluation responsive craft score'; do
+    require_quality_score REVIEW.md "$cie_score"
+  done
   test "$(record_value REVIEW.md 'Responsive evaluation result')" = passed || \
     fail "responsive evaluation result must be passed"
   test "$(record_value REVIEW.md 'Accessibility evaluation result')" = passed || \
@@ -1556,6 +3152,8 @@ if test "$(status_at 16)" = complete; then
 fi
 
 if test "$(status_at 18)" = complete; then
+  require_critic_receipt "$(record_value REVIEW.md 'Evaluation critic receipt ID')" \
+    review_and_evaluation "$(checkpoint_package_digest review_and_evaluation)"
   case $(top_value independent_evaluation) in
     passed) ;;
     accepted_with_risk)
@@ -1568,6 +3166,9 @@ if test "$(status_at 18)" = complete; then
 fi
 
 if test "$(status_at 19)" = complete; then
+  release_critic_receipt_id=$(record_value REVIEW.md 'Release critic receipt ID')
+  require_critic_receipt "$release_critic_receipt_id" \
+    release_decision "$(checkpoint_package_digest release_decision)"
   release_gate=$(top_value release_gate)
   release_authority=$(top_value release_decision_authority)
   release_actor=$(top_value release_decision_actor)
@@ -1615,6 +3216,9 @@ if test "$(status_at 19)" = complete; then
   require_record_length REVIEW.md 'Release gate scope' 8
   require_record_length REVIEW.md 'Release gate rationale' 20
   require_timestamp REVIEW.md 'Release gate timestamp'
+  require_timestamp_order "$(critic_receipt_field "$release_critic_receipt_id" 9)" \
+    "$(record_value REVIEW.md 'Release gate timestamp')" nondecreasing \
+    'release decision sequencing'
   exact_marker REVIEW.md \
     "<!-- kaari-decision:release authority:$release_authority status:$release_gate by:$release_actor -->" \
     '<!-- kaari-decision:release ' 'step 19 release decision'

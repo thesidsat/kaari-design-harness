@@ -54,6 +54,9 @@ Run the checks supported by the approved environment and record exact commands a
 - keyboard and automated accessibility checks plus named manual checks;
 - screenshots or recordings of default, loading, empty, error, permission, success, and
   recovery states where they exist;
+- a design-fidelity comparison against the exact approved step-11 captures and locked
+  system covering structure, typography, spacing/density, component language, section
+  rhythm, tokens, and responsive recomposition;
 - performance checks against the recorded budget;
 - changed-file/contract summary and unresolved findings.
 

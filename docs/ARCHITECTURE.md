@@ -24,12 +24,18 @@ initial prompt ──▶ product-maker ──▶ product/code evidence
 | Surface | Responsibility | Must not own |
 |---|---|---|
 | `product-maker` | questions, research, product/design reasoning, autonomous direction/environment selection, implementation, verification | self-review, serious-risk waiver, release |
-| `product-critic` | research challenge, autonomous design-readiness gate, accessibility, running-product evaluation, terminal evidence | implementation, silent fixes, production release |
+| `product-critic` | separately launched research challenge, autonomous design-readiness gate, accessibility, running-product evaluation, terminal evidence | implementation, silent fixes, production release |
 | `kaari` | ordered flow, intake/context, assumption policy, gates, validator | specialist methods or product direction |
 | `product-research` | steps 3–5, six tracks, browser/reference suite | UX or implementation before direction decision |
 | `product-design` | steps 6–14, wireframes, interface system/specimen | stack choice or code |
 | `product-build` | steps 15–17, including step 16b implementation | direction choice or deployment execution |
 | `product-review` | steps 18–19 | implementation or autonomous production release |
+
+External design projects do not add surfaces. The complete pinned Awesome DESIGN.md locator
+manifest enters `product-research`; Hallmark's study/anti-slop vocabulary and Taste Skill's
+evidence-derived direction/drift mechanics enter `product-design` and `product-review`.
+Kaari deliberately excludes their theme catalogs, framework defaults, fixed aesthetic
+presets, and self-review shortcuts. See `docs/THIRD-PARTY-DESIGN-REFERENCES.md`.
 
 This follows the common runtime boundary: reusable workflows and supporting references
 belong in skills, while agents are isolated workers with role/tool boundaries. Codex
@@ -73,18 +79,23 @@ The state must be a contiguous prefix of complete steps, followed by exactly one
 step, followed by pending steps. Every completed step also names the resolved maker or
 critic identity and has a matching completed marker in its exact evidence section.
 `check-flow.sh` rejects untouched templates, wrong-role completion, invalid authority,
-missing six-track research, generic paper-only design evidence, early code, and
+missing six-track research, fabricated critic receipts, prose-only territories, generic
+paper-only design evidence, incomplete 74-source inventory, shallow or unhashed design
+references, missing design DNA, generic structural fingerprints, sub-threshold visual
+quality, wrong-dimension/pixel-identical/forged PNG evidence, unarchived revision claims,
+uncomputed critic packages, early code, and
 environment-only “implementation.”
 
 The persistent evidence is deliberately small:
 
 | File | Purpose |
 |---|---|
-| `KAARI-RUN.yaml` | machine-readable progress and decision owners |
+| `KAARI-RUN.yaml` | machine-readable progress, runtime parent identity, and decision owners |
 | `PRODUCT.md` | living product, UX, design, engineering, build, and operations record |
 | `RESEARCH.md` + `SOURCES.yaml` | research plan, claim/source register, observations, synthesis, territories |
-| `REVIEW.md` | independent assumption, accessibility, integration, and release review |
-| `design/` | inspectable wide/narrow wireframes, interface-system specification, rendered specimen |
+| `REVIEW.md` | critic runtime receipts, assumption, accessibility, integration, and release review |
+| `design/` | rendered territories, wireframes, interface system, representative screens, captures |
+| `research/` | locally hashable fetch receipts and supporting research evidence |
 | product code | working experience and rerunnable verification |
 
 One stage does not require one file. Evidence is reviewable when another person can inspect
@@ -99,11 +110,20 @@ technical environment (16a), and terminal disposition (19).
 
 At step 11, human-gated mode approves the exact wide wireframe, narrow wireframe,
 their source-digest-bound raster captures, interface-system specification, rendered specimen
-and capture, and source set. Autonomous mode instead
-requires `product-critic` to render both wireframes at their recorded viewports, inspect the
-HTML specimen, try a generic relabel, cover core patterns, and adversarially pass that exact
-package. At step 19 autonomous
+and capture, representative wide/narrow product screen, and source set. Autonomous mode
+instead requires a first fresh critic to issue changes, maker revision, and a second fresh
+critic task to rerender, run the generic relabel, cover core patterns, and score all eight
+visual-quality dimensions at 4/5 or better. At step 19 autonomous
 mode can record only `non_production_only`.
+
+Capture evidence is portable PNG, decoded by the bundled Node 18+ checker. Claimed
+dimensions, pixel content, nonblank visibility, and IEND-at-EOF are validated. The specimen
+and representative screen each use separate wide/narrow captures. The first autonomous
+design pass is archived with substantive source checks, decoded captures, viewports, and
+source/render metadata—not hashes alone—and must finish before a fresh recheck begins. All
+critic checkpoints bind validator-computed package digests, exact nonempty result fields,
+agent-bound transcript references, and locally imported result anchors. Runtime-child authenticity still comes from
+the provider's inspectable thread or hooks, not from a self-asserted Markdown label.
 
 Switches are prospective from the first incomplete step. A transition increments the mode
 revision and preserves previous decision authority. Human production release must ratify
@@ -136,7 +156,9 @@ between validator runs.
 ## Runtime mapping
 
 Canonical files live in `agents/` and `skills/`. The sync helper mirrors them under
-`.claude/` for Claude Code. Codex can use the same Markdown content as project or user
-skills and can delegate the two roles through its available agent mechanism. Provider
-tool names may differ; product evidence, authority boundaries, flow state, and acceptance
+`.claude/` for Claude Code; the critic selects Opus and explicit `@agent-product-critic`
+invocation guarantees the separate subagent. Codex uses the two project custom-agent TOML
+adapters under `runtimes/codex/agents/` and direct delegation. Both runtimes expose a child
+agent/thread ID that is recorded with the locked input digest in `REVIEW.md`. Provider tool
+names may differ; the two roles, evidence, authority boundaries, flow state, and acceptance
 criteria do not.

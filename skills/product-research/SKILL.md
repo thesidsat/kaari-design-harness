@@ -17,10 +17,13 @@ Never silently fill it.
 ## Step 3 — Plan
 
 1. Read [research-plan.md](references/research-plan.md).
-2. Turn discovery unknowns into questions tied to named decisions.
-3. Set depth, jurisdiction, date horizon, methods, owners, track coverage, and stop
+2. Load the complete pinned [design reference corpus](references/design-md-corpus.md).
+   Pass its full 74-ID manifest and revision to the maker and every critic checkpoint; do
+   not silently replace it with a familiar-brand shortlist.
+3. Turn discovery unknowns into questions tied to named decisions.
+4. Set depth, jurisdiction, date horizon, methods, owners, track coverage, and stop
    conditions before collecting evidence.
-4. Start `RESEARCH.md` from [RESEARCH.md](assets/RESEARCH.md) and complete its plan.
+5. Start `RESEARCH.md` from [RESEARCH.md](assets/RESEARCH.md) and complete its plan.
 
 The plan must be reviewable before research begins. Do not browse aimlessly or set a
 source-count target as a substitute for answering a decision.
@@ -39,6 +42,11 @@ source-count target as a substitute for answering a decision.
    [visual language](references/design-lens-visual-language.md),
    [accessibility and resilience](references/design-lens-accessibility-resilience.md), and
    [interface system](references/design-lens-interface-system.md).
+   Inventory every ID in the pinned design corpus, then deep-read at least six relevant
+   entries across three contexts. The corpus is one secondary publisher: it does not count
+   as independent triangulation or replace direct inspection of live products and flows.
+   Each deep read must match the canonical ID/path/URL/SHA-256, retain a local fetch receipt,
+   and bind direct underlying-product source and observation IDs.
 3. Maintain `SOURCES.yaml` from [SOURCES.yaml](assets/SOURCES.yaml) while working;
    do not reconstruct provenance afterwards.
 4. Give every track an outcome. The interface-system track must be `complete`; it cannot be
@@ -66,9 +74,12 @@ as findings, not inconveniences to hide.
    implications, recommendations, contradictions, and unknowns distinct.
 4. Present materially different product approaches where a product choice exists and
    at least three distinct visual territories drawn from multiple independent sources.
-   Mark each territory complete only after its own evidence, rules, risks, and anti-copy
-   boundary are written.
-5. Have `product-critic` independently review source discipline, track completeness,
+   Render each territory as an actual board for the same representative surface; prose
+   territories do not count. Mark each complete only after its evidence, at least three
+   contrastive corpus references plus direct observed-product evidence, visual DNA,
+   structural fingerprint, visual artifact, bound capture, rules, risks, and anti-copy
+   boundary exist.
+5. Launch `product-critic` independently to review source discipline, track completeness,
    pivotal claims, contradictions, complete flows, and territory distinctness in
    `REVIEW.md`; revise until `research_critic_review: passed`.
 6. Resolve the checkpoint by mode. In `human_gated`, ask the named owner for the recorded
@@ -81,5 +92,6 @@ skip sources, interface benchmarks, three territories, contradictions, or critic
 ## Completion contract
 
 Research is complete only when `RESEARCH.md`, `SOURCES.yaml`, all six track dispositions,
-the concrete interface-system benchmarks, three visual territories, unresolved evidence
-limits, critic pass, and mode-specific decision exist.
+the exact 74-ID corpus inventory and dispositions, at least six deep reads, concrete
+interface-system benchmarks, three rendered visual territories with design DNA, unresolved
+evidence limits, critic pass, and mode-specific decision exist.

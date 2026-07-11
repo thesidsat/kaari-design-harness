@@ -36,7 +36,13 @@ uses multiple sources and the local design-reference lenses.
 
 Separate facts, interpretations, implications, recommendations, contradictions, and
 unknowns. Produce materially different product approaches and at least three distinct
-visual territories. Human-gated mode uses the named owner. Explicit autonomous mode lets
+visual territories rendered as source-bound boards for the same representative surface.
+Pass and disposition the complete pinned 74-ID Awesome DESIGN.md manifest, deep-read at
+least six entries across three contexts with content digests, and treat the collection as
+one secondary publisher. Follow selected leads to direct live-product observations. Each
+territory records reference DNA, evidence-derived composition variance/motion intensity/
+visual density, a distinct structural fingerprint, and adopt/adapt/reject differences.
+Human-gated mode uses the named owner. Explicit autonomous mode lets
 the maker make a bounded non-production selection after the critic review.
 
 ## 6. UX model
@@ -69,11 +75,25 @@ accessibility, privacy, failure, recovery, and human-decision constraints.
 
 ## 11. Product-specific interface system and design readiness
 
-Translate the selected territory and interface benchmark into a sourced specification and
-rendered specimen covering hierarchy, typography, grid, spacing/density, semantic color,
+Translate the selected territory and interface benchmark into a sourced specification,
+rendered specimen, and representative high-fidelity product screen covering hierarchy, typography, grid, spacing/density, semantic color,
 imagery, CTA/trust, forms/errors/disclosure, mobile IA, states, accessibility, tokens, and
 rejected alternatives. Human-gated mode approves the exact package; autonomous mode
-requires an adversarial critic pass before step 12.
+requires one critic first pass, maker revision, and a fresh critic recheck with explicit
+quality scores before step 12.
+
+The specimen and representative screen each have separate wide/narrow PNG captures. The
+validator decodes dimensions and pixels and rejects trailing data. Autonomous mode archives
+the complete first-pass package and recomputes both critic package digests from research,
+the pinned corpus, design instructions, and exact design artifacts. The archive is validated
+as renderable evidence—not merely nonempty files with refreshed hashes—and its render rows
+bind source digest, decoded viewport, tool/version, and capture time. The first critic must
+finish before the fresh recheck starts, leaving an inspectable maker-revision interval.
+
+Lock the product-specific visual system before expanding screens. Run the structural sweep
+for generic hero/card/CTA/footer rhythm, single-brand imitation, fabricated proof, token
+improvisation, fake chrome, and design-to-code drift. Optional AI comps remain labeled
+hypotheses and do not replace source evidence or wide/narrow renders.
 
 ## 12. Component reasoning
 
@@ -117,8 +137,9 @@ and owners. Planning is not production deployment authority.
 ## 18. Review and evaluation
 
 The independent critic traces intent through sources, decisions, design, code, tests, and
-operations; runs the product; inspects complete states and viewports; reruns relevant
-checks; and verifies corrections to severity-ranked findings.
+operations; runs the product at 320, 390, 768, and 1440 widths; captures full pages,
+measures overflow/overlap/reflow, performs critical outcomes, scores visual craft, reruns
+relevant checks, and verifies corrections to severity-ranked findings.
 
 ## 19. Terminal decision
 

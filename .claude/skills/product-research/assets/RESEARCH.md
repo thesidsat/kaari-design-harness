@@ -56,6 +56,15 @@ review needed · inaccessible areas · contradiction/staleness handling · non-c
 - Interface system track source IDs:
 - Interface system track rationale:
 
+- Design corpus manifest:
+- Design corpus revision:
+- Design corpus inventory IDs:
+- Design corpus dispositions:
+- Design corpus deep-read IDs:
+- Design corpus deep-read contexts:
+- Design corpus deep-read source IDs:
+- Design corpus contrast rationale:
+
 - Typography and hierarchy benchmark:
 - Layout, spacing, density, and editorial benchmark:
 - Responsive and mobile IA benchmark:
@@ -108,13 +117,54 @@ validation. State why no choice exists if genuinely not applicable.
 <!-- kaari-territory:3 status:pending -->
 
 - Territory 1 source IDs:
+- Territory 1 design corpus IDs:
+- Territory 1 direct-observation source IDs:
+- Territory 1 direct-observation IDs:
+- Territory 1 design DNA:
+- Territory 1 direction parameters:
+- Territory 1 structural fingerprint:
+- Territory 1 reference differences:
+- Territory 1 visual artifact:
+- Territory 1 viewport:
+- Territory 1 render artifact:
+- Territory 1 render binding:
 - Territory 2 source IDs:
+- Territory 2 design corpus IDs:
+- Territory 2 direct-observation source IDs:
+- Territory 2 direct-observation IDs:
+- Territory 2 design DNA:
+- Territory 2 direction parameters:
+- Territory 2 structural fingerprint:
+- Territory 2 reference differences:
+- Territory 2 visual artifact:
+- Territory 2 viewport:
+- Territory 2 render artifact:
+- Territory 2 render binding:
 - Territory 3 source IDs:
+- Territory 3 design corpus IDs:
+- Territory 3 direct-observation source IDs:
+- Territory 3 direct-observation IDs:
+- Territory 3 design DNA:
+- Territory 3 direction parameters:
+- Territory 3 structural fingerprint:
+- Territory 3 reference differences:
+- Territory 3 visual artifact:
+- Territory 3 viewport:
+- Territory 3 render artifact:
+- Territory 3 render binding:
 
-Create at least three. For each: ID/name · product stance · user relevance · independent
+Create at least three actual rendered territory boards for the same representative surface,
+not three prose descriptions. For each: ID/name · product stance · user relevance · independent
 source/claim IDs · hierarchy/density · typography · color role · imagery/material logic ·
 motion/interaction · content voice · default/failure/recovery/accessibility behavior ·
-principles · anti-patterns · risks · what must not be copied.
+principles · anti-patterns · risks · what must not be copied. The DNA separates observed
+information structure, macrostructure, hierarchy, grid/density/asymmetry, type roles,
+color footprint, component/form/trust patterns, responsive behavior, motion, imagery, and
+voice from inferred rhythm/intent. Direction parameters state evidence-derived composition
+variance, motion intensity, and visual density with source rationale. Reference differences
+state adopt/adapt/reject decisions and the product-specific recomposition.
+Bind every board capture to the exact source/capture SHA-256 values, viewport, renderer/tool
+version, and RFC3339 capture time; collapsed or fully masked source surfaces do not count.
 
 ### Open issues
 

@@ -12,6 +12,7 @@ the outcome to pursue, not permission to invent the brief or skip research.
 
 Read `references/flow.yaml` for the exact 19 steps and routes. Read
 `references/assumption-policy.md` before asking questions or making a provisional choice.
+Read `references/critic-launch.md` before every critic-owned step or checkpoint.
 When starting a run, copy `assets/KAARI-RUN.yaml`, `assets/PRODUCT.md`, and
 `assets/REVIEW.md` into the work root; the research skill supplies `RESEARCH.md` and
 `SOURCES.yaml`.
@@ -30,7 +31,11 @@ When starting a run, copy `assets/KAARI-RUN.yaml`, `assets/PRODUCT.md`, and
    maker/critic identity only after the evidence is reviewable.
 6. `product-maker` owns production;
    `product-critic` owns independent challenge and writes only to `REVIEW.md`.
-7. Mark the step complete, set exactly the next step in progress, and run
+7. A critic name in a file is not independence. Launch a fresh runtime subagent, lock the
+   validator-computed reviewed package digest, import its result at a local REVIEW anchor,
+   and record its runtime-issued task/thread identity plus hook/child-thread verification
+   in the critic receipt before accepting critic evidence.
+8. Mark the step complete, set exactly the next step in progress, and run
    `scripts/check-flow.sh <work-root>`. If it fails, restore the honest state and stop.
 
 Conversation may compress several steps, but evidence and order may not. A blocked step
@@ -47,8 +52,9 @@ Both modes keep the same 19 steps and four decision checkpoints:
 
 - step 5: human selects direction, or the maker makes a sourced autonomous selection after
   the independent research critique;
-- step 11: human approves the exact wireframe/interface-system package, or the critic
-  adversarially passes it in autonomous mode;
+- step 11: human approves the exact wireframe/interface-system/high-fidelity package, or
+  a critic reviews the first pass, the maker revises it, and a fresh critic passes the
+  revised package in autonomous mode;
 - step 16a: human selects the technical environment, or the maker selects the bounded
   non-production environment in autonomous mode;
 - step 19: human records ready, hold, or partial rollout; autonomous mode terminates as

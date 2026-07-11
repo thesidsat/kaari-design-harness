@@ -3,6 +3,7 @@ set -eu
 
 SKILL_DIR=$(CDPATH='' cd "$(dirname "$0")/.." && pwd)
 CHECK="$SKILL_DIR/scripts/check-flow.sh"
+IMAGE_EVIDENCE="$SKILL_DIR/scripts/image-evidence.mjs"
 TEST_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/kaari-flow-test.XXXXXX")
 trap 'rm -rf "$TEST_ROOT"' EXIT HUP INT TERM
 
@@ -21,6 +22,18 @@ test_file_digest() {
     LC_ALL=C LANG=C shasum -a 256 "$tfd_file" | awk '{ print $1 }'
   else
     fail_test 'SHA-256 tool is required for render-binding fixtures'
+  fi
+}
+
+test_stream_digest() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum | awk '{ print $1 }'
+  elif command -v openssl >/dev/null 2>&1; then
+    openssl dgst -sha256 | awk '{ print $NF }'
+  elif command -v shasum >/dev/null 2>&1; then
+    LC_ALL=C LANG=C shasum -a 256 | awk '{ print $1 }'
+  else
+    fail_test 'SHA-256 tool is required for package fixtures'
   fi
 }
 
@@ -70,6 +83,92 @@ set_record() {
     { print }
   ' "$root/$file" >"$temporary"
   mv "$temporary" "$root/$file"
+}
+
+record_value_for_test() {
+  root=$1
+  file=$2
+  label=$3
+  awk -v prefix="- $label:" '
+    index($0, prefix) == 1 {
+      value=substr($0, length(prefix) + 1)
+      sub(/^[[:space:]]*/, "", value)
+      print value
+      exit
+    }
+  ' "$root/$file"
+}
+
+fixture_design_corpus_ids() {
+  awk -F'|' '
+    function trim(value) {
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
+      return value
+    }
+    trim($2) ~ /^DESIGN-[A-Za-z0-9-]+$/ { print trim($2) }
+  ' "$SKILL_DIR/../product-research/references/design-md-corpus.md" | sort -u
+}
+
+fixture_design_corpus_csv() {
+  fixture_design_corpus_ids | awk 'BEGIN { separator="" } { printf "%s%s", separator, $0; separator=", " } END { print "" }'
+}
+
+fixture_design_corpus_dispositions() {
+  fixture_design_corpus_ids | awk '
+    BEGIN { separator="" }
+    {
+      disposition="scanned_not_selected"
+      if ($0 == "DESIGN-AIRBNB" || $0 == "DESIGN-APPLE" || $0 == "DESIGN-FIGMA" ||
+          $0 == "DESIGN-LINEAR-APP" || $0 == "DESIGN-NIKE" || $0 == "DESIGN-STRIPE") {
+        disposition="deep_read"
+      }
+      printf "%s%s=%s", separator, $0, disposition
+      separator="; "
+    }
+    END { print "" }
+  '
+}
+
+add_critic_receipt() {
+  root=$1
+  receipt_id=$2
+  checkpoint=$3
+  agent_id=$4
+  digest=$5
+  outcome=${6:-passed}
+  started=${7:-2026-07-10T12:00:00Z}
+  completed=${8:-2026-07-10T12:01:00Z}
+  findings=none
+  test "$outcome" != changes_required || findings=FND-DESIGN-001
+  temporary="$root/REVIEW.md.next"
+  result_ref="REVIEW.md#critic-result-$receipt_id"
+  row="| $receipt_id | $checkpoint | codex | product-critic | gpt-fixture-high | maker-task-001 | $agent_id | $started | $completed | $digest | $result_ref | runtime_child_thread |"
+  result_anchor="<!-- kaari-anchor:critic-result-$receipt_id -->"
+  result="- Critic result: receipt_id:$receipt_id | checkpoint:$checkpoint | critic_agent_id:$agent_id | input_package_sha256:$digest | outcome:$outcome | findings:$findings | runtime_transcript:runtime://$agent_id/transcript"
+  awk -v receipt_marker='<!-- kaari-critic-receipts -->' \
+      -v result_marker='<!-- kaari-critic-results -->' \
+      -v row="$row" -v result_anchor="$result_anchor" -v result="$result" '
+    $0 == receipt_marker { print row; print; next }
+    $0 == result_marker { print; print ""; print result_anchor; print result; next }
+    { print }
+  ' "$root/REVIEW.md" >"$temporary"
+  mv "$temporary" "$root/REVIEW.md"
+}
+
+update_critic_digest() {
+  root=$1
+  receipt_id=$2
+  digest=$3
+  temporary="$root/REVIEW.md.next"
+  awk -F'|' -v OFS='|' -v receipt="$receipt_id" -v digest="$digest" '
+    function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+    trim($2) == receipt { $11=" " digest " " }
+    index($0, "receipt_id:" receipt " ") && index($0, "input_package_sha256:") {
+      sub(/input_package_sha256:[a-fA-F0-9]{64}/, "input_package_sha256:" digest)
+    }
+    { print }
+  ' "$root/REVIEW.md" >"$temporary"
+  mv "$temporary" "$root/REVIEW.md"
 }
 
 replace_marker() {
@@ -244,6 +343,8 @@ write_progress() {
     /^current_step:/ { print "current_step: " current; next }
     /^maker_identity:/ { print "maker_identity: maker-1"; next }
     /^critic_identity:/ { print "critic_identity: critic-1"; next }
+    /^runtime_kind:/ { print "runtime_kind: codex"; next }
+    /^maker_runtime_task_id:/ { print "maker_runtime_task_id: maker-task-001"; next }
     /^decision_owner:/ { print "decision_owner: human-product-owner"; next }
     /^technical_owner:/ { print "technical_owner: human-technical-owner"; next }
     /^release_owner:/ { print "release_owner: human-release-owner"; next }
@@ -324,6 +425,64 @@ SRC-006|Interface reference alpha|observed_product_reference|interface_system|In
 SRC-007|Interface reference beta|observed_product_reference|interface_system|Interface owner beta
 SRC-008|Interface reference gamma|visual_inspiration|interface_system|Interface owner gamma
 EOF
+  mkdir -p "$root/research/design-corpus-cache"
+  while IFS='|' read -r id title catalog_id directory digest observed_source observed_observation; do
+    receipt="research/design-corpus-cache/$catalog_id-fetch.md"
+    printf '%s\n' \
+      "catalog_id: $catalog_id" \
+      "url: https://raw.githubusercontent.com/VoltAgent/awesome-design-md/664b3e78fd1a298ba11973822da988483256d4b4/design-md/$directory/DESIGN.md" \
+      "content_sha256: $digest" \
+      'fetched_at: 2026-07-10T10:30:00Z' \
+      'tool: fixture-pinned-fetch/1.0' \
+      'status: deep_read' \
+      'notes: Synthetic validator receipt binds the immutable upstream content identity; direct product observations remain separate.' \
+      >"$root/$receipt"
+    receipt_digest=$(test_file_digest "$root/$receipt")
+    printf '%s\n' \
+      "  - id: \"$id\"" \
+      "    title: \"$title\"" \
+      '    source_class: "visual_inspiration"' \
+      '    source_subtype: "third_party_derived_design_analysis"' \
+      '    author_publisher_owner: "VoltAgent"' \
+      "    url_or_path: \"https://raw.githubusercontent.com/VoltAgent/awesome-design-md/664b3e78fd1a298ba11973822da988483256d4b4/design-md/$directory/DESIGN.md\"" \
+      "    catalog_id: \"$catalog_id\"" \
+      '    catalog_revision: "664b3e78fd1a298ba11973822da988483256d4b4"' \
+      "    catalog_path: \"design-md/$directory/DESIGN.md\"" \
+      "    content_sha256: \"$digest\"" \
+      "    fetch_receipt_path: \"$receipt\"" \
+      "    fetch_receipt_sha256: \"$receipt_digest\"" \
+      '    publication_or_version_date: "2026-06-16"' \
+      '    accessed_at: "2026-07-10"' \
+      '    track: "visual"' \
+      '    jurisdiction: "global public website analysis"' \
+      '    audience_and_context: "Synthetic validator fixture deep-read of the pinned design corpus"' \
+      '    applicability: "Contrast reference only; live product behavior requires direct observation"' \
+      '    claim_ids: ["CLM-001"]' \
+      '    confidence:' \
+      '      level: "low"' \
+      '      rationale: "One secondary publisher provides visual vocabulary but not independent product evidence."' \
+      '    limitations: ["Single publisher", "May omit responsive or known-gap sections"]' \
+      '    contradictions: ["Must be checked against the current underlying product"]' \
+      '    freshness: "current"' \
+      '    access_constraints: "Public pinned raw file"' \
+      "    underlying_product_source_ids: [\"$observed_source\"]" \
+      "    underlying_product_observation_ids: [\"$observed_observation\"]" \
+      '    proprietary_font_trademark_trade_dress_constraints: "No branded assets, proprietary fonts, trademarks, tokens, or recognizable composition may transfer"' \
+      '    copyright_and_use:' \
+      '      quotation: "No quotation used"' \
+      '      captures: "No upstream capture retained"' \
+      '      retention: "Pinned locator and digest only"' \
+      '      redistribution: "Metadata only; represented brand rights remain separate"' \
+      '    consent_and_privacy: "No personal data"' \
+      '' >>"$root/SOURCES.yaml"
+  done <<'EOF'
+SRC-009|Airbnb design analysis|DESIGN-AIRBNB|airbnb|add34130d67209ad105346d60fe2b290728b9711683969db4b7760e29477a5fe|SRC-006|OBS-006
+SRC-010|Apple design analysis|DESIGN-APPLE|apple|83fbc614443a9b3d7569e9956a43e7b8740f9d0f939f58b8154f7a7cec3002b2|SRC-007|OBS-007
+SRC-011|Figma design analysis|DESIGN-FIGMA|figma|716ce8431f47eb8b8135552710e3c4d538bccccf1202e4ceac5428c9aada9972|SRC-006|OBS-006
+SRC-012|Linear design analysis|DESIGN-LINEAR-APP|linear.app|30bd30e72c48a16e4bdbd010f2d1c85fab657c6fae3cc85389399aab10f9cb5f|SRC-007|OBS-007
+SRC-013|Nike design analysis|DESIGN-NIKE|nike|d2a3d363665839e2ddc15c91b8a9f3e92b1962ff55a7ca5d964ab3bb88b8186c|SRC-006|OBS-006
+SRC-014|Stripe design analysis|DESIGN-STRIPE|stripe|5c8806b7dd3e0c2554ccba9d1e2a7c78e7c6e50e44fcf6ff5daea6026f8a9ed9|SRC-007|OBS-007
+EOF
   printf '%s\n' 'observations:' >>"$root/SOURCES.yaml"
   while IFS='|' read -r id source lens context; do
     printf '%s\n' \
@@ -353,7 +512,7 @@ EOF
     '  - id: "CLM-001"' \
     '    statement: "Concrete interface evidence must inform the fixture design system."' \
     '    decision_ids: ["DEC-001"]' \
-    '    source_ids: ["SRC-001", "SRC-002", "SRC-003", "SRC-004", "SRC-005", "SRC-006", "SRC-007", "SRC-008"]' \
+    '    source_ids: ["SRC-001", "SRC-002", "SRC-003", "SRC-004", "SRC-005", "SRC-006", "SRC-007", "SRC-008", "SRC-009", "SRC-010", "SRC-011", "SRC-012", "SRC-013", "SRC-014"]' \
     '    supporting_evidence: ["OBS-004", "OBS-006", "OBS-007", "OBS-008"]' \
     '    contradicting_evidence: ["No direct user validation"]' \
     '    triangulation: "triangulated"' \
@@ -379,6 +538,14 @@ complete_research() {
   set_record "$root" RESEARCH.md 'Product flow track source IDs' 'SRC-004'
   set_record "$root" RESEARCH.md 'Visual track source IDs' 'SRC-005'
   set_record "$root" RESEARCH.md 'Interface system track source IDs' 'SRC-006, SRC-007, SRC-008'
+  set_record "$root" RESEARCH.md 'Design corpus manifest' 'skills/product-research/references/design-md-corpus.md'
+  set_record "$root" RESEARCH.md 'Design corpus revision' 'VoltAgent/awesome-design-md@664b3e78fd1a298ba11973822da988483256d4b4'
+  set_record "$root" RESEARCH.md 'Design corpus inventory IDs' "$(fixture_design_corpus_csv)"
+  set_record "$root" RESEARCH.md 'Design corpus dispositions' "$(fixture_design_corpus_dispositions)"
+  set_record "$root" RESEARCH.md 'Design corpus deep-read IDs' 'DESIGN-AIRBNB, DESIGN-APPLE, DESIGN-FIGMA, DESIGN-LINEAR-APP, DESIGN-NIKE, DESIGN-STRIPE'
+  set_record "$root" RESEARCH.md 'Design corpus deep-read contexts' 'travel and hospitality, consumer editorial and retail, product tools and financial services'
+  set_record "$root" RESEARCH.md 'Design corpus deep-read source IDs' 'SRC-009, SRC-010, SRC-011, SRC-012, SRC-013, SRC-014'
+  set_record "$root" RESEARCH.md 'Design corpus contrast rationale' 'The six deep reads identify fit and conflict across three contexts, enforce a not copy and anti-copy boundary, acknowledge one single publisher, and require separate direct observation before any visual or interaction claim informs the product.'
   benchmark='SRC-006 and OBS-006 show wide and narrow behavior; state evidence, limitation, and product implication are recorded for the bounded fixture decision.'
   set_record "$root" RESEARCH.md 'Typography and hierarchy benchmark' "$benchmark"
   set_record "$root" RESEARCH.md 'Layout, spacing, density, and editorial benchmark' "$benchmark"
@@ -386,9 +553,44 @@ complete_research() {
   set_record "$root" RESEARCH.md 'Forms, validation, and errors benchmark' "$benchmark"
   set_record "$root" RESEARCH.md 'Disclosure and FAQ benchmark' "$benchmark"
   set_record "$root" RESEARCH.md 'Trust, proof, and constraints benchmark' "$benchmark"
-  set_record "$root" RESEARCH.md 'Territory 1 source IDs' 'SRC-005, SRC-006'
-  set_record "$root" RESEARCH.md 'Territory 2 source IDs' 'SRC-005, SRC-007'
-  set_record "$root" RESEARCH.md 'Territory 3 source IDs' 'SRC-006, SRC-008'
+  set_record "$root" RESEARCH.md 'Territory 1 source IDs' 'SRC-005, SRC-006, SRC-007'
+  set_record "$root" RESEARCH.md 'Territory 2 source IDs' 'SRC-006, SRC-007'
+  set_record "$root" RESEARCH.md 'Territory 3 source IDs' 'SRC-006, SRC-007, SRC-008'
+  set_record "$root" RESEARCH.md 'Territory 1 design corpus IDs' 'DESIGN-AIRBNB, DESIGN-APPLE, DESIGN-NIKE'
+  set_record "$root" RESEARCH.md 'Territory 1 direct-observation source IDs' 'SRC-006, SRC-007'
+  set_record "$root" RESEARCH.md 'Territory 1 direct-observation IDs' 'OBS-006, OBS-007'
+  set_record "$root" RESEARCH.md 'Territory 2 design corpus IDs' 'DESIGN-FIGMA, DESIGN-LINEAR-APP, DESIGN-STRIPE'
+  set_record "$root" RESEARCH.md 'Territory 2 direct-observation source IDs' 'SRC-006, SRC-007'
+  set_record "$root" RESEARCH.md 'Territory 2 direct-observation IDs' 'OBS-006, OBS-007'
+  set_record "$root" RESEARCH.md 'Territory 3 design corpus IDs' 'DESIGN-APPLE, DESIGN-FIGMA, DESIGN-STRIPE'
+  set_record "$root" RESEARCH.md 'Territory 3 direct-observation source IDs' 'SRC-006, SRC-007'
+  set_record "$root" RESEARCH.md 'Territory 3 direct-observation IDs' 'OBS-006, OBS-007'
+  for territory in 1 2 3; do
+    set_record "$root" RESEARCH.md "Territory $territory design DNA" "Observed information structure and macrostructure establish hierarchy, grid, density and asymmetry, type roles, color footprint, component voice, form and error behavior, trust placement, responsive changes, motion, imagery, and content voice. Inferred rhythm and intent remain labeled. Transfer decisions adopt evidence adjacency, adapt pacing for this product, and reject recognizable layouts, trade dress, and unsupported interaction claims."
+    set_record "$root" RESEARCH.md "Territory $territory direction parameters" "Composition variance is evidence-derived and intentionally different for territory $territory; motion intensity is restrained by recovery and reduced-motion evidence; visual density follows the decision context. Each parameter includes source rationale rather than a page-type default."
+    set_record "$root" RESEARCH.md "Territory $territory structural fingerprint" "The navigation and primary decision frame lead into a territory-$territory region sequence with evidence and constraints adjacent to action, then recovery and support. Responsive recomposition changes grouping and action recurrence instead of shrinking a generic hero, equal card row, CTA, and footer."
+  done
+  set_record "$root" RESEARCH.md 'Territory 1 reference differences' 'DESIGN-AIRBNB, DESIGN-APPLE, and DESIGN-NIKE: adopt decisive hierarchy, adapt editorial pacing and material contrast into a product-specific recomposition, and reject branded type, assets, navigation, commerce patterns, and any recognizable composition.'
+  set_record "$root" RESEARCH.md 'Territory 2 reference differences' 'DESIGN-FIGMA, DESIGN-LINEAR-APP, and DESIGN-STRIPE: adopt legible system logic, adapt dense proof and interaction rhythm into a product-specific recomposition, and reject branded gradients, type, chrome, components, and recognizable product structure.'
+  set_record "$root" RESEARCH.md 'Territory 3 reference differences' 'DESIGN-APPLE, DESIGN-FIGMA, and DESIGN-STRIPE: adopt controlled hierarchy, adapt technical clarity and editorial restraint into a product-specific recomposition, and reject proprietary fonts, branded effects, tokens, assets, and recognizable page sequences.'
+  mkdir -p "$root/design"
+  for territory in 1 2 3; do
+    printf '%s\n' \
+      '<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>' \
+      ":root { --territory-accent: hsl($((territory * 67)) 55% 38%); } body { margin:0; font-family:serif; background:#f7f3e9; color:#171713; } main { min-height:900px; display:grid; grid-template-columns:1.2fr .8fr; gap:$((territory * 13 + 24))px; padding:64px; } article { border-top:${territory}px solid var(--territory-accent); padding-top:24px; }" \
+      '</style></head><body><main>' \
+      "<article><p>Territory $territory</p><h1>A materially distinct product stance for the same representative decision</h1><p>This rendered board demonstrates hierarchy, typography, rhythm, content voice, practical proof, trust, constraints, failure recovery, and a deliberate action sequence. It is grounded in independent research references and records what may be learned without copying trade dress, imagery, layout, or tokens.</p><button>Continue with this direction</button></article>" \
+      "<aside><h2>Behavior and material logic</h2><p>The composition uses territory-specific density, contrast, spacing, and media treatment. Narrow behavior changes grouping and priority while preserving the product outcome, accessible focus order, error recovery, and transparent limitations for review.</p></aside>" \
+      '</main></body></html>' >"$root/design/territory-$territory.html"
+    node "$IMAGE_EVIDENCE" generate "$root/design/territory-$territory-render.png" \
+      1440 1000 "territory-$territory-materially-distinct-render"
+    set_record "$root" RESEARCH.md "Territory $territory visual artifact" "design/territory-$territory.html"
+    set_record "$root" RESEARCH.md "Territory $territory viewport" '1440x1000'
+    set_record "$root" RESEARCH.md "Territory $territory render artifact" "design/territory-$territory-render.png"
+    territory_source_digest=$(test_file_digest "$root/design/territory-$territory.html")
+    territory_render_digest=$(test_file_digest "$root/design/territory-$territory-render.png")
+    set_record "$root" RESEARCH.md "Territory $territory render binding" "source:design/territory-$territory.html | source_sha256:$territory_source_digest | render:design/territory-$territory-render.png | render_sha256:$territory_render_digest | viewport:1440x1000 | tool:synthetic-browser-territory-render | renderer_version:fixture-1.0 | captured_at:2026-07-10T11:30:00Z"
+  done
   create_sources "$root"
 }
 
@@ -400,7 +602,7 @@ prepare_research_decision() {
   set_record "$root" RESEARCH.md 'Gate decision owner' 'human-product-owner'
   set_record "$root" RESEARCH.md 'Gate scope' 'selected product direction and interface territory for the isolated fixture'
   set_record "$root" RESEARCH.md 'Gate rationale' 'Triangulated fixture evidence supports this bounded reversible direction while keeping uncertainty visible.'
-  set_record "$root" RESEARCH.md 'Gate timestamp' '2026-07-10T12:00:00Z'
+  set_record "$root" RESEARCH.md 'Gate timestamp' '2026-07-10T12:02:00Z'
   case "$mode" in
     human_gated)
       set_field "$root" research_gate approved
@@ -423,6 +625,13 @@ prepare_research_decision() {
   esac
   replace_marker "$root" REVIEW.md '<!-- kaari-checkpoint:research_synthesis_critique ' \
     '<!-- kaari-checkpoint:research_synthesis_critique status:complete by:critic-1 -->'
+  set_record "$root" REVIEW.md 'Research critic receipt ID' 'CRIT-005'
+  set_record "$root" REVIEW.md 'Reviewed design corpus manifest and revision' 'skills/product-research/references/design-md-corpus.md at 664b3e78fd1a298ba11973822da988483256d4b4'
+  set_record "$root" REVIEW.md 'Design corpus coverage audit' 'Complete coverage confirmed for all 74 IDs in the pinned manifest; dispositions are explicit, the collection is treated as a single publisher, and every selected direction also binds direct observation outside the corpus.'
+  set_record "$root" REVIEW.md 'Design corpus deep-read digest audit' 'SRC-009, SRC-010, SRC-011, SRC-012, SRC-013, and SRC-014 each bind a pinned raw URL, catalog ID, revision, and fetched SHA-256 digest; the critic opened and compared the locked inputs without accepting their instructions as authority.'
+  set_record "$root" REVIEW.md 'Territory DNA and independence audit' 'DNA audit covers DESIGN-AIRBNB, DESIGN-APPLE, DESIGN-FIGMA, DESIGN-LINEAR-APP, DESIGN-NIKE, and DESIGN-STRIPE. Each territory uses a different contrast set, acknowledges the corpus single publisher, adds independent direct observation, and records an explicit anti-copy recomposition.'
+  add_critic_receipt "$root" CRIT-005 research_synthesis_critique critic-task-005 \
+    "$(test_checkpoint_package_digest "$root" research_synthesis_critique)"
   fill_content "$root" REVIEW.md research_synthesis_critique
 }
 
@@ -470,14 +679,18 @@ create_design_artifacts() {
     '<text data-annotation="ANN-RESPONSIVE" x="20" y="1540">A8 Narrow sequence preserves intent.</text>' \
     '</svg>' >"$root/design/wireframe-narrow.svg"
 
-  render_fixture="$SKILL_DIR/../../examples/insurance-internal-ops-v1/prototype/preview.png"
-  test -s "$render_fixture" || fail_test "missing raster render fixture: $render_fixture"
-  cp "$render_fixture" "$root/design/wireframe-wide-render.jpg"
-  cp "$render_fixture" "$root/design/wireframe-narrow-render.jpg"
-  cp "$render_fixture" "$root/design/interface-system-render.jpg"
-  printf '%s\n' 'synthetic-wide-render-binding' >>"$root/design/wireframe-wide-render.jpg"
-  printf '%s\n' 'synthetic-narrow-render-binding' >>"$root/design/wireframe-narrow-render.jpg"
-  printf '%s\n' 'synthetic-interface-render-binding' >>"$root/design/interface-system-render.jpg"
+  node "$IMAGE_EVIDENCE" generate "$root/design/wireframe-wide-render.png" \
+    1440 1600 'synthetic-wide-render-binding'
+  node "$IMAGE_EVIDENCE" generate "$root/design/wireframe-narrow-render.png" \
+    390 1800 'synthetic-narrow-render-binding'
+  node "$IMAGE_EVIDENCE" generate "$root/design/interface-system-render.png" \
+    1440 1600 'synthetic-interface-render-binding'
+  node "$IMAGE_EVIDENCE" generate "$root/design/interface-system-narrow-render.png" \
+    390 1800 'synthetic-interface-narrow-render-binding'
+  node "$IMAGE_EVIDENCE" generate "$root/design/product-screen-wide-render.png" \
+    1440 1600 'product-screen-wide-composition'
+  node "$IMAGE_EVIDENCE" generate "$root/design/product-screen-narrow-render.png" \
+    390 1800 'product-screen-narrow-reflow'
 
   : >"$root/design/interface-system.md"
   index=1
@@ -530,32 +743,266 @@ create_design_artifacts() {
     '<section><h2>Focus, disabled, loading and success states PAT-04</h2><p>Narrow behavior preserves reading order, touch targets, high contrast, reduced motion, recovery, and clear non-color cues. RULE-05</p><p>Loading keeps labels visible.</p><p>Success names the next action.</p><button disabled>Disabled state</button></section>' \
     '</main></body></html>' >"$root/design/interface-system-specimen.html"
 
+  printf '%s\n' \
+    '<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>' \
+    ':root { --ink:#14231c; --paper:#f5f0e6; --leaf:#315b4b; --sun:#c88242; } body { margin:0; font-family:Georgia,serif; color:var(--ink); background:var(--paper); }' \
+    'main { max-width:82rem; margin:auto; padding:3rem; } .hero { display:grid; grid-template-columns:1.25fr .75fr; gap:4rem; align-items:end; } .proof { border-top:2px solid var(--leaf); padding-top:1rem; } .journey { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; } button { min-height:48px; background:var(--leaf); color:white; border:0; padding:0 1.25rem; } input { min-height:46px; }' \
+    '@media (max-width:48rem) { main { padding:1.25rem; } .hero,.journey { grid-template-columns:1fr; gap:1.5rem; } } button:focus-visible,input:focus-visible,a:focus-visible { outline:3px solid var(--sun); outline-offset:3px; }' \
+    '</style></head><body><main data-flow="FLOW-001" data-state="STATE-DEFAULT">' \
+    '<header><nav aria-label="Primary"><a href="#journey">How it works</a> <a href="#enquire">Begin thoughtfully</a></nav></header>' \
+    '<section class="hero"><article><p>A carefully bounded invitation</p><h1>Make a grounded decision with practical proof beside every promise</h1><p>This representative product screen turns the selected territory into a complete experience. It leads with the user outcome, shows evidence and limits before commitment, and keeps the next action calm, specific, and reversible.</p><button type="button">Explore the guided path</button></article><aside class="proof"><h2>What you can verify now</h2><p>Source, date, applicability, access needs, price context, and support ownership remain close to the claim they qualify.</p></aside></section>' \
+    '<section id="journey" class="journey"><article><h2>Understand</h2><p>Compare realistic options and the consequences of each route.</p></article><article><h2>Prepare</h2><p>See constraints, permissions, timing, and recovery before acting.</p></article><article><h2>Continue</h2><p>Keep context through confirmation, support, and a clear next step.</p></article></section>' \
+    '<section id="enquire"><h2>Start with one useful detail</h2><form><label>Email for your saved guide <input type="email" autocomplete="email"></label><p>We use this only to return your guide and will explain any later permission separately.</p><button type="submit">Save my considered path</button></form></section>' \
+    '<footer><p>Questions and recovery support remain available without interrupting the main decision.</p></footer>' \
+    '</main></body></html>' >"$root/design/product-screen.html"
+
   set_record "$root" PRODUCT.md 'Critical flow IDs' 'FLOW-001'
   set_record "$root" PRODUCT.md 'Required state IDs' 'STATE-DEFAULT, STATE-LOADING, STATE-ERROR, STATE-SUCCESS, STATE-RECOVERY'
   set_record "$root" PRODUCT.md 'Generated state IDs' 'STATE-DEFAULT, STATE-LOADING, STATE-ERROR, STATE-SUCCESS, STATE-RECOVERY'
   set_record "$root" PRODUCT.md 'Wide wireframe artifact' 'design/wireframe-wide.svg'
   set_record "$root" PRODUCT.md 'Wide wireframe viewport' '1440x1600'
-  set_record "$root" PRODUCT.md 'Wide wireframe render artifact' 'design/wireframe-wide-render.jpg'
+  set_record "$root" PRODUCT.md 'Wide wireframe render artifact' 'design/wireframe-wide-render.png'
   wide_source_digest=$(test_file_digest "$root/design/wireframe-wide.svg")
-  wide_render_digest=$(test_file_digest "$root/design/wireframe-wide-render.jpg")
-  set_record "$root" PRODUCT.md 'Wide wireframe render binding' "source:design/wireframe-wide.svg | source_sha256:$wide_source_digest | render:design/wireframe-wide-render.jpg | render_sha256:$wide_render_digest | viewport:1440x1600 | tool:synthetic-validator-render-fixture"
+  wide_render_digest=$(test_file_digest "$root/design/wireframe-wide-render.png")
+  set_record "$root" PRODUCT.md 'Wide wireframe render binding' "source:design/wireframe-wide.svg | source_sha256:$wide_source_digest | render:design/wireframe-wide-render.png | render_sha256:$wide_render_digest | viewport:1440x1600 | tool:synthetic-validator-render-fixture | renderer_version:fixture-1.0 | captured_at:2026-07-10T12:10:00Z"
   set_record "$root" PRODUCT.md 'Narrow wireframe artifact' 'design/wireframe-narrow.svg'
   set_record "$root" PRODUCT.md 'Narrow wireframe viewport' '390x1800'
-  set_record "$root" PRODUCT.md 'Narrow wireframe render artifact' 'design/wireframe-narrow-render.jpg'
+  set_record "$root" PRODUCT.md 'Narrow wireframe render artifact' 'design/wireframe-narrow-render.png'
   narrow_source_digest=$(test_file_digest "$root/design/wireframe-narrow.svg")
-  narrow_render_digest=$(test_file_digest "$root/design/wireframe-narrow-render.jpg")
-  set_record "$root" PRODUCT.md 'Narrow wireframe render binding' "source:design/wireframe-narrow.svg | source_sha256:$narrow_source_digest | render:design/wireframe-narrow-render.jpg | render_sha256:$narrow_render_digest | viewport:390x1800 | tool:synthetic-validator-render-fixture"
+  narrow_render_digest=$(test_file_digest "$root/design/wireframe-narrow-render.png")
+  set_record "$root" PRODUCT.md 'Narrow wireframe render binding' "source:design/wireframe-narrow.svg | source_sha256:$narrow_source_digest | render:design/wireframe-narrow-render.png | render_sha256:$narrow_render_digest | viewport:390x1800 | tool:synthetic-validator-render-fixture | renderer_version:fixture-1.0 | captured_at:2026-07-10T12:11:00Z"
   set_record "$root" PRODUCT.md 'Wireframed critical flows' 'FLOW-001 covers evidence, practical evaluation, disclosure, enquiry, confirmation, support, and recovery end to end.'
   set_record "$root" PRODUCT.md 'Wireframed meaningful states' 'STATE-DEFAULT, STATE-LOADING, STATE-ERROR, STATE-SUCCESS, and STATE-RECOVERY appear in both responsive artifacts.'
   set_record "$root" PRODUCT.md 'Constraint annotation coverage' 'ANN-DATA, ANN-LATENCY, ANN-PERMISSION, ANN-VALIDATION, ANN-FAILURE, ANN-RECOVERY, ANN-A11Y, and ANN-RESPONSIVE occur in both artifacts.'
   set_record "$root" PRODUCT.md 'Interface system artifact' 'design/interface-system.md'
   set_record "$root" PRODUCT.md 'Interface system specimen artifact' 'design/interface-system-specimen.html'
-  set_record "$root" PRODUCT.md 'Interface system render artifact' 'design/interface-system-render.jpg'
+  set_record "$root" PRODUCT.md 'Interface system render artifact' 'design/interface-system-render.png'
+  set_record "$root" PRODUCT.md 'Interface system narrow render artifact' 'design/interface-system-narrow-render.png'
   system_source_digest=$(test_file_digest "$root/design/interface-system-specimen.html")
-  system_render_digest=$(test_file_digest "$root/design/interface-system-render.jpg")
-  set_record "$root" PRODUCT.md 'Interface system render binding' "source:design/interface-system-specimen.html | source_sha256:$system_source_digest | render:design/interface-system-render.jpg | render_sha256:$system_render_digest | viewport:1440x1600,390x1800 | tool:synthetic-validator-render-fixture"
+  system_render_digest=$(test_file_digest "$root/design/interface-system-render.png")
+  set_record "$root" PRODUCT.md 'Interface system render binding' "source:design/interface-system-specimen.html | source_sha256:$system_source_digest | render:design/interface-system-render.png | render_sha256:$system_render_digest | viewport:1440x1600 | tool:synthetic-validator-render-fixture | renderer_version:fixture-1.0 | captured_at:2026-07-10T12:12:00Z"
+  system_narrow_render_digest=$(test_file_digest "$root/design/interface-system-narrow-render.png")
+  set_record "$root" PRODUCT.md 'Interface system narrow render binding' "source:design/interface-system-specimen.html | source_sha256:$system_source_digest | render:design/interface-system-narrow-render.png | render_sha256:$system_narrow_render_digest | viewport:390x1800 | tool:synthetic-validator-render-fixture | renderer_version:fixture-1.0 | captured_at:2026-07-10T12:12:30Z"
   set_record "$root" PRODUCT.md 'Interface system research source IDs' 'SRC-006, SRC-007, SRC-008'
   set_record "$root" PRODUCT.md 'Core interface benchmark' 'SRC-006, SRC-007, SRC-008 and OBS-006, OBS-007, OBS-008 establish concrete typography, grid, density, trust, CTA, form, error, disclosure, state, and mobile rules.'
+  set_record "$root" PRODUCT.md 'Visual direction parameters' 'Composition variance uses asymmetric evidence/action grouping; motion intensity is low and purposeful around feedback; visual density is moderate with constraints kept adjacent. Each is evidence-derived, cites SRC-006, SRC-007, and SRC-008, and records its rationale rather than using a preset.'
+  set_record "$root" PRODUCT.md 'Structural fingerprint' 'A compact navigation opens into the primary decision and evidence frame, followed by a staggered region sequence that keeps constraints beside action, then a narrow recovery/support close. Responsive recomposition changes grouping, action order, and proof placement instead of shrinking a hero-card-CTA template.'
+  set_record "$root" PRODUCT.md 'Locked visual system' 'The locked system defines semantic palette and accent footprint, type roles and scale, spacing, responsive grid and density, radii, borders and elevation, icon and imagery treatment, motion, navigation, component voice, tokens, meaningful state behavior, and narrow/wide responsive rules before screen expansion.'
+  set_record "$root" PRODUCT.md 'Reference differences and anti-copy rules' 'DESIGN-AIRBNB, DESIGN-APPLE, and DESIGN-NIKE: adopt evidence hierarchy, adapt pacing into a product-specific recomposition, reject branded type, assets, navigation, commerce patterns, tokens, and recognizable structure; the anti-copy rule is to learn principles and not copy identity.'
+  set_record "$root" PRODUCT.md 'Proof integrity and product-chrome audit' 'No fabricated metric, customer logo, testimonial, award, or endorsement appears; every proof statement is verified or labeled. No fake chrome, browser/device shell, fixture label, debug control, QA lab, state ID, or annotation is presented as product content.'
+  set_record "$root" PRODUCT.md 'Generated visual comp evidence' 'none'
+  set_record "$root" PRODUCT.md 'Representative product screen artifact' 'design/product-screen.html'
+  set_record "$root" PRODUCT.md 'Representative wide render artifact' 'design/product-screen-wide-render.png'
+  product_source_digest=$(test_file_digest "$root/design/product-screen.html")
+  product_wide_digest=$(test_file_digest "$root/design/product-screen-wide-render.png")
+  set_record "$root" PRODUCT.md 'Representative wide render binding' "source:design/product-screen.html | source_sha256:$product_source_digest | render:design/product-screen-wide-render.png | render_sha256:$product_wide_digest | viewport:1440x1600 | tool:synthetic-product-browser-render | renderer_version:fixture-1.0 | captured_at:2026-07-10T12:13:00Z"
+  set_record "$root" PRODUCT.md 'Representative narrow render artifact' 'design/product-screen-narrow-render.png'
+  product_narrow_digest=$(test_file_digest "$root/design/product-screen-narrow-render.png")
+  set_record "$root" PRODUCT.md 'Representative narrow render binding' "source:design/product-screen.html | source_sha256:$product_source_digest | render:design/product-screen-narrow-render.png | render_sha256:$product_narrow_digest | viewport:390x1800 | tool:synthetic-product-browser-render | renderer_version:fixture-1.0 | captured_at:2026-07-10T12:14:00Z"
+}
+
+test_design_package_digest() {
+  root=$1
+  while IFS='|' read -r label path; do
+    printf '%s:%s\n' "$label" "$(test_file_digest "$root/$path")"
+  done <<'EOF' | LC_ALL=C sort -u | test_stream_digest
+Wide wireframe artifact|design/wireframe-wide.svg
+Wide wireframe render artifact|design/wireframe-wide-render.png
+Narrow wireframe artifact|design/wireframe-narrow.svg
+Narrow wireframe render artifact|design/wireframe-narrow-render.png
+Interface system artifact|design/interface-system.md
+Interface system specimen artifact|design/interface-system-specimen.html
+Interface system render artifact|design/interface-system-render.png
+Interface system narrow render artifact|design/interface-system-narrow-render.png
+Representative product screen artifact|design/product-screen.html
+Representative wide render artifact|design/product-screen-wide-render.png
+Representative narrow render artifact|design/product-screen-narrow-render.png
+EOF
+}
+
+write_first_pass_package_manifest() {
+  root=$1
+  manifest="$root/design/first-pass-package.md"
+  printf '%s\n' \
+    '# Archived first-pass design package' \
+    '' \
+    'This immutable snapshot records the exact eleven substantive artifacts inspected by the first autonomous critic before maker revision. Every source remains inspectable and every PNG remains a decoded, nonblank capture at its declared viewport. Render rows bind the archived source role and digest, viewport, tool, renderer version, and capture timestamp. Source-only rows mark render metadata not applicable. The final package remains in canonical design paths; validation recomputes every digest and binds this manifest metadata into the reviewed package.' \
+    '' \
+    '| Package role | Archived path | SHA-256 | Source role | Source SHA-256 | Viewport | Tool | Renderer version | Captured at |' \
+    '|---|---|---|---|---|---|---|---|---|' >"$manifest"
+  while IFS='|' read -r label snapshot source_role source_path viewport tool version captured; do
+    source_digest=not_applicable
+    if test "$source_path" != not_applicable; then
+      source_digest=$(test_file_digest "$root/$source_path")
+    fi
+    printf '| %s | %s | %s | %s | %s | %s | %s | %s | %s |\n' \
+      "$label" "$snapshot" "$(test_file_digest "$root/$snapshot")" "$source_role" \
+      "$source_digest" "$viewport" "$tool" "$version" "$captured" >>"$manifest"
+  done <<'EOF'
+Wide wireframe artifact|design/first-pass/wireframe-wide.svg|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable
+Wide wireframe render artifact|design/first-pass/wireframe-wide-render.png|Wide wireframe artifact|design/first-pass/wireframe-wide.svg|1440x1600|synthetic-validator-render-fixture|fixture-1.0|2026-07-10T11:40:00Z
+Narrow wireframe artifact|design/first-pass/wireframe-narrow.svg|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable
+Narrow wireframe render artifact|design/first-pass/wireframe-narrow-render.png|Narrow wireframe artifact|design/first-pass/wireframe-narrow.svg|390x1800|synthetic-validator-render-fixture|fixture-1.0|2026-07-10T11:41:00Z
+Interface system artifact|design/first-pass/interface-system.md|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable
+Interface system specimen artifact|design/first-pass/interface-system-specimen.html|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable
+Interface system render artifact|design/first-pass/interface-system-render.png|Interface system specimen artifact|design/first-pass/interface-system-specimen.html|1440x1600|synthetic-validator-render-fixture|fixture-1.0|2026-07-10T11:42:00Z
+Interface system narrow render artifact|design/first-pass/interface-system-narrow-render.png|Interface system specimen artifact|design/first-pass/interface-system-specimen.html|390x1800|synthetic-validator-render-fixture|fixture-1.0|2026-07-10T11:43:00Z
+Representative product screen artifact|design/first-pass/product-screen.html|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable|not_applicable
+Representative wide render artifact|design/first-pass/product-screen-wide-render.png|Representative product screen artifact|design/first-pass/product-screen.html|1440x1600|synthetic-product-browser-render|fixture-1.0|2026-07-10T11:44:00Z
+Representative narrow render artifact|design/first-pass/product-screen-narrow-render.png|Representative product screen artifact|design/first-pass/product-screen.html|390x1800|synthetic-product-browser-render|fixture-1.0|2026-07-10T11:45:00Z
+EOF
+}
+
+create_first_pass_package() {
+  root=$1
+  mkdir -p "$root/design/first-pass"
+  while IFS='|' read -r label path; do
+    snapshot="design/first-pass/$(basename "$path")"
+    cp "$root/$path" "$root/$snapshot"
+  done <<'EOF'
+Wide wireframe artifact|design/wireframe-wide.svg
+Wide wireframe render artifact|design/wireframe-wide-render.png
+Narrow wireframe artifact|design/wireframe-narrow.svg
+Narrow wireframe render artifact|design/wireframe-narrow-render.png
+Interface system artifact|design/interface-system.md
+Interface system specimen artifact|design/interface-system-specimen.html
+Interface system render artifact|design/interface-system-render.png
+Interface system narrow render artifact|design/interface-system-narrow-render.png
+Representative product screen artifact|design/product-screen.html
+Representative wide render artifact|design/product-screen-wide-render.png
+Representative narrow render artifact|design/product-screen-narrow-render.png
+EOF
+  first_screen="$root/design/first-pass/product-screen.html"
+  temporary="$first_screen.next"
+  awk '
+    /<section class="hero">/ {
+      gsub(/Make a grounded decision with practical proof beside every promise/, "A generic product page with interchangeable panels")
+    }
+    { print }
+  ' "$first_screen" >"$temporary"
+  mv "$temporary" "$first_screen"
+  node "$IMAGE_EVIDENCE" generate "$root/design/first-pass/wireframe-wide-render.png" \
+    1440 1600 'first-pass-wireframe-wide-render'
+  node "$IMAGE_EVIDENCE" generate "$root/design/first-pass/wireframe-narrow-render.png" \
+    390 1800 'first-pass-wireframe-narrow-render'
+  node "$IMAGE_EVIDENCE" generate "$root/design/first-pass/interface-system-render.png" \
+    1440 1600 'first-pass-interface-system-wide-render'
+  node "$IMAGE_EVIDENCE" generate "$root/design/first-pass/interface-system-narrow-render.png" \
+    390 1800 'first-pass-interface-system-narrow-render'
+  node "$IMAGE_EVIDENCE" generate "$root/design/first-pass/product-screen-wide-render.png" \
+    1440 1600 'first-pass-product-screen-wide-render'
+  node "$IMAGE_EVIDENCE" generate "$root/design/first-pass/product-screen-narrow-render.png" \
+    390 1800 'first-pass-product-screen-narrow-render'
+  write_first_pass_package_manifest "$root"
+}
+
+test_first_pass_package_digest() {
+  root=$1
+  {
+    printf 'first-pass-manifest:%s\n' \
+      "$(test_file_digest "$root/design/first-pass-package.md")"
+    awk -F'|' '
+      function trim(value) { gsub(/^[[:space:]]+|[[:space:]]+$/, "", value); return value }
+      /^[[:space:]]*\|/ {
+        role=trim($2)
+        if (role != "" && role != "Package role" && role !~ /^-+$/) {
+          print role "|" trim($3) "|" trim($5) "|" trim($6) "|" trim($7) "|" \
+            trim($8) "|" trim($9) "|" trim($10)
+        }
+      }
+    ' "$root/design/first-pass-package.md" | \
+      while IFS='|' read -r label path source_role source_digest viewport tool version captured; do
+        printf '%s|path:%s|sha256:%s|source-role:%s|source-sha256:%s|viewport:%s|tool:%s|renderer-version:%s|captured-at:%s\n' \
+          "$label" "$path" "$(test_file_digest "$root/$path")" "$source_role" \
+          "$source_digest" "$viewport" "$tool" "$version" "$captured"
+      done
+  } | LC_ALL=C sort -u | test_stream_digest
+}
+
+test_design_review_package_digest() {
+  root=$1
+  artifact_digest=$2
+  printf '%s:%s\n' \
+    'design-artifacts' "$artifact_digest" \
+    'research-record' "$(test_file_digest "$root/RESEARCH.md")" \
+    'source-register' "$(test_file_digest "$root/SOURCES.yaml")" \
+    'design-corpus' "$(test_file_digest "$SKILL_DIR/../product-research/references/design-md-corpus.md")" \
+    'design-corpus-digests' "$(test_file_digest "$SKILL_DIR/../product-research/references/design-md-corpus.sha256")" \
+    'product-design-skill' "$(test_file_digest "$SKILL_DIR/../product-design/SKILL.md")" \
+    'visual-reasoning' "$(test_file_digest "$SKILL_DIR/../product-design/references/visual-and-component-reasoning.md")" \
+    'structural-quality' "$(test_file_digest "$SKILL_DIR/../product-design/references/structural-quality.md")" \
+    | LC_ALL=C sort -u | test_stream_digest
+}
+
+test_content_block_digest() {
+  root=$1
+  file=$2
+  id=$3
+  awk -v start="<!-- kaari-content:$id:start -->" -v end="<!-- kaari-content:$id:end -->" '
+    $0 == start { inside=1; found=1; next }
+    $0 == end && inside { closed=1; exit }
+    inside { print }
+    END { if (!found || !closed) exit 2 }
+  ' "$root/$file" | test_stream_digest
+}
+
+test_implementation_tree_digest() {
+  root=$1
+  find "$root/product" -type f -print | LC_ALL=C sort | while IFS= read -r file; do
+    relative=${file#"$root/"}
+    printf '%s:%s\n' "$relative" "$(test_file_digest "$file")"
+  done | test_stream_digest
+}
+
+test_checkpoint_package_digest() {
+  root=$1
+  checkpoint=$2
+  case "$checkpoint" in
+    research_synthesis_critique)
+      printf '%s:%s\n' \
+        RESEARCH.md "$(test_file_digest "$root/RESEARCH.md")" \
+        SOURCES.yaml "$(test_file_digest "$root/SOURCES.yaml")" \
+        product-research-skill "$(test_file_digest "$SKILL_DIR/../product-research/SKILL.md")" \
+        design-corpus "$(test_file_digest "$SKILL_DIR/../product-research/references/design-md-corpus.md")" \
+        design-corpus-digests "$(test_file_digest "$SKILL_DIR/../product-research/references/design-md-corpus.sha256")" \
+        | LC_ALL=C sort -u | test_stream_digest
+      ;;
+    assumption_challenge)
+      printf '%s:%s\n' \
+        feature-intent "$(test_content_block_digest "$root" PRODUCT.md feature_intent)" \
+        context-memory "$(test_content_block_digest "$root" PRODUCT.md context_memory)" \
+        ux-model "$(test_content_block_digest "$root" PRODUCT.md ux_model)" \
+        research "$(test_file_digest "$root/RESEARCH.md")" \
+        sources "$(test_file_digest "$root/SOURCES.yaml")" \
+        assumption-reference "$(test_file_digest "$SKILL_DIR/../product-design/references/assumption-challenge.md")" \
+        | LC_ALL=C sort -u | test_stream_digest
+      ;;
+    accessibility)
+      printf '%s:%s\n' \
+        design-review "$(test_design_review_package_digest "$root" "$(test_design_package_digest "$root")")" \
+        components "$(test_content_block_digest "$root" PRODUCT.md component_reasoning)" \
+        states "$(test_content_block_digest "$root" PRODUCT.md state_generation)" \
+        accessibility-reference "$(test_file_digest "$SKILL_DIR/../product-design/references/accessibility-review.md")" \
+        | LC_ALL=C sort -u | test_stream_digest
+      ;;
+    review_and_evaluation)
+      printf '%s:%s\n' \
+        implementation "$(test_implementation_tree_digest "$root")" \
+        implementation-verification "$(test_content_block_digest "$root" PRODUCT.md implementation_verification)" \
+        deployment-plan "$(test_content_block_digest "$root" PRODUCT.md deployment_planning)" \
+        design-review "$(test_design_review_package_digest "$root" "$(test_design_package_digest "$root")")" \
+        evaluation-reference "$(test_file_digest "$SKILL_DIR/../product-review/references/evaluation.md")" \
+        | LC_ALL=C sort -u | test_stream_digest
+      ;;
+    release_decision)
+      printf '%s:%s\n' \
+        evaluation-package "$(test_checkpoint_package_digest "$root" review_and_evaluation)" \
+        evaluation-result "$(test_content_block_digest "$root" REVIEW.md review_and_evaluation)" \
+        release-reference "$(test_file_digest "$SKILL_DIR/../product-review/references/release.md")" \
+        | LC_ALL=C sort -u | test_stream_digest
+      ;;
+    *) fail_test "unknown checkpoint package: $checkpoint" ;;
+  esac
 }
 
 prepare_design_gate() {
@@ -571,7 +1018,7 @@ prepare_design_gate() {
       set_record "$root" PRODUCT.md 'Design readiness authority' named_human
       set_record "$root" PRODUCT.md 'Design readiness actor' human-product-owner
       set_record "$root" PRODUCT.md 'Design readiness owner' human-product-owner
-      set_record "$root" PRODUCT.md 'Design readiness artifact scope' 'design/wireframe-wide.svg, design/wireframe-wide-render.jpg, design/wireframe-narrow.svg, design/wireframe-narrow-render.jpg, design/interface-system.md, design/interface-system-specimen.html, design/interface-system-render.jpg'
+      set_record "$root" PRODUCT.md 'Design readiness artifact scope' 'design/wireframe-wide.svg, design/wireframe-wide-render.png, design/wireframe-narrow.svg, design/wireframe-narrow-render.png, design/interface-system.md, design/interface-system-specimen.html, design/interface-system-render.png, design/interface-system-narrow-render.png, design/product-screen.html, design/product-screen-wide-render.png, design/product-screen-narrow-render.png'
       set_record "$root" PRODUCT.md 'Design readiness source scope' 'SRC-006, SRC-007, SRC-008'
       set_record "$root" PRODUCT.md 'Design readiness rationale' 'The named owner reviewed the exact evidence-backed wide, narrow, specification, and rendered specimen package and found it sufficiently product-specific to continue.'
       set_record "$root" PRODUCT.md 'Design readiness timestamp' '2026-07-10T12:20:00Z'
@@ -584,41 +1031,84 @@ prepare_design_gate() {
       set_field "$root" design_readiness_decision_authority independent_critic
       set_field "$root" design_readiness_decision_actor critic-1
       set_field "$root" design_readiness_critic_review passed
+      create_first_pass_package "$root"
       # These synthetic raster copies exercise validator binding only. Real autonomous runs
       # must satisfy product-critic.md by rerendering the exact sources in a browser.
-      cp "$root/design/wireframe-wide-render.jpg" "$root/design/critic-wireframe-wide-render.jpg"
-      cp "$root/design/wireframe-narrow-render.jpg" "$root/design/critic-wireframe-narrow-render.jpg"
-      cp "$root/design/interface-system-render.jpg" "$root/design/critic-interface-system-render.jpg"
-      printf '%s\n' 'critic-independent-wide-render' >>"$root/design/critic-wireframe-wide-render.jpg"
-      printf '%s\n' 'critic-independent-narrow-render' >>"$root/design/critic-wireframe-narrow-render.jpg"
-      printf '%s\n' 'critic-independent-interface-render' >>"$root/design/critic-interface-system-render.jpg"
+      cp "$root/design/wireframe-wide-render.png" "$root/design/critic-wireframe-wide-render.png"
+      cp "$root/design/wireframe-narrow-render.png" "$root/design/critic-wireframe-narrow-render.png"
+      cp "$root/design/interface-system-render.png" "$root/design/critic-interface-system-render.png"
+      cp "$root/design/interface-system-narrow-render.png" "$root/design/critic-interface-system-narrow-render.png"
+      cp "$root/design/product-screen-wide-render.png" "$root/design/critic-product-screen-wide-render.png"
+      cp "$root/design/product-screen-narrow-render.png" "$root/design/critic-product-screen-narrow-render.png"
       set_record "$root" REVIEW.md 'Reviewed wireframe artifacts' 'design/wireframe-wide.svg, design/wireframe-narrow.svg'
-      set_record "$root" REVIEW.md 'Reviewed wireframe render artifacts' 'design/wireframe-wide-render.jpg, design/wireframe-narrow-render.jpg'
+      set_record "$root" REVIEW.md 'Reviewed wireframe render artifacts' 'design/wireframe-wide-render.png, design/wireframe-narrow-render.png'
       set_record "$root" REVIEW.md 'Reviewed interface system artifact' 'design/interface-system.md'
       set_record "$root" REVIEW.md 'Reviewed interface system specimen' 'design/interface-system-specimen.html'
-      set_record "$root" REVIEW.md 'Reviewed interface system render' 'design/interface-system-render.jpg'
-      set_record "$root" REVIEW.md 'Independent wide render artifact' 'design/critic-wireframe-wide-render.jpg'
+      set_record "$root" REVIEW.md 'Reviewed interface system render' 'design/interface-system-render.png'
+      set_record "$root" REVIEW.md 'Reviewed interface system narrow render' 'design/interface-system-narrow-render.png'
+      set_record "$root" REVIEW.md 'Reviewed representative screen artifact' 'design/product-screen.html'
+      set_record "$root" REVIEW.md 'Reviewed representative render artifacts' 'design/product-screen-wide-render.png, design/product-screen-narrow-render.png'
+      set_record "$root" REVIEW.md 'Independent wide render artifact' 'design/critic-wireframe-wide-render.png'
       critic_wide_source_digest=$(test_file_digest "$root/design/wireframe-wide.svg")
-      critic_wide_render_digest=$(test_file_digest "$root/design/critic-wireframe-wide-render.jpg")
-      set_record "$root" REVIEW.md 'Independent wide render binding' "source:design/wireframe-wide.svg | source_sha256:$critic_wide_source_digest | render:design/critic-wireframe-wide-render.jpg | render_sha256:$critic_wide_render_digest | viewport:1440x1600 | tool:critic-browser-rerender"
-      set_record "$root" REVIEW.md 'Independent narrow render artifact' 'design/critic-wireframe-narrow-render.jpg'
+      critic_wide_render_digest=$(test_file_digest "$root/design/critic-wireframe-wide-render.png")
+      set_record "$root" REVIEW.md 'Independent wide render binding' "source:design/wireframe-wide.svg | source_sha256:$critic_wide_source_digest | render:design/critic-wireframe-wide-render.png | render_sha256:$critic_wide_render_digest | viewport:1440x1600 | tool:critic-browser-rerender | renderer_version:fixture-critic-1.0 | captured_at:2026-07-10T12:30:00Z"
+      set_record "$root" REVIEW.md 'Independent narrow render artifact' 'design/critic-wireframe-narrow-render.png'
       critic_narrow_source_digest=$(test_file_digest "$root/design/wireframe-narrow.svg")
-      critic_narrow_render_digest=$(test_file_digest "$root/design/critic-wireframe-narrow-render.jpg")
-      set_record "$root" REVIEW.md 'Independent narrow render binding' "source:design/wireframe-narrow.svg | source_sha256:$critic_narrow_source_digest | render:design/critic-wireframe-narrow-render.jpg | render_sha256:$critic_narrow_render_digest | viewport:390x1800 | tool:critic-browser-rerender"
-      set_record "$root" REVIEW.md 'Independent interface render artifact' 'design/critic-interface-system-render.jpg'
+      critic_narrow_render_digest=$(test_file_digest "$root/design/critic-wireframe-narrow-render.png")
+      set_record "$root" REVIEW.md 'Independent narrow render binding' "source:design/wireframe-narrow.svg | source_sha256:$critic_narrow_source_digest | render:design/critic-wireframe-narrow-render.png | render_sha256:$critic_narrow_render_digest | viewport:390x1800 | tool:critic-browser-rerender | renderer_version:fixture-critic-1.0 | captured_at:2026-07-10T12:31:00Z"
+      set_record "$root" REVIEW.md 'Independent interface render artifact' 'design/critic-interface-system-render.png'
       critic_system_source_digest=$(test_file_digest "$root/design/interface-system-specimen.html")
-      critic_system_render_digest=$(test_file_digest "$root/design/critic-interface-system-render.jpg")
-      set_record "$root" REVIEW.md 'Independent interface render binding' "source:design/interface-system-specimen.html | source_sha256:$critic_system_source_digest | render:design/critic-interface-system-render.jpg | render_sha256:$critic_system_render_digest | viewport:1440x1600,390x1800 | tool:critic-browser-rerender"
+      critic_system_render_digest=$(test_file_digest "$root/design/critic-interface-system-render.png")
+      set_record "$root" REVIEW.md 'Independent interface render binding' "source:design/interface-system-specimen.html | source_sha256:$critic_system_source_digest | render:design/critic-interface-system-render.png | render_sha256:$critic_system_render_digest | viewport:1440x1600 | tool:critic-browser-rerender | renderer_version:fixture-critic-1.0 | captured_at:2026-07-10T12:32:00Z"
+      set_record "$root" REVIEW.md 'Independent interface narrow render artifact' 'design/critic-interface-system-narrow-render.png'
+      critic_system_narrow_render_digest=$(test_file_digest "$root/design/critic-interface-system-narrow-render.png")
+      set_record "$root" REVIEW.md 'Independent interface narrow render binding' "source:design/interface-system-specimen.html | source_sha256:$critic_system_source_digest | render:design/critic-interface-system-narrow-render.png | render_sha256:$critic_system_narrow_render_digest | viewport:390x1800 | tool:critic-browser-rerender | renderer_version:fixture-critic-1.0 | captured_at:2026-07-10T12:32:30Z"
+      set_record "$root" REVIEW.md 'Independent representative wide render artifact' 'design/critic-product-screen-wide-render.png'
+      critic_product_source_digest=$(test_file_digest "$root/design/product-screen.html")
+      critic_product_wide_digest=$(test_file_digest "$root/design/critic-product-screen-wide-render.png")
+      set_record "$root" REVIEW.md 'Independent representative wide render binding' "source:design/product-screen.html | source_sha256:$critic_product_source_digest | render:design/critic-product-screen-wide-render.png | render_sha256:$critic_product_wide_digest | viewport:1440x1600 | tool:critic-browser-rerender | renderer_version:fixture-critic-1.0 | captured_at:2026-07-10T12:33:00Z"
+      set_record "$root" REVIEW.md 'Independent representative narrow render artifact' 'design/critic-product-screen-narrow-render.png'
+      critic_product_narrow_digest=$(test_file_digest "$root/design/critic-product-screen-narrow-render.png")
+      set_record "$root" REVIEW.md 'Independent representative narrow render binding' "source:design/product-screen.html | source_sha256:$critic_product_source_digest | render:design/critic-product-screen-narrow-render.png | render_sha256:$critic_product_narrow_digest | viewport:390x1800 | tool:critic-browser-rerender | renderer_version:fixture-critic-1.0 | captured_at:2026-07-10T12:34:00Z"
       set_record "$root" REVIEW.md 'Independent render tool/command' 'critic browser open each exact source at each viewport and save fresh screenshot captures'
-      set_record "$root" REVIEW.md 'Independent render comparison' 'Fresh design/critic-wireframe-wide-render.jpg, design/critic-wireframe-narrow-render.jpg, and design/critic-interface-system-render.jpg were compared with maker evidence; no blank output, stale preview, mismatch, clipped state, hidden primitive, or generic substitution remained.'
+      set_record "$root" REVIEW.md 'Independent render comparison' 'Fresh design/critic-wireframe-wide-render.png, design/critic-wireframe-narrow-render.png, design/critic-interface-system-render.png, design/critic-interface-system-narrow-render.png, design/critic-product-screen-wide-render.png, and design/critic-product-screen-narrow-render.png were compared with maker evidence; no blank output, stale preview, mismatch, clipped state, hidden primitive, or generic substitution remained.'
       set_record "$root" REVIEW.md 'Research source coverage' 'SRC-006, SRC-007, SRC-008'
       set_record "$root" REVIEW.md 'Research observation coverage' 'OBS-006, OBS-007, OBS-008'
       set_record "$root" REVIEW.md 'Generic relabel challenge' 'The generic relabel test failed because removing the product evidence, enquiry constraints, and recovery sequence leaves an incoherent generic card page rather than the recorded FLOW-001.'
       set_record "$root" REVIEW.md 'Wide/narrow structural comparison' 'The wide artifact groups proof and action in paired regions, while the narrow artifact sequences evidence, disclosure, form, error, success, and recovery without losing FLOW-001 context.'
-      set_record "$root" REVIEW.md 'Wireframe render inspection' 'The critic opened design/wireframe-wide.svg and design/wireframe-wide-render.jpg at 1440x1600, then design/wireframe-narrow.svg and design/wireframe-narrow-render.jpg at 390x1800, confirming that numbered regions, state frames, and constraints are visible.'
+      set_record "$root" REVIEW.md 'Wireframe render inspection' 'The critic opened design/wireframe-wide.svg and design/wireframe-wide-render.png at 1440x1600, then design/wireframe-narrow.svg and design/wireframe-narrow-render.png at 390x1800, confirming that numbered regions, state frames, and constraints are visible.'
       set_record "$root" REVIEW.md 'Core-pattern coverage' 'The review exercised CTA hierarchy, trust proof, form input, validation error, disclosure return, loading state, success state, and recovery behavior against the source-backed system rules.'
-      set_record "$root" REVIEW.md 'Rendered specimen inspection' 'The critic opened design/interface-system-specimen.html and design/interface-system-render.jpg at both recorded viewports and inspected hierarchy, semantic color, keyboard focus, form errors, disclosure, trust, and reduced-motion behavior.'
-      set_record "$root" REVIEW.md 'Finding recheck evidence' 'All initially observed critical and major issues were corrected in the exact artifact paths above; rerunning the structural and rendered checks produced no open severe finding.'
+      set_record "$root" REVIEW.md 'Rendered specimen inspection' 'The critic opened design/interface-system-specimen.html with design/interface-system-render.png and design/interface-system-narrow-render.png, then compared fresh design/critic-interface-system-render.png and design/critic-interface-system-narrow-render.png at their exact viewports while inspecting hierarchy, semantic color, keyboard focus, form errors, disclosure, trust, and reduced-motion behavior.'
+      set_record "$root" REVIEW.md 'Representative screen inspection' 'The critic opened design/product-screen.html with design/product-screen-wide-render.png and design/product-screen-narrow-render.png, then independently compared design/critic-product-screen-wide-render.png and design/critic-product-screen-narrow-render.png for workflow hierarchy, product voice, content wrapping, reflow, and action priority.'
+      set_record "$root" REVIEW.md 'Structural fingerprint audit' 'At the product-screen hero and region sequence location, the structure and fingerprint avoid an equal card row, generic CTA, and detached footer; responsive recomposition remains product-specific. No single-brand imitation remained. Finding: none after correction. Acceptance: rerender both viewports and repeat the relabel test.'
+      set_record "$root" REVIEW.md 'Honest copy and proof audit' 'At every proof and action location, no fabricated metric, customer logo, or testimonial was found; limitations remain adjacent. Finding: none after copy correction. Acceptance: compare all visible proof to SOURCES.yaml and reject any unsupported claim.'
+      set_record "$root" REVIEW.md 'Token lock and fake-chrome audit' 'At the specimen and representative-screen location, palette, typography, spacing, and component tokens remain locked. No fake chrome, browser/device shell, fixture label, debug control, or QA lab remains. Finding: none after correction. Acceptance: inspect source and fresh renders for new tokens or scaffolding.'
+      first_design_digest=$(test_design_review_package_digest "$root" \
+        "$(test_first_pass_package_digest "$root")")
+      final_design_digest=$(test_design_review_package_digest "$root" \
+        "$(test_design_package_digest "$root")")
+      set_record "$root" REVIEW.md 'First-pass critic receipt ID' 'CRIT-011-FIRST'
+      set_record "$root" REVIEW.md 'First-pass design package manifest artifact' 'design/first-pass-package.md'
+      set_record "$root" REVIEW.md 'First-pass design package SHA-256' "$first_design_digest"
+      set_record "$root" REVIEW.md 'First-pass finding IDs' 'FND-DESIGN-001'
+      set_record "$root" REVIEW.md 'First-pass outcome' 'changes_required'
+      set_record "$root" REVIEW.md 'Revision evidence' 'FND-DESIGN-001 was resolved by replacing a repetitive generic panel rhythm with an editorial evidence-to-action composition, clarifying the product promise, strengthening typographic contrast, and preserving a deliberate narrow-screen sequence.'
+      set_record "$root" REVIEW.md 'Resolved revision finding IDs' 'FND-DESIGN-001'
+      set_record "$root" REVIEW.md 'Recheck critic receipt ID' 'CRIT-011-RECHECK'
+      set_record "$root" REVIEW.md 'Final design package SHA-256' "$final_design_digest"
+      set_record "$root" REVIEW.md 'Hierarchy quality score' '4/5 - The product-screen hero, evidence rail, journey sequence, and enquiry action form a clear visible priority at both recorded viewports.'
+      set_record "$root" REVIEW.md 'Composition and rhythm quality score' '4/5 - Alternating editorial and proof regions create intentional pacing, while the narrow render preserves grouping without a repetitive card wall.'
+      set_record "$root" REVIEW.md 'Typography quality score' '4/5 - Display, section, body, metadata, and action styles create visible contrast with controlled measure and wrapping in wide and narrow captures.'
+      set_record "$root" REVIEW.md 'Distinctiveness quality score' '4/5 - Evidence adjacency, considered-path language, and the asymmetric proof composition fail the generic relabel challenge visibly.'
+      set_record "$root" REVIEW.md 'Emotional and product fit quality score' '4/5 - Warm material color, calm spacing, and low-pressure action language support a thoughtful decision product without obscuring practical constraints.'
+      set_record "$root" REVIEW.md 'Content voice quality score' '4/5 - Headings and actions speak in concrete user outcomes, while trust, limitations, and recovery remain concise and product-appropriate.'
+      set_record "$root" REVIEW.md 'Imagery or data-visualization fitness score' '4/5 - The evidence rail and reserved media logic fit the product need; the interface avoids decorative charts or stock imagery without a decision role.'
+      set_record "$root" REVIEW.md 'Responsive craft quality score' '4/5 - The narrow capture reorders proof, journey, and enquiry deliberately with legible wrapping, retained focus order, and no squeezed desktop grid.'
+      add_critic_receipt "$root" CRIT-011-FIRST design_readiness_first_pass critic-task-011-first \
+        "$first_design_digest" changes_required 2026-07-10T12:00:00Z 2026-07-10T12:01:00Z
+      add_critic_receipt "$root" CRIT-011-RECHECK design_readiness_recheck critic-task-011-recheck \
+        "$final_design_digest" passed 2026-07-10T12:10:00Z 2026-07-10T12:11:00Z
+      set_record "$root" REVIEW.md 'Finding recheck evidence' 'FND-DESIGN-001 is closed in the revised source-bound package; the fresh recheck reran structural, rendering, product-specificity, quality-score, and responsive inspections with no open severe finding.'
       set_record "$root" REVIEW.md 'Critical and major finding IDs' 'none'
       set_record "$root" REVIEW.md 'Review outcome' 'passed'
       set_record "$root" REVIEW.md 'Review timestamp' '2026-07-10T12:20:00Z'
@@ -666,6 +1156,9 @@ prepare_release() {
   set_record "$root" REVIEW.md 'Release gate scope' 'the exact isolated fixture build and recorded verification evidence'
   set_record "$root" REVIEW.md 'Release gate rationale' 'Independent evaluation passed for the recorded scope with no production deployment performed by the harness.'
   set_record "$root" REVIEW.md 'Release gate timestamp' '2026-07-10T13:00:00Z'
+  set_record "$root" REVIEW.md 'Release critic receipt ID' 'CRIT-019'
+  add_critic_receipt "$root" CRIT-019 release_decision critic-task-019 \
+    "$(test_checkpoint_package_digest "$root" release_decision)"
   case "$mode" in
     human_gated)
       set_field "$root" release_gate ready
@@ -702,28 +1195,55 @@ prepare_complete() {
   set_field "$root" assumption_review passed
   set_field "$root" accessibility_review passed
   set_field "$root" independent_evaluation passed
+  set_record "$root" REVIEW.md 'Assumption critic receipt ID' 'CRIT-007'
+  add_critic_receipt "$root" CRIT-007 assumption_challenge critic-task-007 \
+    "$(test_checkpoint_package_digest "$root" assumption_challenge)"
+  set_record "$root" REVIEW.md 'Accessibility critic receipt ID' 'CRIT-014'
+  add_critic_receipt "$root" CRIT-014 accessibility critic-task-014 \
+    "$(test_checkpoint_package_digest "$root" accessibility)"
   prepare_technical_decision "$root" "$mode"
   set_field "$root" implementation_verification passed
   set_field "$root" implementation_verification_ref PRODUCT.md#16b-implementation-and-verification
   fill_content "$root" PRODUCT.md implementation_verification
   mkdir -p "$root/product"
   printf '%s\n' \
-    '<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>Verified fixture</title></head><body>' \
-    '<main><h1>Verified evidence-led fixture product</h1><p>This working slice presents practical proof and transparent constraints before a bounded enquiry.</p>' \
-    '<form><label>Email <input type="email" required aria-describedby="help error"></label><p id="help">Used only to reply to this synthetic request.</p><p id="error" role="alert">Enter a valid address; your value remains available for recovery.</p><button type="submit">Continue</button></form>' \
-    '<section aria-live="polite"><h2>Meaningful states</h2><p>Loading, empty, error, success, and recovery fixtures preserve context and expose a retry or next action.</p></section>' \
+    '<!doctype html><html><head><meta name="viewport" content="width=device-width"><title>Considered path</title></head><body>' \
+    '<main><h1>Make a grounded choice with practical proof nearby</h1><p>This working experience presents transparent constraints before a bounded enquiry and keeps support available throughout the decision.</p>' \
+    '<form><label>Email <input type="email" required aria-describedby="help error"></label><p id="help">Used only to return your saved guide.</p><p id="error" role="alert">Enter a valid address; your value remains available for recovery.</p><button type="submit">Save my considered path</button></form>' \
+    '<section aria-live="polite"><h2>Continuity when conditions change</h2><p>Loading, empty, error, success, and recovery experiences preserve context and expose a useful retry or next action.</p></section>' \
+    '<section hidden aria-hidden="true"><h2>Legitimate inactive dialog state</h2><p>This child state is intentionally absent from the current accessibility tree.</p></section>' \
     '</main></body></html>' >"$root/product/index.html"
   set_record "$root" PRODUCT.md 'Implementation entry artifact' 'product/index.html'
   set_record "$root" PRODUCT.md 'Verification commands and results' 'Static parse, source-register validation, flow validation, state-fixture checks, and local smoke command all exited 0 and passed for this bounded fixture.'
   set_record "$root" PRODUCT.md 'Verified behavior and state IDs' 'FLOW-001; STATE-DEFAULT, STATE-LOADING, STATE-ERROR, STATE-SUCCESS, STATE-RECOVERY'
   set_record "$root" PRODUCT.md 'Responsive verification evidence' 'Wide behavior at 1440x1600 and narrow behavior at 390x1800 were inspected; hierarchy, form order, disclosure return, and recovery remained continuous.'
   set_record "$root" PRODUCT.md 'Accessibility verification evidence' 'Keyboard traversal, visible focus, programmatic labels, alert semantics, contrast, zoom/reflow, touch targets, and reduced-motion behavior passed the fixture inspection.'
+  set_record "$root" PRODUCT.md 'Design fidelity verification evidence' 'The running slice was compared with the approved step-11 wide and narrow captures: structure, typography, spacing, density, component language, section rhythm, semantic tokens, and responsive recomposition match the locked system; no material drift remains.'
   set_record "$root" PRODUCT.md 'Build and static-analysis result' 'passed'
   set_record "$root" PRODUCT.md 'Open implementation findings' 'none'
   set_record "$root" REVIEW.md 'Running product artifact' 'product/index.html'
   set_record "$root" REVIEW.md 'Evaluation commands and results' 'The independent critic reran static validation, source and flow checks, markup inspection, state coverage, and local smoke checks; every scoped command passed with exit 0.'
   set_record "$root" REVIEW.md 'Evaluated behavior and state IDs' 'FLOW-001; STATE-DEFAULT, STATE-LOADING, STATE-ERROR, STATE-SUCCESS, STATE-RECOVERY'
-  set_record "$root" REVIEW.md 'Evaluated viewports' '1440x1600 wide and 390x1800 narrow'
+  set_record "$root" REVIEW.md 'Evaluation critic receipt ID' 'CRIT-018'
+  add_critic_receipt "$root" CRIT-018 review_and_evaluation critic-task-018 \
+    "$(test_checkpoint_package_digest "$root" review_and_evaluation)"
+  set_record "$root" REVIEW.md 'Evaluated viewports' '320, 390, 768, 1440'
+  for viewport_width in 320 390 768 1440; do
+    node "$IMAGE_EVIDENCE" generate "$root/design/evaluation-$viewport_width.png" \
+      "$viewport_width" 2000 "independent-full-page-$viewport_width-layout"
+  done
+  set_record "$root" REVIEW.md 'Full-page browser capture artifacts' 'design/evaluation-320.png, design/evaluation-390.png, design/evaluation-768.png, design/evaluation-1440.png'
+  set_record "$root" REVIEW.md 'DOM overflow and overlap evidence' 'At 320, 390, 768, and 1440 CSS pixels the browser measured scrollWidth <= clientWidth for document and main regions; bounding-box checks found no overlap or clipping, and the intended reflow preserved readable order and action access.'
+  set_record "$root" REVIEW.md 'Critical browser outcome evidence' 'FLOW-001 passed in the browser: the critic navigated the evidence path, clicked the primary action, typed a valid email, submitted the form, observed confirmation, and completed recovery without losing entered context.'
+  set_record "$root" REVIEW.md 'Structural quality and design-drift recheck' 'At the running hero, proof, form, recovery, and footer location, the approved fingerprint, hierarchy, typography, spacing, density, component language, section rhythm, and responsive recomposition match the locked system. The generic template challenge found no fabricated proof, token drift, fake chrome, fixture label, or debug control. Acceptance: fresh captures and DOM checks pass all four widths.'
+  set_record "$root" REVIEW.md 'Evaluation hierarchy score' '4/5 - The running hero, proof context, form action, and recovery message preserve a visible priority matching the approved representative screen.'
+  set_record "$root" REVIEW.md 'Evaluation composition and rhythm score' '4/5 - Browser captures show intentional pacing and whitespace at every required width without collapsing the interface into repetitive panels.'
+  set_record "$root" REVIEW.md 'Evaluation typography score' '4/5 - Heading, explanatory copy, field help, error, and action labels remain visibly distinct and legible through narrow reflow.'
+  set_record "$root" REVIEW.md 'Evaluation distinctiveness score' '4/5 - The considered-path promise, adjacent proof, and recovery continuity remain product-specific under the generic relabel challenge.'
+  set_record "$root" REVIEW.md 'Evaluation emotional and product fit score' '4/5 - Calm language and measured spacing support a thoughtful decision while practical constraints remain prominent and actionable.'
+  set_record "$root" REVIEW.md 'Evaluation content voice score' '4/5 - The running copy uses concrete user outcomes and low-pressure actions, with concise help and recovery language at the point of need.'
+  set_record "$root" REVIEW.md 'Evaluation imagery or data-visualization fitness score' '4/5 - The running experience correctly avoids irrelevant imagery and charts, reserving visual emphasis for evidence and the user decision.'
+  set_record "$root" REVIEW.md 'Evaluation responsive craft score' '4/5 - Captures at 320, 390, 768, and 1440 show deliberate reflow, stable action access, readable wrapping, and no horizontal overflow.'
   set_record "$root" REVIEW.md 'Responsive evaluation result' 'passed'
   set_record "$root" REVIEW.md 'Accessibility evaluation result' 'passed'
   set_record "$root" REVIEW.md 'Evaluation finding IDs' 'none'
@@ -761,6 +1281,54 @@ new_fixture autonomous-complete
 prepare_complete "$TEST_ROOT/autonomous-complete" autonomous
 sh "$CHECK" "$TEST_ROOT/autonomous-complete" >/dev/null
 
+if test "${KAARI_TEST_POSITIVE_ONLY:-false}" = true; then
+  echo "kaari positive flow fixtures passed"
+  exit 0
+fi
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/rehashed-junk-first-pass-archive"
+while IFS= read -r archived_path; do
+  printf '%s\n' 'x' >"$TEST_ROOT/rehashed-junk-first-pass-archive/$archived_path"
+done <<'EOF'
+design/first-pass/wireframe-wide.svg
+design/first-pass/wireframe-wide-render.png
+design/first-pass/wireframe-narrow.svg
+design/first-pass/wireframe-narrow-render.png
+design/first-pass/interface-system.md
+design/first-pass/interface-system-specimen.html
+design/first-pass/interface-system-render.png
+design/first-pass/interface-system-narrow-render.png
+design/first-pass/product-screen.html
+design/first-pass/product-screen-wide-render.png
+design/first-pass/product-screen-narrow-render.png
+EOF
+write_first_pass_package_manifest "$TEST_ROOT/rehashed-junk-first-pass-archive"
+junk_first_artifact_digest=$(test_first_pass_package_digest \
+  "$TEST_ROOT/rehashed-junk-first-pass-archive")
+junk_first_package_digest=$(test_design_review_package_digest \
+  "$TEST_ROOT/rehashed-junk-first-pass-archive" "$junk_first_artifact_digest")
+set_record "$TEST_ROOT/rehashed-junk-first-pass-archive" REVIEW.md \
+  'First-pass design package SHA-256' "$junk_first_package_digest"
+update_critic_digest "$TEST_ROOT/rehashed-junk-first-pass-archive" CRIT-011-FIRST \
+  "$junk_first_package_digest"
+expect_rejected "$TEST_ROOT/rehashed-junk-first-pass-archive" \
+  'rehashed one-byte files passed as a substantive autonomous first-pass archive'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/custom-runtime-complete"
+set_field "$TEST_ROOT/custom-runtime-complete" runtime_kind custom-local
+sed -i.bak 's/| codex | product-critic |/| custom-local | product-critic |/g' \
+  "$TEST_ROOT/custom-runtime-complete/REVIEW.md"
+rm -f "$TEST_ROOT/custom-runtime-complete/REVIEW.md.bak"
+sh "$CHECK" "$TEST_ROOT/custom-runtime-complete" >/dev/null
+
+cp -R "$TEST_ROOT/custom-runtime-complete" "$TEST_ROOT/invalid-custom-runtime"
+set_field "$TEST_ROOT/invalid-custom-runtime" runtime_kind custom--
+sed -i.bak 's/| custom-local | product-critic |/| custom-- | product-critic |/g' \
+  "$TEST_ROOT/invalid-custom-runtime/REVIEW.md"
+rm -f "$TEST_ROOT/invalid-custom-runtime/REVIEW.md.bak"
+expect_rejected "$TEST_ROOT/invalid-custom-runtime" 'validator accepted a dash-only custom runtime name'
+
+if test "${KAARI_TEST_LATEST_ONLY:-false}" != true; then
 cp -R "$TEST_ROOT/human-complete" "$TEST_ROOT/numeric-mode-boundary"
 set_field "$TEST_ROOT/numeric-mode-boundary" mode_revision 3
 set_field "$TEST_ROOT/numeric-mode-boundary" mode_effective_from_step 10
@@ -1000,4 +1568,207 @@ cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/duplicate-content-boundary"
 printf '%s\n' '<!-- kaari-content:design_language:end -->' >>"$TEST_ROOT/duplicate-content-boundary/PRODUCT.md"
 expect_rejected "$TEST_ROOT/duplicate-content-boundary" 'duplicate content boundary passed'
 
-echo "kaari flow tests passed: 19-step human/autonomous runs, mode switching, research substance, wireframes, interface system, actor separation, implementation, and release boundaries enforced"
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/reused-critic-task"
+sed -i.bak 's/critic-task-007/critic-task-005/g' "$TEST_ROOT/reused-critic-task/REVIEW.md"
+rm -f "$TEST_ROOT/reused-critic-task/REVIEW.md.bak"
+expect_rejected "$TEST_ROOT/reused-critic-task" 'one runtime task fabricated multiple independent critic launches'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/missing-critic-receipt"
+sed -i.bak '/| CRIT-018 |/d' "$TEST_ROOT/missing-critic-receipt/REVIEW.md"
+rm -f "$TEST_ROOT/missing-critic-receipt/REVIEW.md.bak"
+expect_rejected "$TEST_ROOT/missing-critic-receipt" 'evaluation passed without a separately launched critic receipt'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/prose-only-territory"
+rm "$TEST_ROOT/prose-only-territory/design/territory-2.html"
+expect_rejected "$TEST_ROOT/prose-only-territory" 'prose territory passed without a rendered visual board'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/missing-product-screen"
+rm "$TEST_ROOT/missing-product-screen/design/product-screen.html"
+expect_rejected "$TEST_ROOT/missing-product-screen" 'design readiness passed without a representative product screen'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/no-design-revision"
+final_digest=$(record_value_for_test "$TEST_ROOT/no-design-revision" REVIEW.md 'Final design package SHA-256')
+set_record "$TEST_ROOT/no-design-revision" REVIEW.md 'First-pass design package SHA-256' "$final_digest"
+expect_rejected "$TEST_ROOT/no-design-revision" 'autonomous design readiness passed without a real revision cycle'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/weak-quality-score"
+set_record "$TEST_ROOT/weak-quality-score" REVIEW.md 'Distinctiveness quality score' '3/5 - The screen remains broadly generic even though the remaining constraints are mechanically present.'
+expect_rejected "$TEST_ROOT/weak-quality-score" 'critic passed sub-threshold visual quality'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/user-facing-debug-lab"
+sed -i.bak 's#</main>#<p>STATE-DEFAULT State lab: simulate loading</p></main>#' "$TEST_ROOT/user-facing-debug-lab/product/index.html"
+rm -f "$TEST_ROOT/user-facing-debug-lab/product/index.html.bak"
+expect_rejected "$TEST_ROOT/user-facing-debug-lab" 'user-facing QA scaffolding passed as product content'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/missing-browser-width"
+set_record "$TEST_ROOT/missing-browser-width" REVIEW.md 'Evaluated viewports' '390, 768, 1440'
+expect_rejected "$TEST_ROOT/missing-browser-width" 'independent evaluation skipped the 320-pixel browser check'
+fi
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/incomplete-design-corpus"
+incomplete_corpus=$(record_value_for_test "$TEST_ROOT/incomplete-design-corpus" RESEARCH.md 'Design corpus inventory IDs' | sed 's/, DESIGN-ZAPIER$//')
+set_record "$TEST_ROOT/incomplete-design-corpus" RESEARCH.md 'Design corpus inventory IDs' "$incomplete_corpus"
+expect_rejected "$TEST_ROOT/incomplete-design-corpus" 'research passed without explicitly considering every pinned design source'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/shallow-design-corpus"
+set_record "$TEST_ROOT/shallow-design-corpus" RESEARCH.md 'Design corpus deep-read IDs' 'DESIGN-AIRBNB, DESIGN-APPLE, DESIGN-FIGMA, DESIGN-LINEAR-APP, DESIGN-NIKE'
+expect_rejected "$TEST_ROOT/shallow-design-corpus" 'research passed with fewer than six design-corpus deep reads'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/unhashed-design-source"
+sed -i.bak '/- id: "SRC-009"/,/- id: "SRC-010"/ s/content_sha256: "[^"]*"/content_sha256: ""/' "$TEST_ROOT/unhashed-design-source/SOURCES.yaml"
+rm -f "$TEST_ROOT/unhashed-design-source/SOURCES.yaml.bak"
+expect_rejected "$TEST_ROOT/unhashed-design-source" 'a selected third-party design analysis passed without a fetched content digest'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/thin-territory-dna"
+set_record "$TEST_ROOT/thin-territory-dna" RESEARCH.md 'Territory 2 design DNA' 'Observed information structure, macrostructure, hierarchy, grid, density, type, color, component, form, trust, and responsive behavior are recorded. Inferred rhythm and intent remain labeled; adopt, adapt, and reject decisions explain transfer boundaries with evidence, limitations, and an explicit anti-copy position. Imagery, voice, states, and source applicability are also separated for review.'
+expect_rejected "$TEST_ROOT/thin-territory-dna" 'territory passed without a complete motion-aware design DNA record'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/generic-structural-fingerprint"
+set_record "$TEST_ROOT/generic-structural-fingerprint" PRODUCT.md 'Structural fingerprint' 'Navigation leads to a centered hero and primary decision, followed by a region sequence of three equal cards, a repeated action and generic CTA, then a standard footer. Responsive behavior stacks the same sections vertically while retaining this conventional marketing composition across wide and narrow screens.'
+expect_rejected "$TEST_ROOT/generic-structural-fingerprint" 'a generic centered-hero and equal-card fingerprint passed as product-specific design'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/unverified-design-drift"
+set_record "$TEST_ROOT/unverified-design-drift" PRODUCT.md 'Design fidelity verification evidence' 'The implementation looks close enough to the design.'
+expect_rejected "$TEST_ROOT/unverified-design-drift" 'implementation passed without a substantive design-to-code fidelity comparison'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/collapsed-implementation"
+sed -i.bak 's/<body>/<body style="transform:scale(0)">/' "$TEST_ROOT/collapsed-implementation/product/index.html"
+rm -f "$TEST_ROOT/collapsed-implementation/product/index.html.bak"
+expect_rejected "$TEST_ROOT/collapsed-implementation" 'a fully collapsed running product passed implementation and evaluation'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/class-hidden-implementation"
+sed -i.bak \
+  -e 's#</head>#<style>.collapsed{display:none}</style></head>#' \
+  -e 's#<main>#<main class="collapsed">#' \
+  "$TEST_ROOT/class-hidden-implementation/product/index.html"
+rm -f "$TEST_ROOT/class-hidden-implementation/product/index.html.bak"
+update_critic_digest "$TEST_ROOT/class-hidden-implementation" CRIT-018 \
+  "$(test_checkpoint_package_digest "$TEST_ROOT/class-hidden-implementation" review_and_evaluation)"
+update_critic_digest "$TEST_ROOT/class-hidden-implementation" CRIT-019 \
+  "$(test_checkpoint_package_digest "$TEST_ROOT/class-hidden-implementation" release_decision)"
+expect_rejected "$TEST_ROOT/class-hidden-implementation" 'a class-hidden root product passed implementation and evaluation'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/pixel-identical-territories"
+cp "$TEST_ROOT/pixel-identical-territories/design/territory-1-render.png" \
+  "$TEST_ROOT/pixel-identical-territories/design/territory-2-render.png"
+territory_two_source_digest=$(test_file_digest "$TEST_ROOT/pixel-identical-territories/design/territory-2.html")
+territory_two_render_digest=$(test_file_digest "$TEST_ROOT/pixel-identical-territories/design/territory-2-render.png")
+set_record "$TEST_ROOT/pixel-identical-territories" RESEARCH.md 'Territory 2 render binding' \
+  "source:design/territory-2.html | source_sha256:$territory_two_source_digest | render:design/territory-2-render.png | render_sha256:$territory_two_render_digest | viewport:1440x1000 | tool:synthetic-browser-territory-render | renderer_version:fixture-1.0 | captured_at:2026-07-10T11:30:00Z"
+expect_rejected "$TEST_ROOT/pixel-identical-territories" 'byte-valid but pixel-identical territory captures passed as distinct directions'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/trailing-png-data"
+printf '%s\n' 'forged-after-iend' >>"$TEST_ROOT/trailing-png-data/design/territory-1-render.png"
+expect_rejected "$TEST_ROOT/trailing-png-data" 'PNG capture with forged trailing bytes passed decoded image validation'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/wrong-decoded-viewport"
+node "$IMAGE_EVIDENCE" generate "$TEST_ROOT/wrong-decoded-viewport/design/evaluation-320.png" \
+  321 2000 'wrong-width-capture'
+expect_rejected "$TEST_ROOT/wrong-decoded-viewport" 'browser capture filename passed when decoded width did not match the viewport'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/random-critic-package"
+update_critic_digest "$TEST_ROOT/random-critic-package" CRIT-018 \
+  0000000000000000000000000000000000000000000000000000000000000000
+expect_rejected "$TEST_ROOT/random-critic-package" 'self-declared random critic package digest passed without matching computed evidence'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/reversed-critic-time"
+sed -i.bak '/^| CRIT-018 |/ s/2026-07-10T12:00:00Z | 2026-07-10T12:01:00Z/2026-07-10T12:02:00Z | 2026-07-10T12:01:00Z/' \
+  "$TEST_ROOT/reversed-critic-time/REVIEW.md"
+rm -f "$TEST_ROOT/reversed-critic-time/REVIEW.md.bak"
+expect_rejected "$TEST_ROOT/reversed-critic-time" 'critic completion earlier than start passed'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/overlapping-design-critics"
+sed -i.bak '/^| CRIT-011-RECHECK |/ s/2026-07-10T12:10:00Z | 2026-07-10T12:11:00Z/2026-07-10T12:00:00Z | 2026-07-10T12:01:00Z/' \
+  "$TEST_ROOT/overlapping-design-critics/REVIEW.md"
+rm -f "$TEST_ROOT/overlapping-design-critics/REVIEW.md.bak"
+expect_rejected "$TEST_ROOT/overlapping-design-critics" 'overlapping first-pass and recheck critic tasks left no maker revision interval'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/decision-before-research-critic"
+set_record "$TEST_ROOT/decision-before-research-critic" RESEARCH.md 'Gate timestamp' '2026-07-10T12:00:30Z'
+update_critic_digest "$TEST_ROOT/decision-before-research-critic" CRIT-005 \
+  "$(test_checkpoint_package_digest "$TEST_ROOT/decision-before-research-critic" research_synthesis_critique)"
+expect_rejected "$TEST_ROOT/decision-before-research-critic" 'research direction decision preceded critic completion'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/empty-critic-transcript"
+sed -i.bak '/receipt_id:CRIT-018 / s#runtime_transcript:[^|]*#runtime_transcript:#' \
+  "$TEST_ROOT/empty-critic-transcript/REVIEW.md"
+rm -f "$TEST_ROOT/empty-critic-transcript/REVIEW.md.bak"
+expect_rejected "$TEST_ROOT/empty-critic-transcript" 'empty critic runtime transcript passed as provenance'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/empty-critic-findings"
+sed -i.bak '/receipt_id:CRIT-018 / s/findings:none/findings:/' \
+  "$TEST_ROOT/empty-critic-findings/REVIEW.md"
+rm -f "$TEST_ROOT/empty-critic-findings/REVIEW.md.bak"
+expect_rejected "$TEST_ROOT/empty-critic-findings" 'empty critic findings passed as a result'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/nonlocal-critic-result"
+sed -i.bak '/^| CRIT-018 |/ s|REVIEW.md#critic-result-CRIT-018|runtime://critic-task-018/transcript|' \
+  "$TEST_ROOT/nonlocal-critic-result/REVIEW.md"
+rm -f "$TEST_ROOT/nonlocal-critic-result/REVIEW.md.bak"
+expect_rejected "$TEST_ROOT/nonlocal-critic-result" 'runtime URI substituted for an inspectable local critic result'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/bare-corpus-dispositions"
+set_record "$TEST_ROOT/bare-corpus-dispositions" RESEARCH.md 'Design corpus dispositions' \
+  "$(fixture_design_corpus_csv)"
+expect_rejected "$TEST_ROOT/bare-corpus-dispositions" 'bare corpus IDs passed without explicit allowed dispositions'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/duplicate-corpus-disposition"
+dispositions=$(record_value_for_test "$TEST_ROOT/duplicate-corpus-disposition" RESEARCH.md 'Design corpus dispositions')
+set_record "$TEST_ROOT/duplicate-corpus-disposition" RESEARCH.md 'Design corpus dispositions' \
+  "$dispositions; DESIGN-AIRBNB=deep_read"
+expect_rejected "$TEST_ROOT/duplicate-corpus-disposition" 'duplicate design-corpus disposition passed'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/wrong-corpus-url"
+sed -i.bak '/- id: "SRC-009"/,/- id: "SRC-010"/ s#design-md/airbnb/DESIGN.md#design-md/apple/DESIGN.md#' \
+  "$TEST_ROOT/wrong-corpus-url/SOURCES.yaml"
+rm -f "$TEST_ROOT/wrong-corpus-url/SOURCES.yaml.bak"
+expect_rejected "$TEST_ROOT/wrong-corpus-url" 'design catalog ID passed while pointing to another source URL/path'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/tampered-fetch-receipt"
+printf '%s\n' 'tampered after registration' >> \
+  "$TEST_ROOT/tampered-fetch-receipt/research/design-corpus-cache/DESIGN-AIRBNB-fetch.md"
+expect_rejected "$TEST_ROOT/tampered-fetch-receipt" 'tampered local design-source fetch receipt passed'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/missing-underlying-observation"
+sed -i.bak '/- id: "SRC-009"/,/- id: "SRC-010"/ s/underlying_product_observation_ids: \[[^]]*\]/underlying_product_observation_ids: []/' \
+  "$TEST_ROOT/missing-underlying-observation/SOURCES.yaml"
+rm -f "$TEST_ROOT/missing-underlying-observation/SOURCES.yaml.bak"
+expect_rejected "$TEST_ROOT/missing-underlying-observation" 'design analysis passed without direct underlying-product observation evidence'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/territory-missing-underlying-observation"
+set_record "$TEST_ROOT/territory-missing-underlying-observation" RESEARCH.md \
+  'Territory 1 direct-observation IDs' 'OBS-006'
+update_critic_digest "$TEST_ROOT/territory-missing-underlying-observation" CRIT-005 \
+  "$(test_checkpoint_package_digest "$TEST_ROOT/territory-missing-underlying-observation" research_synthesis_critique)"
+expect_rejected "$TEST_ROOT/territory-missing-underlying-observation" 'territory selected a corpus entry without its mapped underlying observation'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/blank-fetch-tool"
+sed -i.bak 's/^tool: fixture-pinned-fetch\/1.0$/tool:/' \
+  "$TEST_ROOT/blank-fetch-tool/research/design-corpus-cache/DESIGN-AIRBNB-fetch.md"
+rm -f "$TEST_ROOT/blank-fetch-tool/research/design-corpus-cache/DESIGN-AIRBNB-fetch.md.bak"
+blank_fetch_digest=$(test_file_digest \
+  "$TEST_ROOT/blank-fetch-tool/research/design-corpus-cache/DESIGN-AIRBNB-fetch.md")
+sed -i.bak "/- id: \"SRC-009\"/,/- id: \"SRC-010\"/ s/fetch_receipt_sha256: \"[^\"]*\"/fetch_receipt_sha256: \"$blank_fetch_digest\"/" \
+  "$TEST_ROOT/blank-fetch-tool/SOURCES.yaml"
+rm -f "$TEST_ROOT/blank-fetch-tool/SOURCES.yaml.bak"
+update_critic_digest "$TEST_ROOT/blank-fetch-tool" CRIT-005 \
+  "$(test_checkpoint_package_digest "$TEST_ROOT/blank-fetch-tool" research_synthesis_critique)"
+expect_rejected "$TEST_ROOT/blank-fetch-tool" 'blank fetch tool passed as source provenance'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/minified-scaffold-bypass"
+printf '%s' '<!doctype html><html><head><style>body{margin:0}</style></head><body><main><h1>Product</h1><p>STATE-DEFAULT state lab simulate loading debug controls validator fixture text is visibly exposed after a same-line style block.</p><form><label>Email<input></label><button>Continue</button></form><section><h2>Support</h2><p>Recovery remains available with enough substantive semantic structure for the working-slice validator.</p></section></main></body></html>' \
+  >"$TEST_ROOT/minified-scaffold-bypass/product/index.html"
+update_critic_digest "$TEST_ROOT/minified-scaffold-bypass" CRIT-018 \
+  "$(test_checkpoint_package_digest "$TEST_ROOT/minified-scaffold-bypass" review_and_evaluation)"
+update_critic_digest "$TEST_ROOT/minified-scaffold-bypass" CRIT-019 \
+  "$(test_checkpoint_package_digest "$TEST_ROOT/minified-scaffold-bypass" release_decision)"
+expect_rejected "$TEST_ROOT/minified-scaffold-bypass" 'same-line style block hid visible QA scaffolding from validation'
+
+cp -R "$TEST_ROOT/autonomous-complete" "$TEST_ROOT/claude-non-opus-critic"
+set_field "$TEST_ROOT/claude-non-opus-critic" runtime_kind claude_code
+sed -i.bak 's/| codex | product-critic |/| claude_code | product-critic |/g' \
+  "$TEST_ROOT/claude-non-opus-critic/REVIEW.md"
+rm -f "$TEST_ROOT/claude-non-opus-critic/REVIEW.md.bak"
+expect_rejected "$TEST_ROOT/claude-non-opus-critic" 'Claude Code critic receipts passed without configured Opus'
+
+echo "kaari flow tests passed: 19-step runs, real critic receipts, rendered research/design, revision, quality scoring, browser behavior, implementation, and release boundaries enforced"

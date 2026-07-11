@@ -1,5 +1,5 @@
 schema_version: 3
-flow_version: 3.0.0
+flow_version: 3.1.0
 current_step: 1
 execution_mode: human_gated
 execution_mode_ref: PRODUCT.md#execution-mode
@@ -16,6 +16,8 @@ repository_baseline: not_applicable
 repository_baseline_ref: unresolved
 maker_identity: unresolved
 critic_identity: unresolved
+runtime_kind: unresolved
+maker_runtime_task_id: unresolved
 decision_owner: unresolved
 technical_owner: unresolved
 release_owner: unresolved

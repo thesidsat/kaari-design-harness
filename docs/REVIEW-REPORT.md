@@ -1,46 +1,30 @@
-# Harness Package Review
+# Harness package review
 
-## Verdict
+## Current architecture
 
-The repository is a reusable Markdown skills-and-agents harness for Codex, Claude Code,
-and compatible runtimes. It is intentionally not a Python implementation repository and
-does not require a hosted service.
+The package exposes two agents, five composite skills, and one canonical 19-step flow.
+Research is mandatory and precedes design. Implementation and verification are explicit
+inside step 16. Four mode-aware decision checkpoints replace per-stage approval ceremony.
 
 ## Covered end to end
 
-- feature intent and adaptive discovery;
-- living context memory and decision provenance;
-- user needs and domain context;
-- assumption challenge and product options;
-- UX flow, information architecture, and neutral wireframe reasoning;
-- interaction behavior and state matrix;
-- design language and company design-system mapping;
-- component choice and architecture reasoning;
-- accessibility and inclusive content;
-- technical handoff and implementation planning;
-- independent review and adversarial evaluation;
-- documentation, release readiness, and human approval.
+- adaptive problem and context discovery;
+- user, sector, competitor, complete-flow, and visual research;
+- six-track claim/source provenance, contradiction handling, and mode-selected direction;
+- UX, assumption challenge, interaction, IA, annotated wireframes, and design language;
+- components, states, accessibility, engineering contracts, and stack choice;
+- working implementation, behavior tests, responsive/browser evidence, and operations;
+- independent running-product evaluation and mode-specific terminal decision.
 
 ## Runtime coverage
 
-The canonical sources are Markdown and YAML:
+Canonical Markdown/YAML lives under `agents/` and `skills/`. Claude Code consumes the
+managed `.claude/` mirror. Codex and other runtimes use the same role, workflow, evidence,
+and authority contracts through their own loading and delegation mechanisms.
 
-- Codex uses `AGENTS.md`, `skills/`, and `agents/`.
-- Claude Code uses `.claude/skills/` and `.claude/agents/` mirrors.
-- Other runtimes can load the same files through their own mechanism.
+## Boundaries
 
-## Boundary decisions
-
-- No domain is loaded by default.
-- The insurance case is an isolated example only.
-- Company Figma, Storybook, tokens, screenshots, and code are optional inputs, never
-  embedded credentials or default truth.
-- Human approval remains required for product direction, high-impact behavior, shared
-  system changes, regulated decisions, and release.
-- The harness organizes reasoning; it does not certify compliance or guarantee production code.
-
-## Package check
-
-The GitHub package check is content-based and dependency-free:
-`scripts/check-package.sh` verifies that required Markdown, YAML, skill, agent, template,
-runtime, and license files exist and that no Python implementation layer is present.
+No domain, framework, dashboard, or company design system is loaded by default. The
+insurance material is an isolated example. Kaari does not certify compliance or perform
+production deployment. It makes evidence, uncertainty, implementation, and consequential
+human decisions inspectable.

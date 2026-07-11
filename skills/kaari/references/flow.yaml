@@ -1,0 +1,26 @@
+{
+  "schema_version": 4,
+  "flow_version": "4.0.0",
+  "authority": "canonical",
+  "steps": [
+    {"order": 1, "id": "feature_intent", "phase": "discovery", "agent": "product-maker", "skill": "kaari", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 2, "id": "context_memory", "phase": "discovery", "agent": "product-maker", "skill": "kaari", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 3, "id": "research_plan", "phase": "research", "agent": "product-maker", "skill": "product-research", "evidence": "RESEARCH.md", "review": null, "decision": null},
+    {"order": 4, "id": "research_execution", "phase": "research", "agent": "product-maker", "skill": "product-research", "evidence": "RESEARCH.md", "review": null, "decision": null},
+    {"order": 5, "id": "research_synthesis", "phase": "research", "agent": "product-maker", "skill": "product-research", "evidence": "RESEARCH.md", "review": "research", "decision": "direction"},
+    {"order": 6, "id": "ux_model", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 7, "id": "assumption_challenge", "phase": "design", "agent": "product-critic", "skill": "product-design", "evidence": "REVIEW.md", "review": "assumptions", "decision": null},
+    {"order": 8, "id": "interaction_model", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 9, "id": "information_architecture", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 10, "id": "annotated_wireframe", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 11, "id": "design_language", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": "design_readiness", "decision": "design_readiness"},
+    {"order": 12, "id": "component_reasoning", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 13, "id": "state_generation", "phase": "design", "agent": "product-maker", "skill": "product-design", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 14, "id": "accessibility", "phase": "design", "agent": "product-critic", "skill": "product-design", "evidence": "REVIEW.md", "review": "accessibility", "decision": null},
+    {"order": 15, "id": "engineering_handoff", "phase": "build", "agent": "product-maker", "skill": "product-build", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 16, "id": "implementation_environment", "phase": "build", "agent": "product-maker", "skill": "product-build", "evidence": "PRODUCT.md", "review": null, "decision": "environment"},
+    {"order": 17, "id": "deployment_planning", "phase": "build", "agent": "product-maker", "skill": "product-build", "evidence": "PRODUCT.md", "review": null, "decision": null},
+    {"order": 18, "id": "review_and_evaluation", "phase": "review", "agent": "product-critic", "skill": "product-review", "evidence": "REVIEW.md", "review": "evaluation", "decision": null},
+    {"order": 19, "id": "release_decision", "phase": "release", "agent": "product-critic", "skill": "product-review", "evidence": "REVIEW.md", "review": "release", "decision": "release"}
+  ]
+}

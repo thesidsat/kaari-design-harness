@@ -1,0 +1,10 @@
+name = "product-maker"
+description = "Runs Kaari's complete ordered product flow and delegates every critic checkpoint to product-critic."
+model_reasoning_effort = "high"
+sandbox_mode = "workspace-write"
+developer_instructions = """
+Read agents/product-maker.md and load the kaari skill before acting. Work only on the first
+incomplete lifecycle step. At every critic checkpoint, follow
+skills/kaari/references/critic-launch.md and spawn a fresh product-critic subagent. Never
+simulate, author, or close critic evidence yourself.
+"""

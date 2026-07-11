@@ -1,59 +1,88 @@
-# Harness Checklists
+# Harness checklists
 
-These gates apply across all domains and runtimes. Domain packs add stricter checks;
-they cannot remove these baseline gates.
+These are judgment prompts for makers, critics, and decision owners. They are not a shell
+gate and do not replace inspection of the evidence or product.
 
-## Intake gate
+## Process integrity
 
-- [ ] Problem is stated independently from the requested solution.
-- [ ] Target users, stakeholders, and affected non-users are named.
-- [ ] Business goal and user goal are separate.
-- [ ] Facts, assumptions, unknowns, constraints, and non-goals are labeled.
-- [ ] At least three candidate success metrics are proposed.
-- [ ] Domain, jurisdiction, risk tier, and decision owner are recorded.
+- [ ] `KAARI-RUN.yaml` contains all 19 canonical steps in order.
+- [ ] Completed steps form a contiguous prefix, followed by the current step and pending work.
+- [ ] The five living evidence files exist.
+- [ ] Every required critic review has a fresh runtime task ID distinct from the maker and
+  from earlier critic tasks.
+- [ ] Review outcomes and open critical/major findings agree with progress.
+- [ ] Direction, design-readiness, environment, and terminal decisions use the authority
+  required by the mode active at that step.
+- [ ] Final production begins only after the environment decision and is verified before
+  step 17.
+- [ ] The run does not claim production publishing or deployment.
+- [ ] The progress record truthfully reflects the evidence and decisions.
 
-## Context gate
+## Discovery and research
 
-- [ ] A context record captures what is known about the product and domain.
-- [ ] A domain pack is selected and versioned only when one is needed or explicitly requested.
-- [ ] User roles, permissions, terminology, lifecycle states, and critical objects are known.
-- [ ] Applicable regulations, policies, safety constraints, and data sensitivity are listed.
-- [ ] Unknown or disputed rules are routed to a domain steward.
-- [ ] Missing domain context is visible; no generic fallback conceals it.
+- [ ] The problem, intended outcome, users, affected non-users, user goal, business goal,
+  constraints, risk, jurisdiction, and decision owners are clear.
+- [ ] Facts, assumptions, unknowns, constraints, and non-goals remain distinguishable.
+- [ ] Research questions are tied to decisions.
+- [ ] User, sector/domain, competitor, complete product-flow, visual, and interface-system
+  research all ran.
+- [ ] Consequential claims trace to dated, applicable sources with limitations visible.
+- [ ] Pivotal claims are triangulated; high-stakes claims use current primary authority and
+  qualified human review.
+- [ ] Visual references include actual product observation and produce materially different
+  rendered territories rather than copied compositions or prose-only moodboards.
+- [ ] `awesome-design-md`, if used, supplied only relevant leads and was not treated as
+  independent triangulation.
+- [ ] A fresh critic challenged the synthesis before the direction decision.
 
-## Artifact gate
+## Design
 
-- [ ] Artifact uses the canonical schema or template.
-- [ ] Inputs, outputs, owner, reviewer, status, and evidence are present.
-- [ ] Trace links connect requirements → decisions → implementation → tests.
-- [ ] Open questions are explicit and assigned.
-- [ ] Version and provenance are recorded.
+- [ ] The UX model covers actors, objects, lifecycles, permissions, workflows, and handoffs.
+- [ ] Interaction and information architecture arise from the product rather than a default shell.
+- [ ] Project-specific annotated wireframes cover every promised surface: intended formats
+  and sequences for static work, and the same critical workflow at wide/narrow layouts for
+  interactive work.
+- [ ] The interface-system specification is sourced and product-specific.
+- [ ] A rendered specimen and representative high-fidelity output for every materially
+  different promised class/channel make the system inspectable before final production.
+- [ ] Components and states follow real tasks, data, semantics, errors, and recovery.
+- [ ] Accessibility was reviewed independently and unresolved critical/major findings block progress.
 
-## Quality gate
+For design readiness, the critic inspects the rendered work and answers:
 
-- [ ] At least one independent specialist review ran.
-- [ ] Critical and major findings are resolved or escalated.
-- [ ] User-critical paths have behavior-level tests.
-- [ ] Meaningful states have stories or fixtures: default, loading, empty, error,
-      permission-denied, success, and recovery where applicable.
-- [ ] Accessibility, responsive behavior, privacy, and security implications were reviewed.
-- [ ] Evaluation results meet the domain pack thresholds.
+- [ ] Does it fit the brief, users, constraints, and selected direction?
+- [ ] Is the promised output demonstrated convincingly, with no placeholder standing in
+  for the product's core value?
+- [ ] Does it show credible benchmark-aware craft in hierarchy, composition/rhythm,
+  typography, imagery/content, and channel fit while remaining specific and original?
+- [ ] Is it free of visible defects?
+- [ ] Does the composition or workflow remain coherent across intended formats and
+  wide/narrow layouts where applicable?
+- [ ] Are accessibility and trust handled credibly?
 
-## Release gate
+Any unchecked answer means `changes_required`, followed by maker revision and a fresh
+critic recheck.
 
-- [ ] Build, typecheck, lint, tests, and evaluation suite pass.
-- [ ] Environment variables and data boundaries are documented.
-- [ ] Observability, audit events, and analytics are mapped to user actions.
-- [ ] Rollback, migration, feature-flag, and incident paths are documented.
-- [ ] Documentation and changelog match the public contract.
-- [ ] Named human owner records ready / hold / partial rollout with rationale.
+## Production and evaluation
 
-## Open-source gate
+- [ ] The handoff defines actual deliverables, channels/viewports, formats, assets, owners,
+  production constraints, and only the technical contracts the work needs.
+- [ ] The environment decision follows existing source/design/repository evidence or a
+  comparison of viable greenfield options.
+- [ ] Static outputs are inspected in their intended channel; interactive outputs cover
+  critical behavior, meaningful states, errors, recovery, responsive behavior, and accessibility.
+- [ ] Relevant export, render, channel-preview, build, behavior, performance/file-weight,
+  and accessibility checks are reproducible.
+- [ ] The critic inspects every actual deliverable, operates interactive work, and verifies
+  corrected findings.
+- [ ] User-facing surfaces contain no harness IDs, fixtures, state labs, or debug controls.
+- [ ] Publishing/handoff/deployment planning covers approvals, access, source/export files,
+  preview, analytics, support, withdrawal/rollback, and relevant operations without execution.
 
-- [ ] License, contribution guide, code of conduct, security policy, and support policy exist.
-- [ ] Examples are runnable without private credentials.
-- [ ] Domain pack claims distinguish guidance from legal, medical, financial, or safety advice.
-- [ ] No customer data, secrets, private prompts, or proprietary evaluation fixtures are committed.
-- [ ] Changes to core schemas and pack contracts have migration notes.
-- [ ] `scripts/check-package.sh` validates required skills, agents, runtime mirrors,
-      examples, and the no-Python package boundary before release.
+## Terminal decision
+
+- [ ] Critical and major findings are resolved or handled by an allowed named-human decision.
+- [ ] Human-gated mode records `ready`, `hold`, or `partial_rollout`; autonomous mode records
+  only `non_production_only`.
+- [ ] Any production use of autonomous work has named-human ratification of relevant earlier decisions.
+- [ ] Production publishing and deployment remain outside Kaari.

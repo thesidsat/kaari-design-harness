@@ -12,8 +12,8 @@ These are the inputs needed to make the project genuinely useful and open-source
    in the first exchanges. There is no first or second vertical pack requirement.
 4. **Runtime position:** support all major runtimes through adapters, rather than making
    Codex, Claude Code, or Cursor the product itself.
-5. **Team position:** generate the smallest useful agent team dynamically from the work,
-   instead of always running a fixed roster.
+5. **Team position:** keep two stable roles—maker and independent critic—and load only the
+   phase skill and references needed by the current step.
 6. **Quality bar:** what must be true before an artifact is accepted or a product ships?
 7. **Open-source posture:** license, hosting, governance, telemetry, and support model.
 
@@ -33,8 +33,8 @@ These are the inputs needed to make the project genuinely useful and open-source
 ## What you do not need to provide yet
 
 You do not need a complete model-training dataset, a hosted platform, ten sector packs,
-or a final visual brand. Those are later-stage decisions. Start with reviewed contracts,
-one or two deep packs, and a small regression set.
+or a final visual brand. Those are later-stage decisions. Start with reviewed research and
+design evidence, one or two deep packs when actually needed, and a small regression set.
 
 ## Working agreement
 

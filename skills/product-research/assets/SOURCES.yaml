@@ -1,0 +1,17 @@
+version: 1
+
+# Keep this register lightweight. Add only fields that help another person judge the claim.
+sources: []
+
+# Suggested source fields: id, title, locator, publisher, date, source_class, accessed_at,
+# applicability, limitations, copyright_or_access_notes.
+
+observations: []
+
+# Suggested observation fields: id, source_id, visible_context, observation, interpretation,
+# product_relevance, limitation, element_not_to_copy.
+
+claims: []
+
+# Suggested claim fields: id, statement, source_ids, contradicting_evidence, confidence,
+# status, decision_informed.

@@ -4,10 +4,10 @@ Thank you for contributing to Kaari: Design Harness.
 
 ## Before opening a change
 
-- Read `AGENTS.md` and the relevant stage/skill contract.
+- Read `AGENTS.md`, the current flow step, and the relevant phase skill.
 - Keep core contracts domain-agnostic.
 - Put sector-specific guidance under an isolated example or optional domain pack.
-- Add or update an artifact, test, and documentation when behavior changes.
+- Add or update substantive evidence, a regression check, and documentation when behavior changes.
 - Do not commit secrets, customer data, private prompts, or unredacted traces.
 
 ## Pull requests
@@ -15,13 +15,14 @@ Thank you for contributing to Kaari: Design Harness.
 Every pull request should explain:
 
 - the problem and non-goals;
-- the artifact or contract changed;
+- the evidence, skill, or contract changed;
 - tests and evaluations run;
 - security/privacy implications;
 - migration or compatibility impact.
 
-Changes to schemas, stage gates, connectors, or public APIs require an explicit review
-from a maintainer. A polished output is not a substitute for a reviewable artifact.
+Changes to the canonical flow, human gates, connectors, or public agent/skill surfaces
+require an explicit maintainer review. A polished output is not a substitute for research,
+working behavior, and independent review evidence.
 
 ## Domain packs and examples
 

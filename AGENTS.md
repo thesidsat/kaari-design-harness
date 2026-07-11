@@ -1,165 +1,116 @@
-# Kaari: Design Harness Operating Contract
+# Kaari operating contract
 
-This repository is the source of truth for a reusable product-design reasoning harness
-made of Markdown skills, Markdown agents, contracts, templates, and examples. It is
-designed to work in Codex, Claude Code, and other instruction-driven runtimes.
+Kaari is a provider-neutral product-design and implementation harness with two agents,
+five skills, and exactly 19 ordered steps.
 
-## The non-negotiable rule
+## Core rule
 
-**Nothing advances to the next stage without a reviewable artifact.**
+**Do not skip a step, and do not confuse a valid run record with a good product.**
 
-Artifacts are inspectable files with an owner, status, evidence, assumptions, open
-questions, and review history. A chat response, an unstated assumption, or a polished
-screen is not an artifact.
+`skills/kaari/references/flow.yaml` defines the sequence. `KAARI-RUN.yaml` is a plain progress
+and decision record. Keep all 19 steps in order, use fresh critic runtime tasks, resolve
+serious findings, make the mode-specific decisions, wait for the step-16 environment
+decision before final production, and keep production release outside the harness.
 
-## What this harness is and is not
+There is no run validator or shell gate. Product quality comes from substantive evidence
+and an independent critic inspecting the actual work, never document shape or self-report.
 
-The core harness owns the workflow, contracts, orchestration, review gates, provenance,
-and evaluation instructions. It does not pretend that every product is a SaaS dashboard
-and it does not require a Python runtime.
+## Roles
 
-The core is **domain-agnostic by default**. In the first exchanges, the model should
-discover the product, users, domain, constraints, and risk from the founder's answers.
-It must not preload a finance, healthcare, or SaaS worldview before discovery. Versioned
-**domain packs** are optional overlays loaded only after a domain is identified or the
-user explicitly requests one. A domain pack specializes the work; it must never replace
-discovery or force the product into a vertical template.
+- `product-maker` asks, researches, designs, produces, and verifies.
+- `product-critic` independently challenges research, assumptions, design, accessibility,
+  actual deliverables, and release evidence. It never fixes maker-owned work.
 
-Company design systems follow the same boundary: they are product context imported for
-mapping after workflow discovery. They must not change the neutral wireframe notation,
-be promoted into the harness core, or silently override accessibility and API review.
+At every critic-owned step or checkpoint, launch a fresh runtime subagent using
+`skills/kaari/references/critic-launch.md`. Record the runtime-issued critic task/thread ID
+and result link. A maker response labelled “critic” is not independent review.
 
-## Pipeline
+## Skills
 
-Run these stages in order. Small work may compress stages, but it must still emit the
-required artifacts.
+Load `kaari` first, then only the skill for the current step:
 
-```
-Feature Intent → Context Memory → UX Model → Assumption Challenge → Interaction Model →
-Information Architecture → Project-Specific Annotated Wireframe → Design Language →
-Component Reasoning → State Matrix →
-Accessibility → Technical Handoff → Framework/Language Decision → Implementation Plan →
-Deployment Plan → Review → Evaluation → Release
-```
+- `kaari`: intake, context, assumptions, modes, ordered state, and orchestration;
+- `product-research`: six research tracks, source work, synthesis, and direction options;
+- `product-design`: UX, interaction, IA, wireframes, interface system, states, and accessibility;
+- `product-build`: production handoff, environment decision, deliverable creation,
+  verification, and publishing/deployment planning;
+- `product-review`: independent deliverable evaluation and terminal disposition.
 
-The original design-to-code stages remain available inside the experience and build
-portion of this pipeline. This wider pipeline adds the context and evaluation layers
-needed for banking, finance, healthcare, logistics, public sector, SaaS, and other
-domains without collapsing them into one visual pattern.
+Skills own procedures. Agents own role and authority. Do not add agents, skills, or gate
+files for stages already covered by this architecture.
 
-| Stage | Required artifact | Primary owner |
-|---|---|---|
-| Feature intent | `artifacts/feature-intent.md` | Feature Discovery |
-| Context memory | `context/context-record.yaml` | Orchestrator + Founder |
-| UX model | `artifacts/ux-model.md` and `flow-spec.md` | UX Modeler |
-| Assumption challenge | `reviews/assumption-challenge.md` | Assumption Challenger |
-| Interaction model | `artifacts/interaction-model.md` | Interaction Designer |
-| Information architecture | `artifacts/information-architecture.md` | Information Architect |
-| Annotated wireframe | `artifacts/technical-constraints-wireframe.svg` plus annotation notes | UX Modeler + Technical Architect |
-| Design language | `artifacts/design-language.md` | Design Language Steward |
-| Component reasoning | `artifacts/component-reasoning.md` | Component Reasoner |
-| State matrix | `artifacts/state-matrix.md` | UX Modeler + Testing |
-| Accessibility | `reviews/accessibility-review.md` | Accessibility Reviewer |
-| Technical handoff | `artifacts/technical-handoff.md` | Technical Architect |
-| Implementation environment | `artifacts/implementation-environment.md` | Implementation Environment Planner + Technical Owner |
-| Deployment planning | `artifacts/deployment-plan.md` | Deployment Planner + Release Owner |
-| Review and evaluation | `reviews/` and `evaluations/` | Independent Reviewer + Evaluator |
-| Release | `evaluations/release-readiness.md` | Release Gatekeeper + Human |
+## Evidence
 
-## Work modes
+A run has five living review surfaces plus the actual deliverables:
 
-### Mode A — Agent-only
+- `KAARI-RUN.yaml`: ordered state, role identities, reviews, findings, and decisions;
+- `PRODUCT.md`: product, design, production, technical, and operations record;
+- `RESEARCH.md` and `SOURCES.yaml`: research plan, observations, sources, synthesis, and
+  direction options;
+- `REVIEW.md`: independent findings, outcomes, rechecks, and terminal evidence;
+- source/export files or code and rerunnable verification output.
 
-Use only for reversible prototypes, experiments, or internal work that changes no
-shared foundation, public contract, security-sensitive behavior, or accessibility-
-critical interaction. Agents review agents and all artifacts are still recorded.
+Keep facts, assumptions, unknowns, constraints, evidence, decisions, owners, and open
+questions distinguishable. Evidence must be substantive and inspectable, but no file
+format or document wording proves that substance.
 
-### Mode B — Agent + human
+## Ask, research, then decide
 
-This is the default for production-bound work, public or shared APIs, regulated or
-high-impact domains, new interaction models, security-sensitive actions, and changes
-that are hard to reverse. The agent prepares options and evidence; a named human makes
-the decision and records the rationale.
+Discover the problem, outcome, users and affected non-users, goals, domain, jurisdiction,
+roles, constraints, risk, and decision owners. Ask in small adaptive batches. Classify
+unknowns with `skills/kaari/references/assumption-policy.md`: blocking, researchable, or
+safely reversible. Never silently fill a pivotal gap.
 
-## Collaboration loop
+Research is mandatory before UX or final production. Cover users, sector/domain, competitors,
+complete product flows, visual benchmarks, and interface systems. Observe real product
+behavior where possible, including failure and recovery. Trace consequential claims to
+dated sources and triangulate pivotal claims. Current primary authority and a qualified
+human are required for regulatory, clinical, financial, safety, and policy conclusions.
 
-1. Begin with a short, adaptive discovery conversation; ask only the questions that
-   materially change the next decision.
-2. Build a context record before selecting any optional domain pack or specialist team.
-3. Generate the smallest useful agent team from the work item's needs, risk, and stages.
-4. Produce two or three materially different options where a product or UX choice exists.
-5. Create the stage artifact with facts, assumptions, unknowns, and non-goals separated.
-6. Run the specialist review(s) defined by the stage and context.
-7. Ask for approval in the interaction when a decision is needed; write the answer and
-   rationale into a decision artifact.
-8. Revise, record unresolved issues, attach evidence and trace IDs, then hand off only
-   after the stage gate is closed.
+`awesome-design-md` is an optional discovery library. Choose only references relevant to
+the product and verify useful ideas against direct observation; never inventory the whole
+library or treat it as independent triangulation.
 
-## Project-specific wireframe rule
+## Product and design quality
 
-Do not reuse a blank dashboard wireframe or force every project into the same screen
-structure. After workflow and information architecture are understood, generate a neutral
-black-and-white wireframe for that work item. Use arrows and numbered annotations to show
-which UI region is affected by data, API, permissions, latency, validation, accessibility,
-privacy, failure, recovery, and human-approval constraints. The wireframe is a reasoning
-artifact, not the company design system and not the final visual design.
+After synthesis, show materially different product and visual directions. A critic audits
+them before the mode-specific direction decision.
 
-## Implementation and deployment discovery
+Model the real workflow before drawing screens. Cover actors, permissions, objects,
+transitions, loading, empty, error, timeout/offline, success, recovery, support, and human
+handoffs. Step 10 produces project-specific annotated wireframes for every promised surface:
+the same critical workflow at wide and narrow layouts when interactive, and each intended
+format or sequence when static. Step 11 produces a sourced product-specific interface
+system, a rendered specimen, and representative high-fidelity work for every materially
+different promised class/channel.
 
-Before generating production code, ask whether the work extends an existing product or
-starts greenfield. Record the approved language, framework, versions, rendering model,
-styling/design-system implementation, state/data conventions, package/repository tooling,
-test stack, browser/device support, and performance constraints. Never assume React,
-Angular, Vue, TypeScript, or another stack from an underspecified request.
+The critic applies the six yes/no quality questions defined in `agents/product-critic.md`
+to the actual rendered work. Any “no” means `changes_required` with concrete findings; the
+maker revises and a fresh critic rechecks. In human-gated mode, the named human makes the
+design-readiness decision after critic review. In autonomous mode, step 11 requires an
+independent critic pass; any requested changes require revision and a different critic task.
+Critical and major findings block progress until resolved or handled by an allowed
+human-gated decision; autonomous mode cannot waive them.
 
-Before release, record hosting/runtime, environments, CI/CD, configuration and secrets,
-domains, data migrations, backups, observability, smoke tests, feature flags, rollout,
-rollback, incident response, and operational owners. Never select a deployment provider
-or approve production deployment without the named technical and release owners.
+## Modes and boundaries
 
-## Domain-first rules
+`human_gated` is the default. `autonomous` requires explicit external authorization and is
+limited to low/medium-risk, reversible, non-production work. Both modes use the same 19
+steps. Mode-aware decisions occur at step 5 direction, step 11 design readiness, step 16
+environment, and step 19 terminal disposition. A mode switch applies only from the first
+incomplete step; earlier decisions keep their original authority. Production use must
+ratify relevant autonomous decisions.
 
-- The first exchange must discover the product, users, domain, jurisdiction, roles, and
-  risk tier; these are not required to be known at the opening message.
-- Until a domain is established, domain terms are hypotheses and must be marked as such.
-- A domain pack is optional. If used, it must define canonical objects, lifecycle states,
-  critical workflows, forbidden shortcuts, common edge cases, and acceptance tests.
-- A generic table, dashboard, CRUD flow, navigation shell, or visual language must not
-  be generated as the default response to an underspecified request.
-- If the domain is still unknown, remain in discovery and ask for context. Do not
-  silently select SaaS conventions or invent a vertical.
-- Regulated or safety-sensitive work requires a domain steward and human approval;
-  the harness can organize evidence but cannot certify legal, medical, financial, or
-  security compliance.
+Step 16 first resolves the production environment, then creates and verifies the actual
+deliverables. Static work is inspected as exported assets in its intended channel;
+interactive work also requires running behavior, meaningful states, responsive and
+accessibility checks. Framework choice applies only when code is genuinely needed.
 
-## Always escalate
+Step 17 plans publishing, handoff, or deployment only. Step 18 requires the critic to
+inspect every actual deliverable in its intended context, operate interactive work, rerun
+relevant checks, and verify corrections. Step 19 records a named-human `ready`, `hold`, or
+`partial_rollout` decision, or the autonomous `non_production_only` outcome. Kaari never
+publishes or deploys production.
 
-Stop and route to a named human before:
-
-1. Final product direction, scope, or success metric.
-2. Adding or changing shared tokens, primitives, schemas, APIs, or domain-pack rules.
-3. Approving a security-sensitive, destructive, permission-changing, or regulated flow.
-4. Waiving a critical or major accessibility, safety, privacy, or compliance finding.
-5. Treating an inferred domain rule as authoritative.
-6. Deciding to ship, roll back, or publish a domain pack as trusted guidance.
-
-## Ownership ladder
-
-```
-core contracts → discovered context → optional domain packs → shared foundations → product-specific artifacts → code
-```
-
-Do not put banking, healthcare, logistics, or other sector vocabulary into core
-primitives. Do not promote a product-specific workflow into a shared domain pack until
-there are at least two independent, reviewed reuse cases.
-
-## Definition of done for every artifact
-
-- It has a stable ID, version, owner, status, and timestamp.
-- Facts, assumptions, unknowns, non-goals, and evidence are labeled.
-- It identifies the domain context source: conversation, optional domain pack, or both.
-- It covers failure, empty, loading, recovery, permission, and accessibility states
-  where applicable.
-- A specialist review is attached and findings are resolved or explicitly accepted.
-- Mode B artifacts have a named human decision with rationale.
-- The next stage can consume it without reconstructing decisions from chat history.
+Keep harness IDs, fixtures, state labs, simulation controls, and debug UI out of
+user-facing product surfaces.

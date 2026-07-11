@@ -1,9 +1,17 @@
 id: insurance-internal-ops-v1
 title: Internal insurance operations case and document review
-status: experience_workflow
+format: legacy_pre_v2
+current_flow_valid: false
+status: migration_required
 mode: B
 requested_by: founder
 decision_owner: founder
+technical_decision_owner: founder
+release_owner: founder
+product_context: greenfield
+framework_change: false
+production_bound: true
+human_escalation_required: false
 domain:
   id: insurance
   status: discovered
@@ -12,6 +20,11 @@ domain:
   source: conversation
   risk_tier: unknown
   risk_note: Regulatory and operational risk must be assessed before product direction is approved.
-current_stage: experience_workflow
+current_stage: annotated_wireframe
+current_artifact_id: technical-constraints-wireframe-v1
+current_artifact_version: 1
+stage_producer_id: product-maker
+stage_reviewer_id: product-critic
+implementation_contributors: []
 created_from: founder conversation
 next_gate: pending human approval

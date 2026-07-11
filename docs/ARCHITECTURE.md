@@ -1,127 +1,132 @@
-# Architecture
+# Substance-first architecture
 
-## Design goals
-
-1. **Runtime-neutral:** contracts can be used from Codex, Claude Code, Cursor, a custom
-   API agent, or a future local model.
-2. **Domain-aware:** sector context is explicit, versioned, and testable.
-3. **Artifact-first:** chat is transient; files and trace records are durable.
-4. **Human-legible:** a founder can understand why a result was produced.
-5. **Composable:** small teams can run six combined roles; large teams can split them.
-6. **Safe by default:** no hidden authority, no silent compliance claims, no secret data
-   in traces, and no automatic ship decision.
-
-## Core components
-
-### 0. Adaptive discovery conversation
-
-The first runtime is not a form that asks every possible question. It is a bounded,
-adaptive interview. The discovery agent identifies the product, user, problem, domain,
-constraints, risk, and missing evidence; it asks the next highest-value question and
-updates a structured context record after each answer. The conversation ends when the
-record meets the minimum contract for the next stage, not when a fixed questionnaire is
-exhausted.
-
-### 1. Work-item store
-
-Each request gets a stable work-item ID and a directory containing inputs, artifacts,
-reviews, evaluations, and decisions. A minimal layout:
+Kaari separates who acts from how work is done. Agent files define role and authority;
+skills define reusable methods; `KAARI-RUN.yaml` is a plain progress and decision record.
 
 ```text
-work-items/<id>/
-  work-item.yaml
-  inputs/
-  context/
-  artifacts/
-  reviews/
-  evaluations/
-  decisions/
-  traces/
+                    decision authority
+          named human or delegated non-production
+                              |
+                              v
+initial request -> product-maker -> evidence + actual deliverables
+                         |                    |
+                         | loads current      | independently inspected
+                         v                    v
+                  five skills <------ product-critic
+                         |
+                         v
+                 19-step progress record
 ```
 
-The store can start as local files. A database is only needed when teams need search,
-concurrency, permissions, or hosted collaboration.
+## Public surfaces
 
-### 2. Domain-pack loader
+| Surface | Owns | Does not own |
+|---|---|---|
+| `product-maker` | questions, research, product/design reasoning, production, verification | self-review, serious-risk waiver, release |
+| `product-critic` | independent challenge, design/accessibility and deliverable evaluation, terminal evidence | fixes, silent changes, production release |
+| `kaari` | ordered flow, intake/context, assumptions, modes, and orchestration | specialist methods or product direction |
+| `product-research` | steps 3–5 and six research tracks | UX or implementation before direction |
+| `product-design` | steps 6–14, including wireframes and interface system | stack choice or code |
+| `product-build` | steps 15–17, including deliverable production and verification | direction choice or publishing/deployment execution |
+| `product-review` | steps 18–19 | implementation or autonomous production release |
 
-The loader resolves a pack by ID and version, verifies its manifest, exposes its
-vocabulary and rules to agents, and records the exact version in every artifact. Packs
-must be additive: they specialize the core contracts and cannot weaken safety gates.
+There are no stage-specific agents, skills, gate files, quality linters, or sync machinery.
+Provider copies expose the same agents and skills; they are not part of the product-design
+flow.
 
-### 3. Stage runner
+## Why five skills
 
-The runner loads stage instructions, relevant prior artifacts, domain context, and the
-output schema. It calls one producer agent, then the required reviewers, then validates
-the artifact. A stage is closed only when the gate has a valid decision.
+- `kaari` keeps intake, state, assumptions, and authority coherent.
+- `product-research` keeps source work and synthesis together.
+- `product-design` keeps UX, interaction, IA, visual language, components, states, and
+  accessibility in one reasoning chain.
+- `product-build` aligns engineering contracts, environment choice, code, verification,
+  and operations.
+- `product-review` keeps terminal evaluation independent from production.
 
-### 3a. Agent-team generator
+More surfaces create handoffs without better understanding. Detailed methods stay in
+references and load only for the current step.
 
-The team is generated from the work item's stage, risk, missing expertise, and selected
-runtime. A low-risk idea may need discovery plus implementation; a high-risk workflow
-may add domain, security, accessibility, and release reviewers. The generator must
-explain why each agent exists, what artifact it owns, and when it can stop. It should
-avoid running a fixed swarm when one agent and one reviewer are enough.
+## State and evidence
 
-### 4. Trace and provenance ledger
+`skills/kaari/references/flow.yaml` is the canonical list of the 19 step IDs, order, role,
+skill, evidence surface, and decision checkpoint.
 
-Every output records model/runtime, prompt or skill version, input artifact IDs, pack
-version, tools used, timestamps, reviewer findings, and human decisions. Redact secrets
-and customer data before persistence. A trace makes regressions diagnosable without
-pretending that model output is deterministic.
+`KAARI-RUN.yaml` records all 19 steps with `pending`, `in_progress`, `blocked`, or `complete`
+status. Work advances as one complete prefix, one current step, and remaining pending steps.
+It also records maker and critic runtime identities, review outcomes, open serious findings,
+mode decisions, and production/release boundaries.
 
-### 5. Evaluator
+This is an operating record, not proof of product quality. No shell gate, regular expression,
+keyword, file pattern, hash, image inspection, or numeric score can establish that the
+research is sound or the design is good.
 
-Evaluators judge artifacts against schema validity, domain rules, acceptance criteria,
-state coverage, safety constraints, and task-specific gold/adversarial cases. Scores
-are evidence; thresholds and ship decisions remain owned by humans.
+The persistent evidence stays small:
 
-## Artifact lifecycle
+| Surface | Purpose |
+|---|---|
+| `KAARI-RUN.yaml` | progress, roles, reviews, findings, and decisions |
+| `PRODUCT.md` | living product, design, production, technical, and operations record |
+| `RESEARCH.md` + `SOURCES.yaml` | questions, sources, observations, synthesis, and directions |
+| `REVIEW.md` | independent findings, outcomes, rechecks, and terminal evidence |
+| product artifacts and code | final static assets or running behavior and rerunnable verification |
+
+Evidence is reviewable when another person can inspect the claim, source, decision,
+artifact, behavior, or check without reconstructing chat. A prescribed format is not a
+substitute for substance.
+
+## Independent quality judgment
+
+Every critic-owned step or checkpoint uses a fresh runtime task/thread with an ID distinct
+from the maker. The critic inspects actual evidence and records findings without editing
+maker work.
+
+For design readiness and final deliverable evaluation, the critic applies the six yes/no
+questions in `agents/product-critic.md` to the actual work. Any “no” means
+`changes_required`. The maker revises and a fresh critic rechecks. This direct inspection
+loop—not paperwork—is Kaari's quality gate.
+
+Relevant visual benchmarks and direct product observation remain mandatory. The
+`awesome-design-md` collection is an optional discovery library; agents choose only useful
+references and never treat one publisher as independent triangulation.
+
+## Authority and modes
+
+`human_gated` is the default. `autonomous` requires explicit external authorization and is
+limited to reversible low/medium-risk non-production work. Both modes use the same 19 steps
+and evidence.
+
+Mode-aware decisions occur at direction (5), design readiness (11), environment (16), and
+terminal disposition (19). Human-gated design readiness follows independent critic review.
+Autonomous design readiness requires an independent critic pass; any requested changes get
+a maker revision and a different critic task recheck. Autonomous step 19 can record only
+`non_production_only`.
+
+Mode switches apply from the first incomplete step and preserve earlier authority. A named
+human must ratify relevant autonomous decisions before production use. Autonomous mode
+cannot accept serious risk.
+
+## Production and release boundary
+
+Step 16 contains two ordered parts:
 
 ```text
-draft → in_review → changes_requested → approved → superseded
-                              ↘ rejected
+16a decide environment -> 16b produce and verify -> 17 plan publishing/deployment
 ```
 
-`approved` means the artifact passed its stage gate, not that the product is safe to
-ship. Artifacts are immutable after approval; revisions create a new version and link
-to the superseded artifact.
+Final production cannot begin before the environment decision. Existing work starts from
+the applicable brand, source-file, design-system, or repository evidence; greenfield work
+compares viable production environments against the handoff. Step 16 completes only when
+every static or interactive deliverable is directly inspectable in its intended context,
+relevant behavior and accessibility are verified, and no critical/major defect remains.
 
-## Role model
+Step 17 plans publishing, handoff, or deployment. Step 18 independently inspects all actual
+deliverables and operates interactive work. Step 19 records the mode-specific disposition.
+Production publishing and deployment remain external actions.
 
-The original design-to-code pack's specialists map into this wider system:
+## Runtime mapping
 
-- Product Discovery and Research
-- Domain Steward
-- UX / Workflow and Information Architecture
-- Design Systems and Component Architecture
-- Technical Architecture and Implementation
-- Code, Accessibility, Security, and Testing Reviewers
-- Evaluation Owner
-- Documentation and Release Owner
-
-On a small team, one person may fill several roles, but the artifact and approval
-records still name the role being performed. The producer must not silently approve its
-own high-risk output.
-
-## Minimal runtime contract
-
-An adapter only needs to implement:
-
-```text
-run(stage, context) -> candidate artifact
-review(stage, artifact, context) -> findings
-evaluate(artifact, checks, context) -> evaluation report
-```
-
-The adapter must return structured output, not only prose. Human review can be a CLI
-prompt, a pull request, or a web UI as long as the decision is written back to the
-work-item store.
-
-## Security and privacy baseline
-
-- Keep secrets outside artifacts and prompts whenever possible.
-- Classify data before sending it to a model or external tool.
-- Support redaction hooks and a no-persistence mode.
-- Record tool calls and permission scope in traces.
-- Treat generated code and domain advice as untrusted until reviewed.
-- Add threat modeling and incident response to high-risk domain packs.
+Canonical agents and skills live in `agents/` and `skills/`. Provider-specific copies and
+adapters make them available to Codex, Claude Code, or another runtime. Provider tool names
+differ, but every critic checkpoint must expose a fresh child task/thread ID and the same
+role, authority, evidence, and correction boundaries apply.

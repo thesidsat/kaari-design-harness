@@ -70,16 +70,12 @@ Human approver for mapping and new components:
 8. **Publish an import report** — store the source version, mapping, gaps, decisions,
    and unresolved questions with the work item.
 
-## Outputs produced by the harness
+## Evidence produced by the harness
 
-```text
-artifacts/design-system-source.yaml
-artifacts/design-system-inventory.yaml
-artifacts/design-system-mapping.md
-artifacts/design-system-gaps.md
-artifacts/design-system-conflicts.md
-decisions/design-system-approval.yaml
-```
+Record source/version, inventory, mapping, gaps, conflicts, and the named-human decision
+in the relevant `PRODUCT.md` section. Register external sources in `SOURCES.yaml`; record
+independent findings in `REVIEW.md`. Split files only when the imported system is too large
+to review safely as part of those living records.
 
 The imported design system remains scoped to the company or product. It must not be
 promoted into the harness core or another company's context.

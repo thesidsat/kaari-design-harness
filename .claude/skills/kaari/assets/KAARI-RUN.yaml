@@ -1,0 +1,48 @@
+{
+  "schema_version": 4,
+  "flow_version": "4.0.0",
+  "current_step": 1,
+  "current_mode": "human_gated",
+  "risk_tier": "unknown",
+  "production_intent": "unknown",
+  "maker": {"identity": null, "task_id": null},
+  "autonomy": null,
+  "steps": [
+    {"order": 1, "id": "feature_intent", "status": "in_progress", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 2, "id": "context_memory", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 3, "id": "research_plan", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "RESEARCH.md"},
+    {"order": 4, "id": "research_execution", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "RESEARCH.md"},
+    {"order": 5, "id": "research_synthesis", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "RESEARCH.md"},
+    {"order": 6, "id": "ux_model", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 7, "id": "assumption_challenge", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "REVIEW.md"},
+    {"order": 8, "id": "interaction_model", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 9, "id": "information_architecture", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 10, "id": "annotated_wireframe", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 11, "id": "design_language", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 12, "id": "component_reasoning", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 13, "id": "state_generation", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 14, "id": "accessibility", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "REVIEW.md"},
+    {"order": 15, "id": "engineering_handoff", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 16, "id": "implementation_environment", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 17, "id": "deployment_planning", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "PRODUCT.md"},
+    {"order": 18, "id": "review_and_evaluation", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "REVIEW.md"},
+    {"order": 19, "id": "release_decision", "status": "pending", "mode": "human_gated", "completed_by": null, "evidence": "REVIEW.md"}
+  ],
+  "reviews": [],
+  "decisions": {
+    "direction": null,
+    "design_readiness": null,
+    "environment": null,
+    "release": null
+  },
+  "findings": [],
+  "production": {
+    "kind": null,
+    "environment": null,
+    "paths": [],
+    "started": false,
+    "verification": "pending",
+    "published_or_deployed": false
+  },
+  "ratification": null
+}
